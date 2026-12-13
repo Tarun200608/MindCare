@@ -95,6 +95,11 @@ export default function PatientGuide({id,language,onMessages,phone,children,home
   },[state,id]);
   const cached=contacts?.id===id && !state?contacts:null;
   const home=state?.home;
+  const routeError=homeRoute(home).error;
+  useEffect(()=>{
+    if(state && (status==="noHome" || status==="needCompanion") && status!==routeError)
+      setStatus(routeError || "");
+  },[state,status,routeError]);
   const primary=phoneNumber(home?.primary||cached?.primary)||phoneNumber(phone)||phoneNumber(state?.fallbackPhone);
   const backup=phoneNumber(home?.backup||cached?.backup);
   function call(){
@@ -129,7 +134,7 @@ export default function PatientGuide({id,language,onMessages,phone,children,home
           <p>{w(incident?"outsideArea":"homeHelp")}</p>
           <p role="status">{status&&w(status)}</p>
           <div className="guide-buttons">
-            <button className="guide-primary" onClick={navigate}><Icon name="home" size={30}/>{w(incident?"takeHome":"navigate")}</button>
+            {(!state || !routeError) && <button className="guide-primary" onClick={navigate}><Icon name="home" size={30}/>{w(incident?"takeHome":"navigate")}</button>}
             <button onClick={call}><Icon name="phone" size={27}/>{w("callMine")}</button>
             <button onClick={playPrompt}><Icon name="speaker" size={28}/>{w("hearHome")}</button>
             {status&&<button onClick={()=>{audio.stop();setStatus("");}}>{t("close")}</button>}

@@ -17,7 +17,16 @@ function homeImage(file){
   });
 }
 
-function Settings({id,initial,language,zone,reload,configured}){
+export function HomeSettings({id,language}) {
+  const {state,reload,fault}=useSafety(id);
+  const w=words(language);
+  if(!state)return fault?<div role="status">{w("failure")} <button onClick={reload}>{w("retry")}</button></div>:null;
+  return <section className="journey-tools">
+    <Settings id={id} initial={state.home} zone={state.safeZone} language={language} reload={reload}/>
+  </section>;
+}
+
+function Settings({id,initial,language,zone,reload}){
   const [draft,setDraft]=useState(null);
   const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false);
@@ -67,7 +76,6 @@ function Settings({id,initial,language,zone,reload,configured}){
       {value.photo&&<div><img width="130" src={value.photo} alt={value.name||w("home")}/><button type="button" onClick={()=>change({photo:null})}>{t("remove")}</button></div>}
       <label><input type="checkbox" checked={!!value.independent} onChange={e=>change({independent:e.target.checked})}/>
         {l("Allow independent walking directions","స్వతంత్ర నడక సూచనలు అనుమతించండి","अकेले पैदल मार्गदर्शन की अनुमति दें")}</label>
-      {!configured&&<p>{w("noRoute")} · VALHALLA_URL</p>}
       <button disabled={busy}>{t("saveChanges")}</button>
       <p role="status">{message}</p>
     </form>}
@@ -120,6 +128,6 @@ export default function CaregiverJourney({patient,language,compact=false,onConta
       <summary>{w("journey")} · {w(gps)}</summary>
       {map && content}
     </details>
-    <Settings id={patient._id} initial={state.home} configured={state.routingConfigured} zone={state.safeZone} language={language} reload={reload}/>
+    <Settings id={patient._id} initial={state.home} zone={state.safeZone} language={language} reload={reload}/>
   </section>;
 }

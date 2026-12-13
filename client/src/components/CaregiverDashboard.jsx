@@ -1,4 +1,4 @@
-import CaregiverJourney from "../safety/CaregiverJourney";
+import CaregiverJourney, { HomeSettings } from "../safety/CaregiverJourney";
 import "./CarePlan.css";
 import { activities, localized } from "./mindActivityContent";
 import { average, elapsed, mindSessions, mindTypes, outcome } from "../utils/mindSessions";
@@ -432,6 +432,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
             statusLabel={statusLabel} />
         )}
         {section === "plan" && patient && <DailyCarePlan key={`plan-${patient._id}`} patientId={patient._id} readOnly adherence={adherence} language={language} />}
+        {section === "safety" && patient && <HomeSettings key={patient._id} id={patient._id} language={language} />}
         {section === "safety" && patient && <CaregiverEmergencyAlerts onContact={onContact}
           onZoneSaved={safeZone => setPatient(current => current?._id === patient._id ? {...current,safeZone} : current)} key={`safety-${patient._id}`} patient={patient} language={language} />}
         {section === "plan" && patient && actionPlan && (
