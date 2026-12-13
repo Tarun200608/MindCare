@@ -3,7 +3,7 @@ import { API_URL } from "../api";
 import { socket } from "../socket";
 import { getUIText } from "../uiTranslations";
 
-function CaregiverRequests({ language = "en-IN" }) {
+function CaregiverRequests({ onAccepted, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -96,6 +96,7 @@ function CaregiverRequests({ language = "en-IN" }) {
         );
       }
 
+      if (action === "accept") onAccepted?.();
       setRequests((current) =>
         current.filter((request) => request._id !== connectionId),
       );

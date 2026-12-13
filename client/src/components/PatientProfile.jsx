@@ -59,6 +59,7 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
       }
 
       setPatient(data.patient);
+      onCaregiverPhoneUpdated?.(data.patient.connectedCaregiverPhone || data.patient.caregiverPhone);
 
       setForm({
         name: data.patient.name || "",

@@ -67,7 +67,7 @@ export default function WorkspaceShell({ user, items, languageControl, onLogout,
   return (
     <div className="workspace" data-role={user.role}>
       <header className="workspace-header">
-        <button className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={() => setMenuOpen(!menuOpen)}><WorkspaceIcon name="menu" /></button>
+        <button className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={() => { if (!menuOpen) emergency?.onMenuOpen?.(); setMenuOpen(!menuOpen); }}><WorkspaceIcon name="menu" /></button>
         <WorkspaceBrand />
         <div className="workspace-account">
           {languageControl}

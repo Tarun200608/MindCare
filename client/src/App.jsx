@@ -222,21 +222,32 @@ function App() {
     window.addEventListener("online", sync);
     return () => window.removeEventListener("online", sync);
   }, [emergencyPatientId]);
+  const contactRequest = useRef(null);
+  const [contactRevision, setContactRevision] = useState(0);
+  const refreshContact = () => setContactRevision(value => value + 1);
   useEffect(() => {
     if (!emergencyPatientId) return;
     const controller = new AbortController();
+    contactRequest.current = controller;
     const token = localStorage.getItem("mindset_ner_token");
     fetch(`${API_URL}/api/patients/${emergencyPatientId}`, {
-      headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
-    }).then(async (response) => {
+      headers: { Authorization: `Bearer ${token}` }, signal: controller.signal, cache: "no-store",
+    }).then(async response => {
       if (!response.ok) return;
       const { patient } = await response.json();
       if (patient && !controller.signal.aborted) {
         setEmergencyContact({ patientId: emergencyPatientId, phone: patient.connectedCaregiverPhone || patient.caregiverPhone });
       }
     }).catch(() => {});
-    return () => controller.abort();
-  }, [emergencyPatientId]);
+    const refresh = () => setContactRevision(value => value + 1);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+    };
+  }, [emergencyPatientId, contactRevision]);
 
   const handleLogout = () => {
     setSafetyMessage("");
@@ -316,6 +327,7 @@ function App() {
       onLogout={handleLogout}
       logoutLabel={uiT("logout")}
       emergency={isPatient ? {
+        onMenuOpen: refreshContact,
         phone: emergencyContact?.patientId === emergencyPatientId ? emergencyContact?.phone : null,
         homeLabel:words(language)("takeHome"),
         onHome:()=>homeAction.current?.(),
@@ -341,7 +353,7 @@ function App() {
       }} language={language} />
       {isPatient && <>
         <PatientReminders language={language} />
-        <CaregiverRequests language={language} />
+        <CaregiverRequests onAccepted={refreshContact} language={language} />
       </>}
     </WorkspaceShell>
   );
@@ -384,7 +396,7 @@ function App() {
   }
   if (showProfile && isPatient) {
     return workspace(
-      <PatientProfile onBack={() => setShowProfile(false)} language={language} onCaregiverPhoneUpdated={(phone) => setEmergencyContact({ patientId: emergencyPatientId, phone })} onPhotoUpdated={(profilePhotoUpdatedAt) => {
+      <PatientProfile onBack={() => setShowProfile(false)} language={language} onCaregiverPhoneUpdated={(phone) => { contactRequest.current?.abort(); setEmergencyContact({ patientId: emergencyPatientId, phone }); }} onPhotoUpdated={(profilePhotoUpdatedAt) => {
         const updatedUser = { ...user, profilePhotoUpdatedAt };
         localStorage.setItem("mindset_ner_user", JSON.stringify(updatedUser));
         setUser(updatedUser);
