@@ -1,3 +1,4 @@
+import ReminderVoice from "./ReminderVoice";
 import { WorkspaceIcon as Icon } from "./WorkspaceShell";
 import { activities, localized } from "./mindActivityContent";
 import { useEffect, useState } from "react";
@@ -12,7 +13,23 @@ function FamiliarPeopleManager({ patientId, language = "en-IN" }) {
   );
   const [people, setPeople] = useState([]);
   const [name, setName] = useState("");
-  const [audioName, setAudioName] = useState("");
+  const [audio, setAudio] = useState(null);
+  const [editAudio, setEditAudio] = useState(null);
+  const [recording, setRecording] = useState("");
+  const audioPicker = (editing) => {
+    const slot = editing ? "edit" : "add";
+    const active = recording === slot;
+    const value = editing ? editAudio : audio;
+    return <details className="loved-audio">
+      <summary onClick={event => { if (active) event.preventDefault(); }}>
+        <Icon name="microphone" size={20}/> {t("familiarNameAudio")} {value && "✓"}
+      </summary>
+      <ReminderVoice language={language} nameClip value={value}
+        onChange={editing ? setEditAudio : setAudio}
+        onBusy={busy => setRecording(busy ? slot : "")}
+        disabled={saving || (!!recording && !active)} />
+    </details>;
+  };
   const [photo, setPhoto] = useState(null);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
@@ -54,43 +71,43 @@ function FamiliarPeopleManager({ patientId, language = "en-IN" }) {
 
   const addPerson = async (event) => {
     event.preventDefault();
-    if (!name.trim() || !photo) return;
+    if (recording || !name.trim() || !photo) return;
     setSaving(true); setMessage("");
     try {
       const formData = new FormData();
       formData.append("patientId", patientId); formData.append("name", name.trim()); formData.append("photo", photo);
       formData.append("relationship", new FormData(event.currentTarget).get("relationship") || "");
-      const nameAudio = new FormData(event.currentTarget).get("nameAudio");
+      const nameAudio = audio;
       if (nameAudio?.size) formData.append("nameAudio", nameAudio);
       const response = await fetch(`${API_URL}/api/familiar-people`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: formData });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || t("couldNotAddFamiliarPerson"));
-      setName(""); setPhoto(null); setAudioName(""); event.target.reset(); await loadPeople();
+      setName(""); setPhoto(null); setAudio(null); event.target.reset(); await loadPeople();
       setMessage(t("familiarPersonAdded"));
     } catch (error) { setMessage(error.message); } finally { setSaving(false); }
   };
 
   const beginEdit = (person) => {
-    setEditingId(person._id); setEditName(person.name); setEditPhoto(null); setMessage("");
+    setEditAudio(null); setEditingId(person._id); setEditName(person.name); setEditPhoto(null); setMessage("");
   };
 
   const saveEdit = async (event, personId) => {
     event.preventDefault();
-    if (!editName.trim() && !editPhoto) return;
+    if (recording || (!editName.trim() && !editPhoto)) return;
     setSaving(true); setMessage("");
     try {
       const formData = new FormData();
       if (editName.trim()) formData.append("name", editName.trim());
       formData.append("relationship", new FormData(event.currentTarget).get("relationship") || "");
       const nameFields = new FormData(event.currentTarget);
-      const nameAudio = nameFields.get("nameAudio");
+      const nameAudio = editAudio;
       if (nameAudio?.size) formData.append("nameAudio", nameAudio);
       if (nameFields.has("removeNameAudio")) formData.append("removeNameAudio", "true");
       if (editPhoto) formData.append("photo", editPhoto);
       const response = await fetch(`${API_URL}/api/familiar-people/${personId}`, { method: "PUT", headers: { Authorization: `Bearer ${token}` }, body: formData });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || t("couldNotUpdateFamiliarPerson"));
-      setEditingId(""); setEditName(""); setEditPhoto(null); await loadPeople();
+      setEditAudio(null); setEditingId(""); setEditName(""); setEditPhoto(null); await loadPeople();
       setMessage(t("familiarPersonUpdated"));
     } catch (error) { setMessage(error.message); } finally { setSaving(false); }
   };
@@ -111,10 +128,10 @@ function FamiliarPeopleManager({ patientId, language = "en-IN" }) {
     <label><Icon name="person" size={19}/><input value={name} onChange={(event) => setName(event.target.value)} maxLength="100" placeholder={t("personName")} aria-label={t("personName")} required /></label>
     <label><Icon name="people" size={19}/><input name="relationship" maxLength="80" aria-label={t("familyRelationship")} placeholder={t("familyRelationship")} /></label>
     <label><Icon name="camera" size={19}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPhoto(event.target.files?.[0] || null)} title={t("familiarPeopleImageHelp")} aria-label={t("personPhoto")} required /></label>
-    <label className="admin-audio"><Icon name="microphone" size={21}/><span>{audioName || t("familiarNameAudio")}</span><input name="nameAudio" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/webm,audio/ogg,.m4a" aria-label={t("familiarNameAudio")} onChange={event => setAudioName(event.target.files[0]?.name || "")}/></label>
-    <button type="submit" disabled={saving}><Icon name="plus"/>{saving ? t("adding") : t("addPerson")}</button></form>{message && <p className="familiar-people-message" role="status">{message}</p>}<h3 className="admin-saved">{t("savedPeople")} ({people.length})</h3>
+    {audioPicker(false)}
+    <button type="submit" disabled={saving || !!recording}><Icon name="plus"/>{saving ? t("adding") : t("addPerson")}</button></form>{message && <p className="familiar-people-message" role="status">{message}</p>}<h3 className="admin-saved">{t("savedPeople")} ({people.length})</h3>
     <div className="familiar-people-list">{visiblePeople.map((person) => editingId === person._id ? <form className="familiar-person-edit" key={person._id} onSubmit={(event) => saveEdit(event, person._id)}><img className="familiar-person-thumbnail" src={photoPreviews[person._id]} alt={formatText("photoOfPerson", { name: person.name })} />
-<input value={editName} onChange={(event) => setEditName(event.target.value)} maxLength="100" aria-label={formatText("nameForPerson", { name: person.name })} /><input name="relationship" maxLength="80" aria-label={t("familyRelationship")} placeholder={t("familyRelationship")} defaultValue={person.relationship} /><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setEditPhoto(event.target.files?.[0] || null)} aria-label={formatText("replacementPhotoForPerson", { name: person.name })} /><label className="familiar-name-audio">{t("familiarNameAudio")}<input name="nameAudio" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,audio/webm,audio/ogg,.m4a" /></label>{person.nameAudio?.mimeType && <label><input type="checkbox" name="removeNameAudio" />{t("removeNameAudio")}</label>}<button type="submit" disabled={saving}>{t("save")}</button><button type="button" onClick={() => setEditingId("")}>{t("cancel")}</button></form> : <div key={person._id} className="familiar-person-row">{photoPreviews[person._id] ? <img className="familiar-person-thumbnail" src={photoPreviews[person._id]} alt={formatText("photoOfPerson", { name: person.name })} /> : <span className="familiar-person-placeholder" aria-hidden="true">{t("person")}</span>}<strong>{person.name}{person.relationship && <small>{person.relationship}</small>}</strong><button type="button" className="edit-familiar-person" onClick={() => beginEdit(person)}><Icon name="pencil" size={18}/>{t("edit")}</button><button type="button" onClick={() => removePerson(person._id)}><Icon name="trash" size={18}/>{t("remove")}</button></div>)}{people.length === 0 && <p className="caregiver-empty-state compact">{t("noFamiliarPeopleAdded")}</p>}</div>{people.length > 5 && <button type="button" className="show-all-familiar-people" onClick={() => setShowAllPeople((showing) => !showing)} aria-expanded={showAllPeople}>{showAllPeople ? t("showLess") : formatText("showAllPeople", { count: people.length })}</button>}</section>;
+<input value={editName} onChange={(event) => setEditName(event.target.value)} maxLength="100" aria-label={formatText("nameForPerson", { name: person.name })} /><input name="relationship" maxLength="80" aria-label={t("familyRelationship")} placeholder={t("familyRelationship")} defaultValue={person.relationship} /><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setEditPhoto(event.target.files?.[0] || null)} aria-label={formatText("replacementPhotoForPerson", { name: person.name })} />{audioPicker(true)}{!editAudio && person.nameAudio?.mimeType && <label><input type="checkbox" name="removeNameAudio" />{t("removeNameAudio")}</label>}<button type="submit" disabled={saving || !!recording}>{t("save")}</button><button type="button" disabled={!!recording} onClick={() => {setEditAudio(null); setEditingId("");}}>{t("cancel")}</button></form> : <div key={person._id} className="familiar-person-row">{photoPreviews[person._id] ? <img className="familiar-person-thumbnail" src={photoPreviews[person._id]} alt={formatText("photoOfPerson", { name: person.name })} /> : <span className="familiar-person-placeholder" aria-hidden="true">{t("person")}</span>}<strong>{person.name}{person.relationship && <small>{person.relationship}</small>}</strong><button type="button" className="edit-familiar-person" disabled={!!recording} onClick={() => beginEdit(person)}><Icon name="pencil" size={18}/>{t("edit")}</button><button type="button" disabled={!!recording} onClick={() => removePerson(person._id)}><Icon name="trash" size={18}/>{t("remove")}</button></div>)}{people.length === 0 && <p className="caregiver-empty-state compact">{t("noFamiliarPeopleAdded")}</p>}</div>{people.length > 5 && <button type="button" disabled={!!recording} className="show-all-familiar-people" onClick={() => setShowAllPeople((showing) => !showing)} aria-expanded={showAllPeople}>{showAllPeople ? t("showLess") : formatText("showAllPeople", { count: people.length })}</button>}</section>;
 }
 
 export default FamiliarPeopleManager;

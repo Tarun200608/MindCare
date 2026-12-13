@@ -104,3 +104,20 @@
   .plan-copy { border:0; padding:0 12px; margin:0 }
   .plan-panel > header > div,.people-title > div { flex-basis:calc(100% - 75px) }
 }
+
+.familiar-people-card .loved-audio {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
+  min-width: 0;
+  border: 1px solid #badbd2;
+  background: #f5fbf9;
+  border-radius: 12px;
+  color: #095f52;
+}
+.loved-audio summary { padding: 14px; font-weight: 700; cursor: pointer; overflow-wrap: anywhere }
+.loved-audio summary svg { vertical-align: middle }
+.loved-audio .rm-voice { min-width: 0; margin: 0; padding: 0 14px 14px; border: 0 }
+.loved-audio .rm-voice div { display: flex; flex-wrap: wrap; gap: 10px }
+.loved-audio .rm-voice div button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; flex: 1 1 145px; margin: 0 }
+.loved-audio .rm-voice audio { width: 100%; margin-top: 10px }
+.loved-audio .rm-voice input[hidden] { display: none }

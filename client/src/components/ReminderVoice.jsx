@@ -3,7 +3,7 @@ import {fetchVoice} from "../reminderVoice";
 import {pick} from "../safety/words";
 import {WorkspaceIcon as Icon} from "./WorkspaceShell";
 
-export default function ReminderVoice({existing,value,onChange,onBusy,language,disabled}){
+export default function ReminderVoice({existing,value,onChange,onBusy,language,disabled,nameClip=false}){
   const l=(...args)=>pick(language,...args);
   const recorder=useRef(null);
   const [phase,setPhase]=useState("");
@@ -76,12 +76,12 @@ export default function ReminderVoice({existing,value,onChange,onBusy,language,d
     }catch{fail();}
   }
   return <fieldset className="rm-voice" disabled={disabled}>
-    <legend>{l("Your voice (optional)","మీ గొంతు (ఐచ్ఛికం)","आपकी आवाज़ (वैकल्पिक)")}</legend>
-    <p>{l("Record up to 1 minute or upload audio up to 5 MB. Leave empty for automatic speech.","ఒక నిమిషం రికార్డ్ చేయండి లేదా 5 MB వరకు ఆడియో ఎంచుకోండి. ఖాళీగా ఉంచితే ఆటోమేటిక్ వాయిస్ వినిపిస్తుంది.","1 मिनट तक रिकॉर्ड करें या 5 MB तक ऑडियो चुनें। खाली रखने पर स्वचालित आवाज़ सुनाई देगी।")}</p>
+    <legend>{nameClip ? l("Name audio","పేరు ఆడియో","नाम की ऑडियो") : l("Your voice (optional)","మీ గొంతు (ఐచ్ఛికం)","आपकी आवाज़ (वैकल्पिक)")}</legend>
+    <p>{nameClip ? l("Record up to 1 minute or upload up to 5 MB.","ఒక నిమిషం వరకు రికార్డ్ చేయండి లేదా 5 MB వరకు అప్‌లోడ్ చేయండి.","1 मिनट तक रिकॉर्ड करें या 5 MB तक अपलोड करें।") : l("Record up to 1 minute or upload audio up to 5 MB. Leave empty for automatic speech.","ఒక నిమిషం రికార్డ్ చేయండి లేదా 5 MB వరకు ఆడియో ఎంచుకోండి. ఖాళీగా ఉంచితే ఆటోమేటిక్ వాయిస్ వినిపిస్తుంది.","1 मिनट तक रिकॉर्ड करें या 5 MB तक ऑडियो चुनें। खाली रखने पर स्वचालित आवाज़ सुनाई देगी।")}</p>
     <div>
       <button type="button" disabled={phase==="starting"} onClick={record}>
-        <Icon name={phase?"pause":"microphone"}/>{phase==="recording"?l("Stop recording","ఆపండి","रिकॉर्डिंग रोकें"):l("Record voice","రికార్డ్ చేయండి","रिकॉर्ड करें")}</button>
-      <button type="button" disabled={!!phase} onClick={()=>file.current.click()}>{l("Upload audio","ఆడియో ఎంచుకోండి","ऑडियो चुनें")}</button>
+        <Icon name={phase?"pause":"microphone"}/>{phase==="recording"?l("Stop recording","ఆపండి","रिकॉर्डिंग रोकें"):l(nameClip ? "Record Voice" : "Record voice","రికార్డ్ చేయండి","रिकॉर्ड करें")}</button>
+      <button type="button" disabled={!!phase} onClick={()=>file.current.click()}>{l(nameClip ? "Upload Audio" : "Upload audio","ఆడియో ఎంచుకోండి","ऑडियो चुनें")}</button>
       <input ref={file} hidden type="file" accept=".mp3,.ogg,.webm,.wav,.m4a,audio/mp4" onChange={e=>{choose(e.target.files[0]);e.target.value="";}}/>
       {(value||saved)&&<button type="button" disabled={!!phase} onClick={()=>onChange(null)}>{l("Remove audio","తొలగించండి","ऑडियो हटाएँ")}</button>}
     </div>
