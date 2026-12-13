@@ -1272,7 +1272,7 @@ Object.assign(english, {
   objectRecognitionActivityName: "Everyday Objects", familyRelationship: "Relationship (optional)",
   routineHintsUsed: "hints", routineSkippedCount: "skipped",
   mindPhotoChoice: "Photo {number}",
-  familiarNameAudio: "Telugu name recording (optional, up to 5 MB)",
+  familiarNameAudio: "Voice recording (optional, up to 5 MB)",
   removeNameAudio: "Remove name recording",
 });
 Object.assign(hindi, {
@@ -1282,7 +1282,7 @@ Object.assign(hindi, {
   objectRecognitionActivityName: "रोज़मर्रा की वस्तुएँ", familyRelationship: "रिश्ता (वैकल्पिक)",
   routineHintsUsed: "संकेत", routineSkippedCount: "छोड़े",
   mindPhotoChoice: "तस्वीर {number}",
-  familiarNameAudio: "तेलुगु में नाम की रिकॉर्डिंग (वैकल्पिक, 5 MB तक)",
+  familiarNameAudio: "आवाज़ की रिकॉर्डिंग (वैकल्पिक, 5 MB तक)",
   removeNameAudio: "नाम की रिकॉर्डिंग हटाएँ",
 });
 Object.assign(telugu, {
@@ -1292,7 +1292,7 @@ Object.assign(telugu, {
   objectRecognitionActivityName: "రోజువారీ వస్తువులు", familyRelationship: "సంబంధం (ఐచ్ఛికం)",
   routineHintsUsed: "సూచనలు", routineSkippedCount: "దాటవేసినవి",
   mindPhotoChoice: "ఫొటో {number}",
-  familiarNameAudio: "తెలుగులో పేరు రికార్డింగ్ (ఐచ్ఛికం, 5 MB వరకు)",
+  familiarNameAudio: "వాయిస్ రికార్డింగ్ (ఐచ్ఛికం, 5 MB వరకు)",
   removeNameAudio: "పేరు రికార్డింగ్ తొలగించండి",
 });
 

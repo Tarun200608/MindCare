@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getUIText } from "../uiTranslations";
 import { ActivityCard, ActivityLayout, Picture, ResourceState, SpeakButton } from "./MindActivityUI";
 import { DifficultySelector, PictureQuiz } from "./MindPictureActivities";
@@ -65,29 +65,45 @@ export default function FamilyFamiliarityTraining({ onBack, language = "en-IN", 
 function RememberTogether({ people, language, patientId, audio }) {
   const [index, setIndex] = useState(0);
   const person = people[index] || people[0];
-  const { speak } = audio;
-  const narration = describe(person, language);
-  const path = language === "te-IN" && person.nameAudio?.mimeType ? `/api/familiar-people/name-audio/${person._id}` : null;
-  const nameAudio = useMindAsset(path);
-  const nameAudioUrl = nameAudio?.url;
-  const waitingForName = Boolean(path && !nameAudioUrl && !nameAudio?.failed);
-  const name = person.name;
-  useEffect(() => {
-    if (!waitingForName) speak(narration, undefined, undefined, { lead: "remember-introduction", name, url: nameAudioUrl });
-  }, [narration, name, nameAudioUrl, speak, waitingForName]);
   useEffect(() => {
     const started = Date.now();
     return () => { if (patientId) recordEngagement(patientId, "rememberTogether", started); };
   }, [patientId]);
   return <section className="mind-passive">
-    <Picture photoPath={photoPath(person._id)} label={person.name} language={language} />
-    <h2>{person.name}</h2>
-    {person.relationship && <p>{person.relationship}</p>}
-    <SpeakButton label={mindText("listen", language)} onClick={() =>
-      speak(narration, undefined, undefined, { lead: "remember-introduction", name, url: nameAudioUrl })} />
+    <LovedOnePhoto key={person._id} person={person} language={language} audio={audio} />
     <div className="mind-actions">
       <button className="workspace-outline" type="button" disabled={!index} onClick={() => setIndex(index - 1)}>← {getUIText(language, "previous")}</button>
       <button className="workspace-primary" type="button" disabled={index >= people.length - 1} onClick={() => setIndex(index + 1)}>{getUIText(language, "next")} →</button>
     </div>
   </section>;
+}
+
+function LovedOnePhoto({ person, language, audio }) {
+  const { speak, stop } = audio;
+  const narration = describe(person, language);
+  const path = person.nameAudio?.mimeType ? `/api/familiar-people/name-audio/${person._id}` : null;
+  const recording = useMindAsset(path);
+  const loading = Boolean(path && !recording);
+  const listen = mindText("listen", language);
+  const replay = useCallback(() => {
+    if (loading) return;
+    if (recording?.url) speak(narration, undefined, recording.url);
+    else speak(narration, undefined, undefined, { lead: "remember-introduction", name: person.name });
+  }, [loading, recording, narration, person.name, speak]);
+
+  useEffect(() => {
+    replay();
+    return stop;
+  }, [replay, stop]);
+
+  return <>
+    <button className="loved-photo-play" type="button" disabled={loading}
+      aria-label={listen + " · " + person.name} onClick={replay}>
+      <Picture photoPath={photoPath(person._id)} label={person.name} language={language} />
+    </button>
+    <h2>{person.name}</h2>
+    {person.relationship && <p>{person.relationship}</p>}
+    {loading ? <span role="status">{getUIText(language, "loading")}</span>
+      : <SpeakButton label={listen} onClick={replay} />}
+  </>;
 }

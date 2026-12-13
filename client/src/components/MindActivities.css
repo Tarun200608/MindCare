@@ -85,6 +85,9 @@
 .mind-sound label { display: flex; align-items: center; gap: 10px; }
 .mind-page input[type="range"], .mind-manager input[type="range"] { min-height: 48px; accent-color: var(--mind-primary); }
 .mind-completion, .mind-passive { width: min(100%, 670px); margin: 16px auto; padding: clamp(14px, 3vw, 30px); text-align: center; border: 1px solid var(--mind-border); border-radius: 22px; background: #fff; }
+.mind-passive .loved-photo-play { display:block; width:100%; padding:0; border:0; background:transparent; cursor:pointer; border-radius:16px; }
+.mind-passive .loved-photo-play:disabled { cursor:wait; }
+.mind-passive .loved-photo-play .mind-picture,
 .mind-passive > .mind-picture { max-height: min(50vh, 460px); margin-bottom: 16px; object-fit: contain; }
 .mind-completion .mind-actions, .mind-passive .mind-actions { justify-content: center; margin-top: 12px; }
 .mind-success-image { position: relative; width: min(100%, 220px); margin: 0 auto 16px; }
