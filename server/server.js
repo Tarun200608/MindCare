@@ -64,6 +64,10 @@ app.use("/api", (req, res) => {
 });
 
 app.get("/", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (require("mongoose").connection.readyState !== 1) {
+    return res.status(503).json({ message: "Database connection pending" });
+  }
   res.json({
     message: "MindCare backend is running",
   });
@@ -74,7 +78,7 @@ const server = http.createServer(app);
 
 const socketOrigins = new Set(
   [
-    process.env.CLIENT_URL,
+    process.env.CLIENT_URL || "https://mind-care-lake-rho.vercel.app",
     "http://localhost:5173",
     "http://localhost",
     "capacitor://localhost",

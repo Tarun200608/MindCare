@@ -6,6 +6,23 @@ import DashboardLanguageSelector from "./DashboardLanguageSelector";
 import { API_URL } from "../api";
 import { getUIText, normalizeUILanguage } from "../uiTranslations";
 
+// Only retry the readiness check. Replaying a POST can create duplicate profiles.
+async function waitForRegistrationServer() {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      const response = await fetch(API_URL + "/", {
+        cache: "no-store", signal: AbortSignal.timeout(10000),
+      });
+      if (response.ok && response.headers.get("content-type")?.includes("application/json")) return;
+      if (response.status < 500) break;
+    } catch {
+      // A sleeping service can drop the initial connection.
+    }
+    if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 2500));
+  }
+  throw new Error("MindCare cannot reach the registration server. Check your connection and try again in a minute.");
+}
+
 const patientLanguages = { "en-IN": "English", "te-IN": "Telugu", "hi-IN": "Hindi" };
 const Icon = ({ name, size = 22 }) => {
   const paths = {
@@ -155,6 +172,7 @@ function Login({ onLogin, language: selectedLanguage = "en-IN", onLanguageChange
       return setError(t("enterPatientAgeGender"));
     try {
       setLoading(true);
+      await waitForRegistrationServer();
       let patientId = null;
       if (role === "patient") {
         const r = await fetch(`${API_URL}/api/patients`, {
@@ -180,7 +198,9 @@ function Login({ onLogin, language: selectedLanguage = "en-IN", onLanguageChange
       onLogin(d.user);
     } catch (err) {
       console.error("Registration error:", err);
-      setError(err.message);
+      setError(err instanceof TypeError || err instanceof SyntaxError
+        ? "Could not confirm registration. Try signing in before creating another account."
+        : err.message);
     } finally {
       setLoading(false);
     }
