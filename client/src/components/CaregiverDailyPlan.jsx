@@ -28,7 +28,7 @@ export default function CaregiverDailyPlan({ patientId, language, plan, adherenc
     try{
       const values=Object.fromEntries(new FormData(event.currentTarget));
       await request("daily-care-plan/"+patientId+"/items"+(draft.key?"/"+encodeURIComponent(draft.key):""),
-        {...values,date:draft.date},draft.key?"PUT":"POST");
+        {...values,date:draft.date,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone},draft.key?"PUT":"POST");
       editor.current.close();
       await loadPlan();
     }catch{setFailed(true);}

@@ -35,3 +35,30 @@ test("only connected caregivers can add and edit dated tasks",async t=>{
   assert.equal(saved.title,"Read together");
   assert.equal((await send("Wrong","unknown")).status,404);
 });
+
+test("plan counts saved basket and mood on the device day and keeps edits separate from completions", async t => {
+  const query = rows => ({
+    select(){return this;}, sort(){return this;}, limit(){return this;}, lean(){return rows;}
+  });
+  const stub = (model, method, fn) => t.mock.method(require("../models/"+model), method, fn);
+  const disabledRecall = ["kitchen","objects"].flatMap(kind=>Array.from({length:24},(_,i)=>kind+i));
+  stub("Patient","findById",()=>query({disabledRecall}));
+  stub("MindActivityContent","distinct",async()=>[]);
+  stub("FamiliarPerson","exists",async()=>null);
+  for(const model of ["RecallItem","Reminder","ReminderLog","GameSession"])stub(model,"find",()=>query([]));
+  const createdAt = new Date("2026-12-13T19:03:00Z");
+  const basket = {gameType:"basket",mode:"basket",completed:true,createdAt,endedAt:createdAt};
+  stub("MindActivityEngagement","find",()=>query([basket]));
+  stub("MoodEntry","find",()=>query([{createdAt,mood:"happy"}]));
+  const tasks=[], marks=[];
+  stub("CarePlanTask","find",()=>query(tasks));
+  stub("DailyCarePlanCompletion","find",()=>query(marks));
+  const plan = (zone="Asia/Kolkata")=>service.getDailyCarePlan("patient","2026-12-14",zone);
+  assert.deepEqual((await plan()).progress,{completed:2,total:2});
+  assert.deepEqual((await plan("UTC")).progress,{completed:0,total:2});
+  basket.completed=false;
+  assert.deepEqual((await plan()).progress,{completed:1,total:2});
+  tasks.push({key:"custom-walk",title:"Walk"});
+  marks.push({itemKey:"custom-walk"},{itemKey:"activity-basket"});
+  assert.deepEqual((await plan()).progress,{completed:3,total:3});
+});

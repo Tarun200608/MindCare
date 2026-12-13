@@ -41,7 +41,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
       default: return value;
     }
   };
-  const moodLabel = (mood, fallback) => ({ happy: t("moodHappy"), okay: t("moodOkay"), neutral: t("moodNotSure"), worried: t("moodWorried"), sad: t("moodSad") }[mood] || fallback || mood);
+  const moodLabel = (mood, fallback) => ({ happy: t("moodHappy"), okay: t("moodOkay"), neutral: t("moodNeutral"), worried: t("moodWorried"), sad: t("moodSad") }[mood] || fallback || mood);
   const localizedParams = (params = {}) => Object.fromEntries(Object.entries(params || {}).map(([key, value]) => [key, key === "activityCode" ? activityLabel(value) : key === "moodCode" ? moodLabel(value) : key === "status" ? statusLabel(value) : value]));
   const localizedValue = (item, field) => {
     const code = item?.[`${field}Code`];
@@ -62,17 +62,8 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
 
   const [progressRange, setProgressRange] = useState("14");
 
-  const [moodEntries, setMoodEntries] = useState(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("mindset_ner_mood_entries") || "[]",
-      );
-    } catch {
-      return [];
-    }
-  });
-  // The moods endpoint is sorted newest-first, so the first entry is the latest.
-  const latestMood = moodEntries.length > 0 ? moodEntries[0] : null;
+  const [moodEntries, setMoodEntries] = useState([]);
+  const latestMood = moodEntries.find(entry => String(entry.patientId) === String(patient?._id));
   const overallStatus = {
     status: actionPlan?.status || "Monitor",
     level: actionPlan?.status === "Needs Attention" ? "danger" : actionPlan?.status === "Stable" ? "good" : "monitor",
@@ -214,7 +205,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
         return;
       }
 
-      console.log("REAL-TIME MOOD UPDATE:", mood);
+      if (mood.moodEntry) setMoodEntries([mood.moodEntry]);
 
       loadDashboard();
     };
@@ -425,6 +416,15 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
           </section>
         )}
 
+        {patient && ["progress", "plan"].includes(section) && (
+          <section className="care-mood-summary" aria-live="polite">
+            <div>
+              <h2>{t("latestMood")}</h2>
+              {latestMood && <time dateTime={latestMood.createdAt}>{formatDateTime(latestMood.createdAt)}</time>}
+            </div>
+            <strong>{latestMood ? moodLabel(latestMood.mood, latestMood.label) : t("noMoodCheckRecorded")}</strong>
+          </section>
+        )}
         {patient && section==="progress" && <CaregiverJourney key={`journey-${patient._id}`} patient={patient} language={language} compact onSafety={onSafety} onContact={onContact}/>}
         {section === "progress" && patient && (
           <CognitivePerformance key={patient._id} sessions={sessions} language={language}

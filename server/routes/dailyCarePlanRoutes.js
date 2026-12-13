@@ -19,7 +19,7 @@ async function saveTask(req,res) {
   try {
     const account = await require("../models/User").findById(req.user.userId);
     if(account?.role!=="caregiver") return res.sendStatus(403);
-    const plan = await getDailyCarePlan(patientId,date);
+    const plan = await getDailyCarePlan(patientId,date,req.body.timeZone);
     const item = plan.items.find(i=>i.key===itemKey);
     if(itemKey && !item) return res.sendStatus(404);
     const custom = !itemKey || item.type==="custom";
@@ -37,14 +37,14 @@ router.post("/:patientId/items",protect,authorizePatient,saveTask);
 router.put("/:patientId/items/:itemKey",protect,authorizePatient,saveTask);
 
 router.get("/:patientId", protect, authorizePatient, async (req, res) => {
-  try { res.json({ success: true, plan: await getDailyCarePlan(req.params.patientId, req.query.date) }); }
+  try { res.json({ success: true, plan: await getDailyCarePlan(req.params.patientId, req.query.date, req.query.timeZone) }); }
   catch (error) { res.status(500).json({ success: false, message: "Failed to load daily care plan", error: error.message }); }
 });
 
 router.put("/:patientId/items/:itemKey/complete", protect, authorizePatient, async (req, res) => {
   try {
     if (req.user.role !== "patient") return res.status(403).json({ success: false, message: "Only the patient can complete daily care plan items" });
-    const plan = await getDailyCarePlan(req.params.patientId, req.body.date);
+    const plan = await getDailyCarePlan(req.params.patientId, req.body.date, req.body.timeZone);
     const item = plan.items.find((candidate) => candidate.key === req.params.itemKey);
     if (!item?.canComplete) return res.status(400).json({ success: false, message: "This plan item is completed by its existing activity or reminder workflow" });
     const completion = await DailyCarePlanCompletion.findOneAndUpdate(

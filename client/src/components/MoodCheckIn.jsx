@@ -45,7 +45,7 @@ function MoodCheckIn({ language = "en-IN" }) {
     {
       id: "neutral",
       emoji: "😐",
-      label: t("moodNotSure"),
+      label: t("moodNeutral"),
     },
     {
       id: "worried",
@@ -85,6 +85,7 @@ function MoodCheckIn({ language = "en-IN" }) {
 
       const { moodEntry } = await response.json();
       setHistory((current) => [moodEntry, ...current]);
+      window.dispatchEvent(new Event("mindcare:mood-saved"));
       return true;
     } catch (error) {
       console.error("Mood save error:", error);

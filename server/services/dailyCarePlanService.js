@@ -7,22 +7,24 @@ const DailyCarePlanCompletion = require("../models/DailyCarePlanCompletion");
 const Engagement = require("../models/MindActivityEngagement");
 const Content = require("../models/MindActivityContent");
 const FamiliarPerson = require("../models/FamiliarPerson");
-const dateKey = (date) => new Intl.DateTimeFormat("en-CA").format(date);
-const isScheduledToday = (reminder, now) => {
+const isScheduledToday = (reminder, now, dateKey) => {
   if (!reminder.active) return false;
   if (reminder.recurrence === "daily") return true;
   if (reminder.recurrence === "weekly") return !reminder.daysOfWeek?.length || reminder.daysOfWeek.includes(now.getDay());
   return reminder.scheduledDate && dateKey(new Date(reminder.scheduledDate)) === dateKey(now);
 };
 
-async function getDailyCarePlan(patientId, requestedDate) {
+async function getDailyCarePlan(patientId, requestedDate, timeZone = "Asia/Kolkata") {
+  // Use the same calendar as the date selected by the client, even on UTC hosts.
+  const calendar = new Intl.DateTimeFormat("en-CA", { timeZone });
+  const dateKey = value => calendar.format(value);
   const date = requestedDate ? new Date(`${requestedDate}T12:00:00`) : new Date();
   if (Number.isNaN(date.getTime())) throw new Error("Invalid care plan date");
   const planDate = requestedDate || dateKey(date);
-  const [patient, customRecall, engagements, kinds, family, reminders, moods, logs, sessions, completions, changes] = await Promise.all([
+  const [patient, customRecall, engagements, kinds, family, reminders, moods, logs, sessions, changes, completions] = await Promise.all([
     require("../models/Patient").findById(patientId).select("disabledRecall basket").lean(),
     require("../models/RecallItem").find({patientId}).select("kind").lean(),
-    Engagement.find({ patientId }).select("mode createdAt gameType completed").sort({ createdAt: -1 }).limit(100).lean(),
+    Engagement.find({ patientId }).select("mode createdAt endedAt gameType completed").sort({ createdAt: -1 }).limit(100).lean(),
     Content.distinct("kind", { patientId, hidden: false }),
     FamiliarPerson.exists({ patientId, isActive: true }),
     Reminder.find({ patientId, active: true }).lean(),
@@ -45,13 +47,13 @@ async function getDailyCarePlan(patientId, requestedDate) {
   }
   if(patient?.basket?.enabled!==false)available.push("basket");
   const type = available.length ? available[((day % available.length) + available.length) % available.length] : null;
-  const today = item => dateKey(new Date(item.createdAt)) === planDate;
+  const today = item => dateKey(new Date(item.endedAt || item.createdAt)) === planDate;
   const activityDone = completionKeys.has(`activity-${type}`) ||
     (type === "familyFamiliarity" && sessions.some(today)) ||
     engagements.some(entry => today(entry) && (entry.gameType ? entry.completed && entry.gameType===type : entry.mode === (type === "familyFamiliarity" ? "rememberTogether" : type)));
   const items = type ? [{ key: `activity-${type}`, type: "activity", title: type, completed: activityDone, canComplete: true }] : [];
   items.push({ key: "mood-check", type: "mood", title: "Mood Check", detail: todayMoods.length ? "Today's mood check is complete." : "Complete today's mood check.", completed: todayMoods.length > 0, canComplete: false });
-  for (const reminder of reminders.filter((reminder) => isScheduledToday(reminder, date))) {
+  for (const reminder of reminders.filter((reminder) => isScheduledToday(reminder, date, dateKey))) {
     const completed = logs.some((log) => String(log.reminderId) === String(reminder._id) && log.status === "completed" && dateKey(new Date(log.scheduledFor)) === planDate);
     items.push({ key: `reminder-${reminder._id}`, type: "reminder", reminderType: reminder.type, title: reminder.title, detail: `${reminder.scheduledTime} reminder`, completed, canComplete: false, scheduledTime: reminder.scheduledTime });
   }

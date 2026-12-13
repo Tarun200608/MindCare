@@ -10,6 +10,7 @@ const patientFromStorage = () => {
   try { return JSON.parse(localStorage.getItem("mindset_ner_user") || "null")?.patientId; }
   catch { return null; }
 };
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const today = () => new Intl.DateTimeFormat("en-CA").format(new Date());
 
 function DailyCarePlan({ patientId = patientFromStorage(), readOnly = false, adherence, language = "en-IN" }) {
@@ -24,7 +25,7 @@ function DailyCarePlan({ patientId = patientFromStorage(), readOnly = false, adh
     const id=++version.current;
     try {
       const token = localStorage.getItem("mindset_ner_token");
-      const response = await fetch(`${API_URL}/api/daily-care-plan/${patientId}?date=${today()}`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch(`${API_URL}/api/daily-care-plan/${patientId}?date=${today()}&timeZone=${encodeURIComponent(timeZone)}`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || t("unableToLoadDailyCarePlan"));
       if(id===version.current){setError("");setPlan(data.plan);}
@@ -33,12 +34,26 @@ function DailyCarePlan({ patientId = patientFromStorage(), readOnly = false, adh
   useEffect(() => {
     const refresh = event => { if(String(event.patientId)===String(patientId)) loadPlan(); };
     loadPlan();
+    let day = today();
+    const timer = window.setInterval(() => {
+      if (today() !== day) {
+        day = today();
+        loadPlan();
+      }
+    }, 30000);
+    window.addEventListener("mindcare:mood-saved",loadPlan);
+    socket.on("activity:updated",refresh);
+    socket.on("reminder:updated",refresh);
     socket.on("plan:changed",refresh);
     socket.on("mood:updated",refresh);
     socket.on("connect",loadPlan);
     window.addEventListener("focus",loadPlan);
     return ()=>{
       version.current++;
+      window.clearInterval(timer);
+      window.removeEventListener("mindcare:mood-saved",loadPlan);
+      socket.off("activity:updated",refresh);
+      socket.off("reminder:updated",refresh);
       socket.off("plan:changed",refresh);
       socket.off("mood:updated",refresh);
       socket.off("connect",loadPlan);
@@ -49,7 +64,7 @@ function DailyCarePlan({ patientId = patientFromStorage(), readOnly = false, adh
     try {
       setUpdating(item.key);
       const token = localStorage.getItem("mindset_ner_token");
-      const response = await fetch(`${API_URL}/api/daily-care-plan/${patientId}/items/${encodeURIComponent(item.key)}/complete`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ date: plan.date }) });
+      const response = await fetch(`${API_URL}/api/daily-care-plan/${patientId}/items/${encodeURIComponent(item.key)}/complete`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ date: plan.date, timeZone }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || t("unableToCompleteDailyCarePlanItem"));
       await loadPlan();

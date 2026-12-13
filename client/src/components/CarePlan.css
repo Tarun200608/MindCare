@@ -121,3 +121,12 @@
 .loved-audio .rm-voice div button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; flex: 1 1 145px; margin: 0 }
 .loved-audio .rm-voice audio { width: 100%; margin-top: 10px }
 .loved-audio .rm-voice input[hidden] { display: none }
+
+.care-mood-summary {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 12px; padding: 18px 20px; margin: 16px 0; border-radius: 18px;
+  background: white; border: 1px solid #cce4df; color: #133632;
+}
+.care-mood-summary h2 { margin: 0 0 4px; font-size: 1.15rem }
+.care-mood-summary time { color: #506665; font-size: .95rem }
+.care-mood-summary strong { background: #e2f6ee; color: #07584d; padding: 9px 16px; border-radius: 14px }
