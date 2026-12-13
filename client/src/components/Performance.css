@@ -1,0 +1,89 @@
+.performance-page .caregiver-shell { container-type:inline-size; gap:15px }
+.performance-page .caregiver-heading-row > div:first-child { display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:15px }
+.performance-page .caregiver-heading-row > div:first-child p { margin:3px 0 0; color:#253841; font-size:15px }
+.performance-page .caregiver-heading-row > div:first-child h1 { font-size:clamp(24px,2.5cqi,34px); letter-spacing:-.035em }
+.performance-page .caregiver-shell .caregiver-heading-actions { gap:15px }
+.performance-page .caregiver-shell .export-analysis-button,.perf-range { display:flex; align-items:center; gap:8px; padding:10px 15px; border-radius:13px; font-size:15px; min-height:44px }
+.performance-page .caregiver-shell .export-analysis-button { order:2; color:white; background:#00634f }
+.perf-range { background:white; border:1px solid #cce3de; color:#005a48; box-shadow:0 3px 6px #113b3710 }
+.performance-page .perf-range select { padding:0; background:white; color:#10252b; font:inherit; border:none; width:auto }
+.performance-page .caregiver-shell .patient-overview-card {
+  min-height:118px; padding:17px 24px; border-radius:20px;
+  background:url("../assets/safety.svg") no-repeat 62% bottom / auto 100%, linear-gradient(120deg,white 18%,#d4f6df);
+}
+.performance-page .patient-identity .patient-initial { width:78px; height:78px }
+.performance-page .cognitive-risk-card summary { cursor:pointer; font-weight:700; color:#005b49 }
+.perf-icon { display:grid; place-items:center; width:62px; height:62px; flex:none; border-radius:17px; color:#006945; background:linear-gradient(120deg,#e6f8ef,#d3f5e7); grid-row:span 2 }
+.perf-view { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; color:#0b1e29; font-size:14px; line-height:1.35 }
+.perf-view > div { display:grid; gap:16px }
+.perf-metrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.perf-view article { min-width:0; border:1px solid #d3e5e2; background:white; border-radius:20px; box-shadow:0 4px 10px #09383810; padding:16px }
+.perf-metrics article { display:flex; gap:14px; align-items:center; font-size:15px }
+.perf-metrics strong { display:block; font-size:31px; line-height:1.15; margin-top:4px }
+.perf-view b,.perf-metrics .risk-value { display:inline-block; background:#e2f8e5; color:#006424; border-radius:15px; padding:6px 12px; font-size:14px; line-height:1.2 }
+.perf-metrics .risk-value { display:table; font-size:20px; background:#eef3f3; color:#385052 }
+.perf-metrics .risk-value.low { color:#006220; background:#dbfac3 }
+.perf-view .warning,.perf-metrics :is(.moderate,.medium) { color:#7e4a00; background:#fff1cf }
+.perf-metrics .risk-value.high { color:#9e2424; background:#ffe0df }
+.perf-metrics b { margin-left:auto; align-self:flex-end; white-space:nowrap }
+.perf-graphs { grid-template-columns:1.32fr 1fr }
+.perf-view header { display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap }
+.perf-view header .perf-icon { width:47px; height:47px; border-radius:14px }
+.perf-view header div { margin-right:auto; flex:1 1 170px }
+.perf-view h2 { font-size:clamp(18px,1.65cqi,23px); letter-spacing:-.035em; color:inherit; line-height:1.2; margin:0 0 3px }
+.perf-view p { color:#2a393e; margin:0 }
+.perf-bars { max-height:195px; overflow:auto; padding-right:4px }
+.perf-bars > div { display:grid; grid-template-columns:30px 1.1fr 1fr 45px; gap:12px; align-items:center; min-height:38px }
+.perf-bars > div > span:first-child { font-size:19px }
+.perf-bars strong:last-child { text-align:right }
+.perf-track { height:10px; background:#dce5e4; border-radius:8px }
+.perf-track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#009653,#24a960) }
+.perf-bottom { grid-template-columns:minmax(355px,1fr) minmax(0,2.08fr) }
+.perf-summary { display:flex; gap:16px; align-items:center; justify-content:space-around; min-height:180px }
+.perf-ring { flex:0 0 42%; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; max-width:170px }
+.perf-ring div { width:68%; height:68%; border-radius:50%; background:white; display:grid; place-content:center; text-align:center }
+.perf-ring strong { font-size:26px }
+.perf-summary > div:last-child { flex:1 }
+.perf-summary p { display:flex; gap:7px; align-items:center; font-size:13px; margin:17px 0 }
+.perf-summary p i { width:13px; height:13px; border-radius:50%; flex:none }
+.perf-summary p strong { margin-left:auto; white-space:nowrap }
+.perf-view button { color:#005b40; border:1px solid #c6dfd9; background:white; border-radius:12px; padding:9px 14px; font:inherit; font-weight:700; cursor:pointer }
+.perf-view button:hover { background:#e7f8f0 }
+.perf-table { overflow:auto; max-height:560px }
+.perf-table table { border-collapse:collapse; width:100%; font-size:14px; text-align:left; white-space:nowrap }
+.perf-table :is(td,th) { padding:8px; border-bottom:1px solid #e5efed; text-align:left }
+.perf-table th { background:#f2f8f7; color:#073b32; position:sticky; top:0 }
+.perf-table td:first-child { white-space:normal; font-weight:650; min-width:115px }
+.perf-table td span { margin-right:7px; font-size:18px }
+.perf-table svg { vertical-align:middle }
+.perf-table button { padding:7px 12px; font-size:13px }
+.perf-table b { padding:5px 10px; font-size:13px }
+@container (max-width:1160px) {
+  .perf-metrics article { gap:9px; padding:12px; flex-wrap:wrap }
+  .perf-metrics .perf-icon { width:45px; height:45px }
+  .perf-bottom { grid-template-columns:minmax(0,1fr) }
+  .perf-summary { max-width:480px; margin:auto }
+}
+@container (max-width:900px) {
+  .perf-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .perf-graphs { grid-template-columns:minmax(0,1fr) }
+  .performance-page .caregiver-shell .patient-overview-card { background:linear-gradient(110deg,white,#d5f5e7) }
+  .perf-bars { max-height:none }
+}
+@container (max-width:560px) {
+  .perf-view,.perf-view > div { gap:10px }
+  .perf-view article { padding:12px }
+  .perf-metrics article { display:grid; grid-template-columns:1fr; font-size:14px; align-content:start }
+  .perf-metrics b { margin:0; justify-self:start }
+  .perf-metrics strong { font-size:24px }
+  .perf-summary { flex-direction:column }
+  .perf-ring { width:148px; flex:auto }
+  .perf-summary > div:last-child { width:100% }
+  .perf-bars > div { gap:6px; grid-template-columns:24px 1.5fr 1fr 40px }
+  .perf-table :is(table,tbody,td) { display:block; white-space:normal }
+  .perf-table thead { position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden }
+  .perf-table tr { display:grid; grid-template-columns:1fr auto; align-items:center; border-bottom:1px solid #d5e7e2; padding:8px 0 }
+  .perf-table td { border:0; padding:5px 2px; font-size:13px }
+  .perf-table td[colspan] { grid-column:1/-1 }
+  .perf-table td:nth-child(even) { justify-self:end }
+}

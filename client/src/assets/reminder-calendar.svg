@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 128">
+<defs>
+ <linearGradient id="leaf" x2=".6" y2="1"><stop stop-color="#88de72"/><stop offset="1" stop-color="#d6f8da"/></linearGradient>
+ <linearGradient id="green"><stop stop-color="#6ad279"/><stop offset="1" stop-color="#12994b"/></linearGradient>
+ <g id="plant" fill="url(#leaf)">
+  <ellipse rx="12" ry="46" transform="translate(36 93) rotate(-37)"/>
+  <ellipse rx="12" ry="32" transform="translate(63 98) rotate(14)"/>
+  <ellipse rx="10" ry="34" transform="translate(34 116) rotate(-72)"/>
+  <path d="M20 73l43 55-40-13m38 9 4-36" fill="none" stroke="#6acc73"/>
+ </g>
+ <g id="check"><rect width="22" height="18" rx="4" fill="#e1f7e6"/><path d="M5 9l4 4 9-10" fill="none" stroke="#38b65a" stroke-width="2.6" stroke-linecap="round"/></g>
+</defs>
+<use href="#plant"/><use href="#plant" transform="translate(290 -6) scale(-1 1.06)"/>
+<g transform="translate(88 22) skewX(-6)">
+ <rect x="6" y="5" width="111" height="94" rx="10" fill="#88d791"/>
+ <rect width="111" height="94" rx="10" fill="white"/>
+ <path d="M0 23V10Q0 0 10 0h91q10 0 10 10v13Z" fill="url(#green)"/>
+ <use href="#check" x="15" y="34"/><use href="#check" x="45" y="34"/><use href="#check" x="75" y="34"/>
+ <use href="#check" x="15" y="61"/><use href="#check" x="45" y="61"/>
+</g>
+<path d="M126 22v-4a8 8 0 0 0-16 0v15m66-11v-4a8 8 0 0 0-16 0v15" fill="none" stroke="#087b52" stroke-linecap="round" stroke-width="5"/>
+<circle cx="182" cy="97" r="28" stroke="url(#green)" stroke-width="5" fill="white"/>
+<path d="M182 73v4m0 40v4m-24-24h4m40 0h4m-24-14v14l9 7" stroke="#32a74e" stroke-linecap="round" stroke-width="3" fill="none"/>
+</svg>

@@ -1,0 +1,27 @@
+let engine;
+module.exports = async function narrate(language, text) {
+  const code = { "en-IN":"en", "te-IN":"te", "hi-IN":"hi" }[language];
+  if (!code || typeof text !== "string" || !text.trim() || text.length > 800) throw new Error("Invalid speech");
+  engine ||= import("@echogarden/espeak-ng-emscripten").then(async m => new (await m.default()).eSpeakNGWorker());
+  const worker = await engine;
+  if (worker.set_voice(code)) throw new Error("Unavailable voice");
+  worker.set_rate(142);
+  const chunks = [];
+  worker.synthesize(text.replace(/[<>]/g," "), samples => { chunks.push(Buffer.from(samples.buffer,samples.byteOffset,samples.byteLength)); });
+  const pcm = Buffer.concat(chunks);
+  const rate = worker.get_samplerate();
+  const header = Buffer.alloc(44);
+  header.write("RIFF");
+  header.writeUInt32LE(pcm.length+36,4);
+  header.write("WAVEfmt ",8);
+  header.writeUInt32LE(16,16);
+  header.writeUInt16LE(1,20);
+  header.writeUInt16LE(1,22);
+  header.writeUInt32LE(rate,24);
+  header.writeUInt32LE(rate*2,28);
+  header.writeUInt16LE(2,32);
+  header.writeUInt16LE(16,34);
+  header.write("data",36);
+  header.writeUInt32LE(pcm.length,40);
+  return Buffer.concat([header,pcm]);
+};

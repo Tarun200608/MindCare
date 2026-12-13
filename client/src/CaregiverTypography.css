@@ -1,0 +1,43 @@
+/* Shared heading scale for the caregiver workspace, including shared views. */
+.workspace[data-role="caregiver"] {
+  --cg-title: 2rem;
+  --cg-section: 1.375rem;
+  --cg-subheading: 1.125rem;
+  --cg-heading-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .workspace[data-role="caregiver"] {
+    --cg-title: 1.625rem;
+    --cg-section: 1.25rem;
+    --cg-subheading: 1.0625rem;
+  }
+}
+
+/* Keep the type scale independent of page-specific card and header selectors. */
+.workspace[data-role="caregiver"] > .workspace-content :is(h1, h2, h3, h4, .cognitive-risk-card > summary) {
+  font-family: inherit !important;
+  font-weight: var(--cg-heading-weight) !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.02em !important;
+  overflow-wrap: anywhere;
+}
+
+.workspace[data-role="caregiver"] > .workspace-content h1 {
+  font-size: var(--cg-title) !important;
+}
+
+.workspace[data-role="caregiver"] > .workspace-content :is(h2, .cognitive-risk-card > summary) {
+  font-size: var(--cg-section) !important;
+}
+
+.workspace[data-role="caregiver"] > .workspace-content :is(h3, h4) {
+  font-size: var(--cg-subheading) !important;
+}
+
+.workspace[data-role="caregiver"] > .workspace-content :is(.eyebrow, .connect-eyebrow, .rm-eyebrow) {
+  font-size: .8125rem;
+  font-weight: var(--cg-heading-weight);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}

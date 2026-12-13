@@ -1,0 +1,97 @@
+.activity-admin-page .caregiver-shell { container-type:inline-size; gap:18px }
+.activity-admin-page .caregiver-heading-row > div:first-child { display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:15px }
+.activity-admin-page .caregiver-heading-row > div:first-child p { margin:4px 0 0; color:#193447; font-size:16px }
+.activity-admin-page .caregiver-shell .patient-overview-card {
+  padding:16px 20px; border-radius:17px; min-height:120px;
+  background:url("../assets/safety.svg") no-repeat 68% bottom / auto 100%,linear-gradient(110deg,white 15%,#def7ec);
+}
+.activity-admin-page .patient-identity .patient-initial { width:76px; height:76px }
+.activity-admin { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; margin-top:8px; font-size:15px; line-height:1.35; color:#0b2134 }
+.activity-admin :is(nav,.admin-stats,.admin-bottom) { display:grid; gap:12px }
+.activity-admin nav { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.activity-admin :is(nav button,.admin-panel,.familiar-people-card) { border:1px solid #d1e6e4; border-radius:15px; background:white; box-shadow:0 5px 13px #0b45400d; min-width:0 }
+.activity-admin :is(nav button,.admin-settings button,.admin-recent button) { display:flex; gap:12px; align-items:center; justify-content:center; border-radius:12px; font:inherit; font-weight:750; cursor:pointer; padding:10px 14px; min-height:44px }
+.activity-admin nav button { position:relative; min-height:54px; font-size:16px; color:#102239; box-shadow:0 2px 5px #103c3821 }
+.activity-admin nav button i { position:absolute; right:8px; top:7px; width:9px; height:9px; border-radius:50%; background:#199752; border:1px solid white }
+.activity-admin nav button svg,.admin-settings label svg { color:#00704d; flex:none }
+.activity-admin nav button[aria-pressed=true],.activity-admin .admin-settings button,.activity-admin .familiar-person-form button { background:linear-gradient(105deg,#007957,#006448); color:white; border:0 }
+.activity-admin nav button[aria-pressed=true] svg { color:white }
+.activity-admin button:hover { filter:brightness(.95) }
+.activity-admin .admin-panel,.activity-admin .familiar-people-card { padding:20px; align-content:start }
+.admin-heading,.admin-settings,.admin-settings label,.admin-settings > div { display:flex; gap:14px; align-items:center }
+.admin-heading h2,.activity-admin .people-title h2 { color:#0a2035; font-size:clamp(21px,2.4cqi,26px); margin:0 0 4px; font-weight:800; letter-spacing:-.035em; line-height:1.2 }
+.admin-heading p,.activity-admin .people-title p { font-size:15px; line-height:1.3; margin:0; color:#324a60 }
+.activity-admin .admin-settings { display:grid; grid-template-columns:1.45fr 1fr 1.3fr auto; gap:0; padding-block:25px }
+.admin-settings > * { min-width:0 }
+.admin-settings header { padding-right:16px }
+.admin-settings label,.admin-settings > div { border-left:1px solid #d5e4e5; padding:0 18px; gap:11px; font-size:14px; font-weight:700; align-self:stretch; justify-content:center }
+.admin-settings label span { flex:1; min-width:0 }
+.admin-settings > div { padding-right:0 }
+.admin-settings select { display:block; width:100%; min-height:42px; padding:6px 10px; margin-top:6px; background:white; border:1px solid #cce0df; border-radius:11px; box-shadow:0 3px 7px #0831250d; color:inherit; font:inherit }
+.admin-settings input[role=switch] { appearance:none; width:47px; height:26px; background:#718384; border-radius:20px; border:none; padding:3px; margin:0; cursor:pointer; flex:none }
+.admin-settings input[role=switch]::before { content:""; display:block; width:20px; height:20px; border-radius:50%; background:white; box-shadow:0 1px 3px #09223440 }
+.admin-settings input[role=switch]:checked { background:#229653 }
+.admin-settings input[role=switch]:checked::before { transform:translateX(21px) }
+.admin-settings p[role=status] { grid-column:1/-1; margin:12px 0 0; font-weight:650 }
+.activity-admin .admin-overview { background:white url("../assets/mind-overview.svg") no-repeat 96% 55% / 27% auto; padding-bottom:24px }
+.activity-admin .admin-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:3cqi; margin:20px 35% 0 3% }
+.admin-stats article { border:1px solid #dce9e8; border-radius:12px; background:#f9fcfb; padding:12px 20px; color:#3a5062 }
+.admin-stats .plan-icon { width:38px; height:38px; border-radius:10px }
+.admin-stats strong { display:block; font-size:clamp(23px,2.8cqi,30px); letter-spacing:-.035em; line-height:1.22; color:#081e30; margin-top:7px }
+.activity-admin .admin-bottom { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px }
+.admin-bottom > section { container-type:inline-size; margin:0 }
+.admin-bottom :is(.plan-icon) { width:47px; height:47px; border-radius:13px }
+.admin-bottom .admin-heading,.activity-admin .people-title { gap:11px; align-items:start; margin-bottom:18px }
+.admin-bottom .admin-heading h2,.activity-admin .people-title h2 { font-size:21px }
+.admin-bottom .admin-heading p,.activity-admin .people-title p { font-size:14px }
+.activity-admin .familiar-person-form { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.activity-admin .familiar-person-form button { grid-column:1/-1; min-height:46px; font-size:16px }
+.activity-admin .familiar-person-form > label { position:relative; height:48px; overflow:hidden; padding-left:10px }
+.activity-admin .familiar-person-form label:focus-within { outline:2px solid #087359; outline-offset:2px }
+.activity-admin .familiar-person-form label input { font-size:14px; padding:7px; height:44px }
+.activity-admin .admin-audio { cursor:pointer; gap:8px; color:#233c4c; font-size:13px; padding-right:5px; overflow-wrap:anywhere }
+.activity-admin .admin-audio svg { color:#007a50 }
+.activity-admin .admin-audio input { position:absolute; inset:0; opacity:0; cursor:pointer }
+.activity-admin .admin-saved { border-top:1px solid #e1eceb; margin:20px 0 10px; padding-top:15px; font-size:17px; color:#0d2535 }
+.activity-admin .familiar-people-list { gap:6px; margin:0 }
+.activity-admin .familiar-person-row { gap:10px; padding:7px 12px; flex-wrap:wrap }
+.activity-admin .familiar-person-thumbnail { width:48px; height:48px }
+.activity-admin .familiar-person-row strong { flex:1 1 90px; gap:9px; font-size:16px }
+.activity-admin .familiar-person-row button { font-size:14px; padding:8px 10px; min-height:36px }
+.admin-recent table { width:100%; border-collapse:collapse; text-align:left; font-size:13px; color:#102537 }
+.admin-recent :is(th,td) { padding:11px 6px; text-align:left; border-bottom:1px solid #e5efef; vertical-align:middle }
+.admin-recent th { background:#f3f8f8; font-weight:750 }
+.admin-recent td:first-child { font-weight:650 }
+.admin-recent svg { vertical-align:middle }
+.admin-recent td svg { margin-right:6px }
+.admin-recent td:first-child svg { color:#007852 }
+.admin-recent td:last-child { white-space:nowrap }
+.activity-admin .admin-recent button { width:100%; margin-top:24px; color:#005c40; background:#e8f9f0; border:1px solid #d3efe1 }
+.admin-bottom .mind-manager :is(form,input,textarea,select,button) { max-width:100% }
+@container (max-width:940px) {
+  .activity-admin .admin-settings { grid-template-columns:1fr 1fr; gap:18px }
+  .admin-settings label,.admin-settings > div { border:none; padding:0; justify-content:flex-start }
+  .admin-settings button { width:100% }
+  .activity-admin .admin-bottom { grid-template-columns:minmax(0,1fr) }
+  .activity-admin nav button { padding:8px; gap:7px; font-size:14px }
+  .activity-admin .admin-stats { gap:10px; margin-left:0; margin-right:28% }
+  .admin-stats article { padding:10px }
+}
+@container (max-width:760px) {
+  .activity-admin-page .caregiver-shell .patient-overview-card { background:linear-gradient(110deg,white,#dff6ed) }
+  .activity-admin nav { grid-template-columns:1fr 1fr }
+  .activity-admin .admin-overview { background:white }
+  .activity-admin .admin-stats { margin-right:0 }
+}
+@container (max-width:540px) {
+  .activity-admin .admin-settings,.activity-admin .familiar-person-form { grid-template-columns:minmax(0,1fr) }
+  .activity-admin .admin-panel,.activity-admin .familiar-people-card { padding:13px }
+  .activity-admin .admin-stats { grid-template-columns:minmax(0,1fr) }
+  .admin-stats article { display:flex; align-items:center; gap:10px; font-size:14px }
+  .admin-stats strong { margin:0 0 0 auto; order:2; font-size:20px }
+  .activity-admin .familiar-person-row strong { flex-basis:calc(100% - 60px) }
+  .admin-recent td svg { display:none }
+  .admin-recent :is(td,th) { padding:9px 3px; font-size:12px; overflow-wrap:anywhere }
+  .activity-admin nav button { flex-direction:column }
+  .admin-settings label { justify-content:space-between }
+}

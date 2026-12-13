@@ -1,0 +1,53 @@
+.routine-sequence {
+  width:min(100%,960px);margin:auto;padding:clamp(12px,2vw,32px) clamp(10px,2vw,26px) 110px;
+  text-align:center;color:#10392f;line-height:1.35;font-size:clamp(19px,1.5vw,24px);overflow-wrap:anywhere;
+}
+.routine-sequence header {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.routine-sequence h1 {font-size:clamp(27px,2.6vw,40px);margin:0;outline:none}
+.routine-sequence h2 {font-size:clamp(23px,2vw,30px);margin:16px auto 10px}
+.routine-sequence button {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  color:#005040;background:white;border:2px solid #a4cec1;border-radius:16px;
+  min-height:56px;min-width:56px;max-width:100%;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;
+}
+.routine-sequence button:focus-visible {outline:4px solid #ad5900;outline-offset:3px}
+.routine-sequence button:disabled {cursor:wait;opacity:.65}
+.routine-periods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px auto;max-width:800px}
+.routine-periods article,.routine-finish {
+  background:white;border:1px solid #c1ded6;border-radius:22px;box-shadow:0 6px 16px #0c574610;padding:12px;
+}
+.routine-periods article {display:flex;align-items:center;gap:6px}
+.routine-periods button:first-child {border:none;flex:1;min-width:0;flex-direction:column;padding:0}
+.routine-periods .rec-picture {max-width:170px}
+.routine-instruction {background:#def5ec;padding:4px 12px 12px;margin:16px 0;border-radius:20px}
+.routine-instruction p {margin:6px auto}
+.routine-instruction div {font-weight:700;color:#005846}
+.routine-instruction progress {width:min(40%,280px);accent-color:#00664e;vertical-align:middle}
+.routine-instruction button {margin:5px 8px}
+.routine-sequence ol {list-style:none;margin:0 auto;max-width:740px;padding:0;display:grid;gap:10px}
+.routine-sequence li button {
+  display:grid;grid-template-columns:46px clamp(100px,14vh,156px) minmax(0,1fr) 44px;text-align:left;
+  width:100%;border:3px solid #c2dad4;scroll-margin-block:105px;padding:10px 16px;gap:18px;
+}
+.routine-sequence li button[aria-current=step] {border-color:#005944;box-shadow:0 0 0 4px #c2ecde;background:#f7fffc}
+.routine-sequence li button[aria-pressed=true] {background:#e1f7e9;border-color:#55a57c}
+.routine-sequence li b,.routine-sequence li button>span:last-child,.routine-finish b {
+  display:grid;place-items:center;color:#00644e;font-size:30px;
+}
+.routine-sequence li b:not(:empty) {background:#d0f2e6;border-radius:50%;aspect-ratio:1}
+.routine-sequence li button[aria-current=step] b:not(:empty),.routine-sequence .routine-primary {background:#00664e;color:white}
+.routine-arrow {display:block;font-size:34px;line-height:1;margin:-5px auto 5px;color:#00705a}
+.routine-finish {max-width:640px;margin:24px auto;padding:24px}
+.routine-finish .rec-picture {max-width:210px}
+.routine-finish b {width:68px;height:68px;border-radius:50%;background:#087641;color:white;font-size:46px;margin:12px auto}
+.routine-finish button {margin:6px}
+@media(max-width:800px){
+ .routine-sequence header {justify-content:center;gap:8px}
+ .routine-sequence h1 {order:-1;width:100%}
+ .routine-periods {grid-template-columns:1fr;gap:12px}
+ .routine-periods button:first-child {flex-direction:row;justify-content:start;text-align:left}
+ .routine-periods .rec-picture {width:34%;max-width:115px;flex:none;margin:0}
+ .routine-sequence li button {grid-template-columns:32px min(25vw,112px) minmax(0,1fr) 26px;padding:8px 5px;gap:7px}
+ .routine-sequence li b,.routine-sequence li button>span:last-child {font-size:23px}
+ .routine-sequence button {padding:8px}
+}

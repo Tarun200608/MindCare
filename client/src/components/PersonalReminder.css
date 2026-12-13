@@ -1,0 +1,11 @@
+.personal-reminder {margin:0 0 22px;color:#11372e;font-size:18px}
+.personal-reminder form {background:white;border:1px solid #cce4db;border-radius:20px;padding:clamp(14px,3vw,32px)}
+.personal-reminder h2 {margin:0 0 20px}
+.personal-reminder fieldset {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;padding:0;margin:0 0 18px;border:0;min-width:0}
+.personal-reminder label {display:grid;gap:7px;font-weight:700;min-width:0}
+.personal-reminder :is(input,select,button) {font:inherit;min-height:52px;padding:10px 16px;border-radius:12px;border:1px solid #a7cbc0;background:white;color:inherit;min-width:0;max-width:100%;box-sizing:border-box}
+.personal-reminder :is(input,select) {font-weight:400;width:100%}
+.personal-reminder button {display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:700;cursor:pointer;background:#00634e;color:white;margin:5px 10px 5px 0}
+.personal-reminder form button[type=button] {background:white;color:#095845}
+.personal-reminder [role=alert] {color:#99222a}
+.personal-reminder :focus-visible {outline:3px solid #329c87;outline-offset:3px}

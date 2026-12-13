@@ -1,0 +1,4405 @@
+#root {
+  width: 100%;
+}
+
+/* Login experience */
+.login-page { min-height: 100vh; flex-direction: column; padding: 48px 32px 24px; background: radial-gradient(circle at 12% 18%, #e6f3df 0, transparent 25%), radial-gradient(circle at 88% 85%, #e7f1df 0, transparent 24%), #f9fbf7; }
+.login-shell { width: min(1180px, 100%); min-height: 760px; display: grid; grid-template-columns: 42% 58%; padding: 20px; overflow: hidden; border-radius: 30px; background: rgba(255,255,255,.9); box-shadow: 0 16px 42px rgba(48,82,51,.14); }
+.login-story { position: relative; overflow: hidden; min-height: 720px; border-radius: 21px; background-position: center; background-size: cover; color: #164123; }
+.login-story::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 50%, rgba(234,246,229,.08)); pointer-events: none; }
+.login-story-copy { position: relative; z-index: 1; width: 74%; margin: 114px auto 0; }
+.login-story-copy > p:first-child { margin: 0 0 14px; font-size: 28px; font-weight: 750; }
+.login-story h2 { margin: 0; font-size: clamp(32px, 3.3vw, 47px); letter-spacing: .015em; line-height: 1.05; }
+.story-divider { display: flex; align-items: center; gap: 13px; margin: 28px 0; color: #7abc65; }
+.story-divider i { width: 100%; height: 2px; background: #8bc876; }
+.story-description { max-width: 265px; margin: 0; color: #40574a; font-size: 18px; line-height: 1.7; }
+.story-benefits { position: absolute; z-index: 1; right: 20px; bottom: 26px; left: 20px; display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; text-align: center; color: #38493e; font-size: 14px; line-height: 1.32; }
+.story-benefits span { width: 64px; height: 64px; display: grid; place-items: center; margin: 0 auto 9px; border-radius: 50%; background: rgba(255,255,255,.9); color: #5a9554; box-shadow: 0 5px 18px rgba(55,99,58,.08); }
+.login-form-pane { width: min(580px, 100%); padding: 35px 40px 18px; margin: auto; text-align: center; }
+.login-brand-mark { width: 94px; height: 94px; display: grid; place-items: center; margin: 0 auto 16px; border-radius: 50%; background: #eaf5e8; font-size: 43px; }
+.login-form-pane .eyebrow { margin-bottom: 18px; color: #376b49; font-size: 16px; letter-spacing: .22em; }
+.login-form-pane h1 { font-size: clamp(38px, 4vw, 56px); letter-spacing: -.045em; }
+.login-form-pane .welcome-text { margin: 15px auto 34px; color: #65706b; font-size: 18px; line-height: 1.5; }
+.login-form { text-align: left; }
+.login-field { display: block; margin-bottom: 25px; color: #336e45; }
+.login-field-label { display: flex; align-items: center; gap: 10px; margin: 0 0 9px 3px; font-size: 16px; font-weight: 750; }
+.login-input { width: 100%; height: 56px; padding: 0 16px; border: 1px solid #c8d0d7; border-radius: 10px; outline: none; background: rgba(255,255,255,.9); color: #26362d; box-shadow: 0 2px 4px rgba(31,52,42,.05); font: inherit; font-size: 17px; box-sizing: border-box; }
+.login-input::placeholder { color: #89939d; }
+.login-input:focus { border-color: #639265; box-shadow: 0 0 0 3px rgba(99,146,101,.14); }
+.input-with-icon { position: relative; display: block; color: #82909f; }
+.input-with-icon .login-input { padding-right: 52px; }
+.input-with-icon > .login-icon, .password-toggle { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); }
+.password-toggle { display: grid; padding: 0; border: 0; background: transparent; color: #82909f; cursor: pointer; }
+.forgot-password { display: block; margin: -6px 0 28px auto; padding: 0; border: 0; background: transparent; color: #3f7646; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+.login-submit { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 15px; border-radius: 10px; background: #4c8252; font-size: 22px; box-shadow: 0 5px 11px rgba(57,103,62,.17); }
+.login-submit:hover { background: #3e7045; }
+.login-submit:disabled { opacity: .7; cursor: wait; }
+.login-or { display: flex; align-items: center; gap: 22px; margin: 23px 0; color: #6c7376; font-weight: 700; }
+.login-or span { height: 1px; flex: 1; background: #d7dde0; }
+.create-account { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 13px; margin: 0; border-radius: 10px; border-color: #3f7749; color: #3e7547; font-size: 20px; }
+.security-note { display: flex; align-items: center; gap: 17px; margin-top: 40px; padding: 20px 25px; border-radius: 14px; background: linear-gradient(100deg,#f1f8ee,#f9faf7); color: #528554; text-align: left; }
+.security-note p { margin: 0; color: #67736b; font-size: 14px; line-height: 1.5; }.security-note strong,.security-note span { display: block; }.security-note strong { color: #555f5a; font-size: 15px; }
+.registration-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 18px; }.registration-grid .login-field:first-child { grid-column: 1 / -1; }
+.login-footer { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 26px 0 0; color: #66706b; font-size: 16px; }.login-footer .login-icon { color: #579553; fill: #579553; }.login-footer b { color: #8f9991; }
+.auth-error,.auth-success { margin: -8px 0 18px; padding: 11px 13px; border-radius: 9px; font-size: 14px; }.auth-error { background:#fff0ef; color:#a13f39; }.auth-success { background:#edf7eb; color:#376f43; }
+@media (max-width: 850px) { .login-page { padding: 20px 16px; }.login-shell { grid-template-columns: 1fr; min-height: 0; padding: 12px; }.login-story { display: none; }.login-form-pane { padding: 28px 22px 18px; }.login-footer { margin-top: 18px; } }
+@media (max-width: 460px) { .login-form-pane { padding: 20px 8px 8px; }.login-brand-mark { width: 78px; height: 78px; font-size: 35px; }.login-form-pane h1 { font-size: 38px; }.registration-grid { grid-template-columns: 1fr; }.registration-grid .login-field { grid-column: auto !important; }.security-note { margin-top: 25px; padding: 16px; }.security-note span { display: none; }.login-footer { font-size: 13px; gap: 7px; } }
+
+/* Keep the full sign-in view inside the browser window on desktop. */
+@media (min-width: 851px) {
+  .login-page { height: 100dvh; min-height: 0; overflow: hidden; padding: 30px 32px 12px; box-sizing: border-box; }
+  .login-shell { height: calc(100dvh - 80px); min-height: 0; }
+  .login-story { min-height: 0; }
+  /* Registration contains more fields than sign-in. Keep the visual shell
+     fixed while allowing the form column to reach its submit controls. */
+  .login-form-pane { align-self: stretch; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .login-footer { flex: 0 0 auto; margin-top: 12px; }
+}
+
+/* Compact laptop and browser-zoom sizing. */
+@media (min-width: 851px) and (max-height: 900px) {
+  .login-shell { padding: 16px; border-radius: 25px; }
+  .login-story { min-height: 0; }
+  .login-story-copy { margin-top: 76px; }
+  .login-story-copy > p:first-child { font-size: 24px; }
+  .login-story h2 { font-size: 38px; }
+  .story-divider { margin: 18px 0; }
+  .story-description { font-size: 16px; line-height: 1.5; }
+  .story-benefits { bottom: 16px; }
+  .story-benefits span { width: 52px; height: 52px; margin-bottom: 5px; }
+  .login-form-pane { padding: 16px 34px 8px; }
+  .login-brand-mark { width: 70px; height: 70px; margin-bottom: 9px; font-size: 32px; }
+  .login-form-pane .eyebrow { margin-bottom: 8px; font-size: 13px; }
+  .login-form-pane h1 { font-size: 43px; }
+  .login-form-pane .welcome-text { margin: 8px auto 20px; font-size: 16px; }
+  .login-field { margin-bottom: 16px; }
+  .login-field-label { margin-bottom: 6px; font-size: 14px; }
+  .login-input { height: 48px; font-size: 15px; }
+  .forgot-password { margin: -2px 0 18px auto; }
+  .login-submit, .create-account { min-height: 52px; font-size: 18px; }
+  .login-or { margin: 15px 0; }
+  .security-note { margin-top: 22px; padding: 13px 18px; }
+}
+
+/* Caregiver dashboard home */
+.caregiver-home-page { padding: 38px 24px 0; align-items: flex-start; background: radial-gradient(circle at 12% 20%, #e9f3e6 0, transparent 24%), #f9fbf8; }
+.caregiver-home-card { width: min(1260px,100%); max-width: none; min-height: 800px; padding: 0; overflow: hidden; text-align: center; border-radius: 24px; box-shadow: 0 14px 38px rgba(49,79,53,.11); }
+.caregiver-home-card > .logo-circle, .caregiver-home-card > .eyebrow { display: none; }
+.caregiver-home-content { padding: 58px 70px 0; }
+.caregiver-home-content::before { content: "🧠"; width: 88px; height: 88px; display: grid; place-items: center; margin: 0 auto 15px; border-radius: 50%; background: #e9f4e8; font-size: 40px; }
+.caregiver-home-content h1 { font-size: 50px; letter-spacing: -.04em; }.caregiver-home-content h1::before { content: "MindCare"; display: block; margin-bottom: 17px; color: #3f724e; font-size: 15px; letter-spacing: .2em; }
+.caregiver-home-content .welcome-text { max-width: 600px; margin: 14px auto 22px; font-size: 18px; line-height: 1.55; }
+.caregiver-language-control { margin: 0 auto 22px; text-align: center; }
+.caregiver-language-control .dashboard-language-selector { display: inline-flex; align-items: center; gap: 10px; color: #355d3b; font-size: 16px; font-weight: 700; }
+.caregiver-language-control select { min-height: 42px; padding: 7px 12px; border: 1px solid #c9dfcc; border-radius: 9px; background: #fff; color: #214f30; font: inherit; }
+.caregiver-home-divider { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 auto 26px; color: #548a61; }.caregiver-home-divider i { width: 92px; height: 1px; background: #9dc7a4; }.caregiver-home-divider span { font-size: 21px; }
+.caregiver-action-grid { max-width: 1050px; display: grid; grid-template-columns: repeat(3,1fr); gap: 34px; margin: 0 auto 27px; }
+.caregiver-action-card { position: relative; min-height: 300px; padding: 24px 27px 20px; border: 1px solid; border-radius: 16px; background: #fff; color: #123e25; font: inherit; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }.caregiver-action-card:hover,.caregiver-logout-card:hover { transform: translateY(-4px); box-shadow: 0 13px 27px rgba(49,83,58,.12); }
+.dashboard-action { border-color:#cfe3cf; background:linear-gradient(135deg,#f4fbf2,#fbfdf9); --card-accent:#43824d; }.connect-action { border-color:#cfe0f6; background:linear-gradient(135deg,#f3f8ff,#fbfdff); --card-accent:#3974d2; }.reminders-action { border-color:#f1d796; background:linear-gradient(135deg,#fff9e9,#fffdf8); --card-accent:#e9ad00; }
+.caregiver-action-icon { width: 82px; height: 82px; display: grid; place-items: center; margin: 0 auto 18px; border-radius: 50%; background:rgba(255,255,255,.82); color:var(--card-accent); box-shadow: 0 7px 17px rgba(69,91,76,.16); font-size: 48px; line-height: 1; }.caregiver-action-card strong { display:block; font-size:20px; }.caregiver-action-card i { width:48px; height:2px; display:block; margin:17px auto; background:var(--card-accent); }.caregiver-action-card p { max-width:260px; margin:0 auto; color:#41514a; font-size:15px; line-height:1.55; }.caregiver-action-card b,.caregiver-logout-card b { width:48px; height:48px; display:grid; place-items:center; position:absolute; right:calc(50% - 24px); bottom:20px; border-radius:50%; background:var(--card-accent); color:#fff; font-size:40px; line-height:1; font-weight:400; }
+.caregiver-logout-card { position:relative; width:min(610px,100%); min-height:92px; display:grid; grid-template-columns:70px 1fr 50px; align-items:center; gap:12px; margin:0 auto 20px; padding:15px 20px; border:1px solid #f1d1d1; border-radius:13px; background:linear-gradient(110deg,#fff9f8,#fff4f4); color:#bd3434; text-align:left; font:inherit; cursor:pointer; }.caregiver-logout-card > span { width:58px; height:58px; display:grid; place-items:center; border-radius:50%; background:#fff; box-shadow:0 5px 12px rgba(143,52,52,.12); font-size:37px; }.caregiver-logout-card p { margin:0; }.caregiver-logout-card strong,.caregiver-logout-card small { display:block; }.caregiver-logout-card strong { font-size:20px; }.caregiver-logout-card small { margin-top:5px; color:#55615d; font-size:15px; }.caregiver-logout-card b { position:static; background:#c93a3a; }
+.caregiver-security { display:flex; align-items:center; gap:19px; margin:0 -70px; padding:18px max(70px,calc((100% - 1050px)/2)); border-top:1px solid #e2e8e1; color:#477c54; text-align:left; }.caregiver-security > span { font-size:40px; }.caregiver-security p { margin:0; flex:1; }.caregiver-security strong,.caregiver-security small { display:block; }.caregiver-security strong { font-size:15px; }.caregiver-security small { margin-top:4px; color:#68736e; font-size:14px; }.caregiver-security b { font-size:29px; }
+@media (max-width:800px) { .caregiver-home-page { padding:18px 12px; }.caregiver-home-card { min-height:0; }.caregiver-home-content { padding:38px 22px 0; }.caregiver-home-content h1 { font-size:38px; }.caregiver-action-grid { grid-template-columns:1fr; gap:14px; }.caregiver-action-card { min-height:230px; }.caregiver-security { margin:0 -22px; padding:17px 22px; }.caregiver-security b { display:none; } }
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: #f4f7f2;
+}
+
+.welcome-card {
+  width: 100%;
+  max-width: 650px;
+  padding: 56px 40px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+}
+
+.logo-circle {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: #e8f3e5;
+  font-size: 42px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #4f7654;
+}
+
+h1 {
+  margin: 0;
+  font-size: 42px;
+  line-height: 1.15;
+  color: #243326;
+}
+
+.welcome-text {
+  max-width: 520px;
+  margin: 24px auto 32px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #5f6d61;
+}
+
+.start-button {
+  padding: 16px 34px;
+  border: none;
+  border-radius: 14px;
+  background: #4f7654;
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.start-button:hover {
+  background: #3f6244;
+}
+
+.support-text {
+  margin-top: 24px;
+  font-size: 14px;
+  color: #8a958b;
+}
+.backend-message {
+  margin: 24px auto 0;
+  padding: 14px 18px;
+  max-width: 500px;
+  border-radius: 12px;
+  background: #e8f3e5;
+  color: #355d3b;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.backend-message span {
+  margin-right: 8px;
+}
+.secondary-button {
+  display: block;
+  margin: 14px auto 0;
+  padding: 12px 24px;
+  border: 2px solid #4f7654;
+  border-radius: 12px;
+  background: transparent;
+  color: #4f7654;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-button:hover {
+  background: #e8f3e5;
+}
+
+.caregiver-logout-button {
+  border-color: #c98782;
+  color: #963d37;
+}
+
+.caregiver-logout-button:hover {
+  background: #fff2f1;
+}
+
+.game-page {
+  min-height: 100vh;
+  padding: 32px 20px;
+  background: #f4f7f2;
+}
+
+.back-button {
+  border: none;
+  background: transparent;
+  color: #4f7654;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-header {
+  max-width: 700px;
+  margin: 40px auto 30px;
+  text-align: center;
+}
+
+.game-header h1 {
+  font-size: 36px;
+}
+
+.game-header p:not(.eyebrow) {
+  color: #5f6d61;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.moves-counter {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #e8f3e5;
+  color: #355d3b;
+  font-size: 16px;
+}
+
+.memory-grid {
+  width: min(500px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.memory-card {
+  aspect-ratio: 1;
+  border: 3px solid #d8e6d5;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #4f7654;
+  font-size: 42px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.memory-card:hover {
+  transform: scale(1.03);
+}
+
+.memory-card-visible {
+  background: #e8f3e5;
+}
+
+.game-complete {
+  width: min(500px, 100%);
+  margin: 30px auto;
+  padding: 28px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.success-icon {
+  font-size: 48px;
+}
+
+.game-complete h2 {
+  color: #243326;
+  font-size: 30px;
+}
+
+.game-complete p {
+  color: #5f6d61;
+  font-size: 17px;
+}
+.memory-grid.difficulty-1 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.memory-grid.difficulty-2 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.memory-grid.difficulty-3 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.memory-grid.difficulty-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.memory-grid.difficulty-5 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 600px) {
+  .memory-grid.difficulty-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .memory-grid.difficulty-4,
+  .memory-grid.difficulty-5 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .memory-card {
+    font-size: 32px;
+  }
+}
+.dashboard-page {
+  min-height: 100vh;
+  padding: 32px 20px;
+  background: #f4f7f2;
+}
+
+.dashboard-container {
+  width: min(1000px, 100%);
+  margin: 30px auto;
+}
+
+.dashboard-header h1 {
+  margin-bottom: 8px;
+  font-size: 38px;
+}
+
+.dashboard-header p:not(.eyebrow) {
+  color: #5f6d61;
+  font-size: 18px;
+}
+
+.patient-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 30px;
+  padding: 22px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.patient-avatar {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e8f3e5;
+  font-size: 32px;
+}
+
+.patient-card h2 {
+  margin: 0 0 5px;
+}
+
+.patient-card p {
+  margin: 0 0 8px;
+  color: #667268;
+}
+
+.active-badge {
+  color: #4f7654;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.analytics-card {
+  padding: 22px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.analytics-icon {
+  font-size: 26px;
+}
+
+.analytics-card p {
+  margin: 14px 0 6px;
+  color: #667268;
+}
+
+.analytics-card strong {
+  font-size: 34px;
+  color: #243326;
+}
+
+.level-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  padding: 28px;
+  background: #e8f3e5;
+  border-radius: 20px;
+}
+
+.level-card h2 {
+  margin: 5px 0;
+  font-size: 30px;
+}
+
+.level-card p:not(.eyebrow) {
+  max-width: 600px;
+  color: #5f6d61;
+  line-height: 1.5;
+}
+
+.level-number {
+  width: 90px;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: white;
+  font-size: 42px;
+  font-weight: 700;
+  color: #4f7654;
+}
+
+.sessions-card {
+  margin-top: 22px;
+  padding: 26px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.section-heading h2 {
+  margin: 5px 0 20px;
+}
+
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 0;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.session-row:last-child {
+  border-bottom: none;
+}
+
+.session-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0f5ef;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.session-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.session-info span {
+  margin-top: 4px;
+  color: #788279;
+  font-size: 14px;
+}
+
+.session-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.session-score strong {
+  font-size: 20px;
+}
+
+.session-score span {
+  color: #788279;
+  font-size: 13px;
+}
+
+.dashboard-loading,
+.dashboard-error {
+  max-width: 600px;
+  margin: 100px auto;
+  padding: 30px;
+  text-align: center;
+  background: white;
+  border-radius: 20px;
+}
+
+@media (max-width: 700px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .level-card {
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 30px;
+  }
+}
+.chart-card {
+  margin-top: 22px;
+  padding: 26px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.chart-description {
+  margin-top: 5px;
+  color: #788279;
+}
+
+.chart-container {
+  width: 100%;
+  height: 320px;
+  margin-top: 20px;
+}
+.recommendation-card {
+  margin-top: 22px;
+  padding: 26px;
+  background: white;
+  border: 1px solid #dfe9df;
+  border-radius: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.recommendation-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #eef7e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  flex-shrink: 0;
+}
+
+.recommendation-content h2 {
+  margin: 6px 0 8px;
+  font-size: 23px;
+}
+
+.recommendation-content p:last-child {
+  margin: 0;
+  color: #657267;
+  line-height: 1.6;
+}
+.insight-card {
+  background: #ffffff;
+  border: 1px solid #dce8dc;
+  border-radius: 20px;
+  padding: 24px 28px;
+  margin: 24px 0;
+  box-shadow: 0 8px 24px rgba(40, 70, 45, 0.06);
+}
+
+.insight-card h2 {
+  margin: 8px 0 10px;
+  font-size: 24px;
+}
+
+.insight-card p:not(.eyebrow) {
+  margin: 0;
+  color: #52665a;
+  line-height: 1.6;
+}
+.alert-card {
+  margin: 22px 0;
+  padding: 22px 26px;
+  border-radius: 20px;
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  background: #fff8e8;
+  border: 1px solid #ead9ad;
+}
+
+.alert-card.severity-high {
+  background: #fff0f0;
+  border-color: #e7b5b5;
+}
+
+.alert-card.severity-medium {
+  background: #fff8e8;
+  border-color: #ead9ad;
+}
+
+.alert-card.severity-low {
+  background: #f1f8ef;
+  border-color: #d6e5d2;
+}
+
+.alert-icon {
+  font-size: 28px;
+}
+
+.alert-card h2 {
+  margin: 6px 0 8px;
+  font-size: 23px;
+}
+
+.alert-card p:not(.eyebrow) {
+  margin: 0;
+  line-height: 1.6;
+  color: #5f6d61;
+}
+
+.alert-decline {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.attention-card {
+  max-width: 760px;
+  margin: 30px auto;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #dfe8dc;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(40, 70, 45, 0.06);
+}
+
+.attention-target {
+  margin: 18px auto 32px;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  background: #f1f8ef;
+  border-radius: 20px;
+}
+
+.attention-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.attention-option {
+  min-height: 110px;
+  border: 1px solid #d9e4d6;
+  border-radius: 18px;
+  background: #fafcf9;
+  font-size: 48px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.attention-option:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(40, 70, 45, 0.08);
+}
+
+.completion-card {
+  max-width: 620px;
+  margin: 40px auto;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid #dfe8dc;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(40, 70, 45, 0.06);
+}
+
+.completion-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.completion-card h2 {
+  margin: 8px 0 16px;
+  font-size: 30px;
+}
+
+@media (max-width: 700px) {
+  .attention-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .attention-card,
+  .completion-card {
+    padding: 24px;
+  }
+}
+.activity-filters {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.activity-filter {
+  padding: 9px 16px;
+  border: 1px solid #d8e2d6;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #526653;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.activity-filter:hover {
+  background: #f1f7ef;
+}
+
+.activity-filter.active {
+  background: #4f7654;
+  border-color: #4f7654;
+  color: #ffffff;
+}
+.patient-reminder-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.patient-reminder-card {
+  width: min(560px, 100%);
+  background: white;
+  border-radius: 28px;
+  padding: 42px 32px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.patient-reminder-icon {
+  font-size: 72px;
+  margin-bottom: 18px;
+}
+
+.patient-reminder-card h2 {
+  font-size: 36px;
+  margin: 12px 0;
+}
+
+.patient-reminder-type {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.patient-reminder-description {
+  font-size: 21px;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+
+.patient-reminder-time {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+
+.patient-reminder-card .start-button {
+  min-width: 220px;
+  font-size: 20px;
+  padding: 16px 24px;
+}
+/* =========================================================
+   CAREGIVER REMINDER MANAGER
+   ========================================================= */
+
+.reminder-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.85fr) minmax(420px, 1.15fr);
+  gap: 28px;
+  margin-top: 28px;
+  align-items: start;
+}
+
+.reminder-form-card,
+.reminder-list-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.reminder-form-card h2,
+.reminder-list-card h2 {
+  margin-top: 4px;
+  margin-bottom: 24px;
+  font-size: 28px;
+}
+
+.reminder-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.reminder-form-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.reminder-form-card input,
+.reminder-form-card select,
+.reminder-form-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 13px 14px;
+  font-size: 16px;
+  background: #ffffff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.reminder-form-card textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.reminder-form-card input:focus,
+.reminder-form-card select:focus,
+.reminder-form-card textarea:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.reminder-form-card form > button {
+  border: none;
+  border-radius: 14px;
+  padding: 15px 20px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.success-message {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-weight: 600;
+}
+
+.error-message {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reminder-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #fafafa;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.reminder-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+}
+
+.reminder-icon {
+  width: 54px;
+  height: 54px;
+  min-width: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  background: #eef2ff;
+}
+
+.reminder-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-info h3 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.reminder-info p {
+  margin: 0 0 8px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.reminder-info strong {
+  font-size: 17px;
+}
+
+.reminder-info span {
+  color: #6b7280;
+  text-transform: capitalize;
+}
+
+.reminder-item > button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Responsive reminder layout */
+
+@media (max-width: 900px) {
+  .reminder-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .reminder-form-card,
+  .reminder-list-card {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .reminder-item {
+    align-items: flex-start;
+  }
+
+  .reminder-item > button {
+    align-self: center;
+  }
+}
+.reminder-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.reminder-actions button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reminder-edit-button {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.reminder-delete-button {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.reminder-cancel-button {
+  background: #f3f4f6 !important;
+  color: #374151;
+}
+
+@media (max-width: 600px) {
+  .reminder-actions {
+    flex-direction: column;
+  }
+}
+.reminder-back-button {
+  margin-top: 18px;
+  padding: 11px 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reminder-back-button:hover {
+  background: #f3f4f6;
+  transform: translateY(-1px);
+}
+
+.reminder-back-button:active {
+  transform: translateY(0);
+}
+/* ================================
+   PATIENT PROFILE
+================================ */
+
+.profile-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 30px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e3e9e3;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(30, 60, 40, 0.06);
+}
+
+.profile-avatar {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f4e8;
+  font-size: 42px;
+  flex-shrink: 0;
+}
+
+.profile-hero-card h2 {
+  margin: 4px 0 8px;
+  font-size: 30px;
+}
+
+.profile-hero-card p:not(.eyebrow) {
+  margin: 0;
+  color: #66736a;
+  font-size: 17px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.profile-info-card {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e3e9e3;
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(30, 60, 40, 0.05);
+}
+
+.profile-info-card > span {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.profile-info-card .eyebrow {
+  margin-bottom: 6px;
+}
+
+.profile-info-card h3 {
+  margin: 0;
+  font-size: 22px;
+  text-transform: capitalize;
+}
+
+.profile-caregiver-card {
+  padding: 28px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e3e9e3;
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgba(30, 60, 40, 0.05);
+}
+
+.profile-caregiver-card h2 {
+  margin: 8px 0 12px;
+  font-size: 25px;
+}
+
+.profile-caregiver-card p:not(.eyebrow) {
+  margin: 0;
+  font-size: 18px;
+  color: #536158;
+}
+
+.profile-status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid #e3e9e3;
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgba(30, 60, 40, 0.05);
+}
+
+.profile-status-card h2 {
+  margin: 6px 0 0;
+  font-size: 23px;
+}
+
+.profile-status-card .start-button {
+  margin: 0;
+  min-width: 150px;
+}
+
+.profile-edit-card {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #e3e9e3;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(30, 60, 40, 0.06);
+}
+
+.profile-edit-card h2 {
+  margin: 6px 0 28px;
+  font-size: 28px;
+}
+
+.profile-edit-card form {
+  display: grid;
+  gap: 18px;
+}
+
+.profile-edit-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.profile-edit-card input,
+.profile-edit-card select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid #d7ded8;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 16px;
+  color: #26342a;
+}
+
+.profile-edit-card input:focus,
+.profile-edit-card select:focus {
+  outline: none;
+  border-color: #4f7f59;
+  box-shadow: 0 0 0 3px rgba(79, 127, 89, 0.12);
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.profile-actions button {
+  margin: 0;
+}
+
+.profile-actions .secondary-button {
+  min-width: 140px;
+}
+
+/* Mobile / narrow screens */
+@media (max-width: 700px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-hero-card {
+    padding: 22px;
+  }
+
+  .profile-status-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .profile-status-card .start-button {
+    width: 100%;
+  }
+
+  .profile-actions {
+    flex-direction: column;
+  }
+
+  .profile-actions button {
+    width: 100%;
+  }
+}
+
+/* ================================
+   REMINDER ADHERENCE
+================================ */
+
+.adherence-card {
+  background: #ffffff;
+  border: 1px solid #dce8dc;
+  border-radius: 24px;
+  padding: 28px;
+  margin: 24px 0;
+  box-shadow: 0 12px 30px rgba(44, 78, 49, 0.06);
+}
+
+.adherence-card .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.adherence-rate {
+  min-width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: #edf7ed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.adherence-rate strong {
+  font-size: 28px;
+  line-height: 1;
+  color: #3f754c;
+}
+
+.adherence-rate span {
+  margin-top: 7px;
+  font-size: 13px;
+  color: #6b7c70;
+  font-weight: 600;
+}
+
+.adherence-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.adherence-stat {
+  background: #f8faf8;
+  border: 1px solid #e4ece4;
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.adherence-stat span {
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.adherence-stat strong {
+  font-size: 25px;
+  color: #243b2a;
+}
+
+.adherence-stat small {
+  margin-top: 4px;
+  color: #718076;
+  font-size: 14px;
+}
+
+.adherence-list {
+  border-top: 1px solid #e5ece5;
+}
+
+.adherence-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 17px 4px;
+  border-bottom: 1px solid #edf1ed;
+}
+
+.adherence-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.adherence-row strong {
+  font-size: 16px;
+  color: #26392b;
+}
+
+.adherence-row span {
+  font-size: 14px;
+  color: #7a887d;
+}
+
+.adherence-status {
+  font-size: 13px !important;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.adherence-status.completed {
+  background: #e9f7ed;
+  color: #347545;
+}
+
+.adherence-status.missed {
+  background: #fff0f0;
+  color: #b94a48;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .adherence-card {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .adherence-card .section-heading {
+    align-items: flex-start;
+  }
+
+  .adherence-rate {
+    min-width: 85px;
+    height: 85px;
+  }
+
+  .adherence-rate strong {
+    font-size: 22px;
+  }
+
+  .adherence-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .adherence-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Overall Patient Status */
+
+.overall-status-card {
+  background: #ffffff;
+  border: 1px solid #dce8dc;
+  border-radius: 28px;
+  padding: 32px;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 30px rgba(40, 70, 45, 0.06);
+}
+
+.overall-status-card.stable {
+  border-left: 6px solid #4f7f58;
+}
+
+.overall-status-card.warning {
+  border-left: 6px solid #d6a63c;
+}
+
+.overall-status-card.critical {
+  border-left: 6px solid #d9534f;
+}
+
+.overall-status-header h2 {
+  font-size: 32px;
+  margin: 8px 0 10px;
+}
+
+.overall-status-message {
+  font-size: 17px;
+  color: #64746a;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.overall-status-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.overall-status-metric {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f7faf7;
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.overall-status-metric > span {
+  font-size: 28px;
+}
+
+.overall-status-metric strong {
+  display: block;
+  font-size: 25px;
+}
+
+.overall-status-metric small {
+  display: block;
+  margin-top: 3px;
+  color: #718078;
+  font-size: 14px;
+}
+
+.overall-status-action {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 18px;
+  background: #eef7ee;
+}
+
+.overall-status-action > span {
+  font-size: 25px;
+}
+
+.overall-status-action strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.overall-status-action p {
+  margin: 0;
+  color: #64746a;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .overall-status-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .overall-status-card {
+    padding: 24px;
+  }
+
+  .overall-status-header h2 {
+    font-size: 26px;
+  }
+}
+
+/* SMART CAREGIVER ALERTS */
+
+.smart-alerts-card {
+  background: #ffffff;
+  border: 1px solid #dfe8df;
+  border-radius: 28px;
+  padding: 32px;
+  margin-top: 24px;
+  box-shadow: 0 10px 30px rgba(30, 60, 40, 0.06);
+}
+
+.smart-alert-count {
+  min-width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff3d6;
+  color: #8a6515;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.smart-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.smart-alert-item {
+  display: flex;
+  gap: 18px;
+  padding: 20px;
+  border-radius: 20px;
+  border-left: 5px solid #d9a72c;
+  background: #fafcf9;
+}
+
+.smart-alert-item.critical {
+  border-left-color: #dc4b4b;
+  background: #fff7f7;
+}
+
+.smart-alert-item.warning {
+  border-left-color: #d9a72c;
+  background: #fffaf0;
+}
+
+.smart-alert-item.stable {
+  border-left-color: #4f8058;
+  background: #f5faf6;
+}
+
+.smart-alert-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef5ee;
+  font-size: 25px;
+}
+
+.smart-alert-content {
+  flex: 1;
+}
+
+.smart-alert-content strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.smart-alert-content p {
+  margin: 0 0 8px;
+  color: #65716a;
+  line-height: 1.5;
+}
+
+.smart-alert-content span {
+  display: block;
+  color: #4f8058;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* COGNITIVE TREND ANALYSIS */
+
+.trend-analysis-card {
+  background: #ffffff;
+  border: 1px solid #dfe8df;
+  border-radius: 28px;
+  padding: 32px;
+  margin-top: 24px;
+  box-shadow: 0 10px 30px rgba(30, 60, 40, 0.06);
+}
+
+.trend-overall {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: #f3f8f3;
+}
+
+.trend-overall > span {
+  font-size: 28px;
+}
+
+.trend-overall strong {
+  display: block;
+  font-size: 16px;
+}
+
+.trend-overall small {
+  color: #6c776f;
+}
+
+.trend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.trend-item {
+  display: flex;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 20px;
+  background: #f8faf8;
+  border-left: 5px solid #8aa58e;
+}
+
+.trend-item.improving {
+  border-left-color: #4f8058;
+  background: #f2faf4;
+}
+
+.trend-item.declining {
+  border-left-color: #d95353;
+  background: #fff6f6;
+}
+
+.trend-item.stable {
+  border-left-color: #d4a72c;
+  background: #fffaf0;
+}
+
+.trend-icon {
+  font-size: 30px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.trend-item p {
+  margin: 0 0 5px;
+  color: #6b756e;
+  font-size: 14px;
+}
+
+.trend-item strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 6px;
+}
+
+.trend-item span {
+  color: #68736b;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .trend-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trend-analysis-card {
+    padding: 22px;
+  }
+}
+
+/* =========================================
+   PATIENT PROGRESS TIMELINE
+   ========================================= */
+
+.progress-timeline-card {
+  background: #ffffff;
+  border: 1px solid #dfe9df;
+  border-radius: 28px;
+  padding: 38px;
+  margin-top: 24px;
+  box-shadow: 0 12px 30px rgba(40, 70, 45, 0.06);
+}
+
+.progress-timeline-card .section-heading {
+  margin-bottom: 28px;
+}
+
+.progress-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.progress-timeline::before {
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  background: #dce8dd;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  padding: 22px;
+  background: #f8fbf8;
+  border: 1px solid #e1ebe2;
+  border-radius: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.timeline-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(40, 70, 45, 0.08);
+}
+
+.timeline-icon {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf4e9;
+  border-radius: 50%;
+  font-size: 28px;
+}
+
+.timeline-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.timeline-header h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.timeline-date {
+  color: #718176;
+  font-size: 14px;
+}
+
+.timeline-status {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #e7f6eb;
+  color: #27733c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.timeline-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.timeline-metrics > div {
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1px solid #e3ebe4;
+  border-radius: 14px;
+}
+
+.timeline-metrics strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+
+.timeline-metrics span {
+  color: #718176;
+  font-size: 13px;
+}
+
+.timeline-empty {
+  padding: 50px 20px;
+  text-align: center;
+  background: #f8fbf8;
+  border: 1px dashed #cddccd;
+  border-radius: 18px;
+}
+
+.timeline-empty span {
+  display: block;
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.timeline-empty p {
+  margin: 0;
+  color: #718176;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .progress-timeline-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .timeline-item {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .timeline-icon {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+    font-size: 23px;
+  }
+
+  .progress-timeline::before {
+    left: 40px;
+  }
+
+  .timeline-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .timeline-status {
+    align-self: flex-start;
+  }
+
+  .timeline-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+/* ================================
+   DAILY ROUTINE RECALL
+   ================================ */
+
+.routine-recall-card {
+  width: min(850px, 100%);
+  margin: 30px auto;
+  padding: 36px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-sizing: border-box;
+  box-shadow: 0 12px 30px rgba(40, 70, 45, 0.08);
+}
+
+.routine-recall-card h2 {
+  margin: 0 0 32px;
+  color: #243326;
+  font-size: 30px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.routine-recall-card .attention-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  width: 100%;
+}
+
+.routine-recall-card .attention-option {
+  min-height: 110px;
+  width: 100%;
+  padding: 20px;
+  border: 2px solid #d9e4d6;
+  border-radius: 18px;
+  background: #f8faf7;
+  color: #243326;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: 0.2s ease;
+}
+
+.routine-recall-card .attention-option:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(40, 70, 45, 0.08);
+}
+
+.routine-recall-card .attention-option:disabled {
+  cursor: default;
+}
+
+.routine-recall-card .attention-option.correct {
+  border-color: #4f8a5b;
+  background: #e8f5e9;
+  color: #276238;
+}
+
+.routine-recall-card .attention-option.incorrect {
+  border-color: #d96b6b;
+  background: #fff0f0;
+  color: #9b3333;
+}
+
+/* Tablet */
+@media (max-width: 700px) {
+  .routine-recall-card {
+    padding: 24px 18px;
+  }
+
+  .routine-recall-card h2 {
+    font-size: 25px;
+  }
+
+  .routine-recall-card .attention-options {
+    grid-template-columns: 1fr;
+  }
+
+  .routine-recall-card .attention-option {
+    min-height: 85px;
+    font-size: 20px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 450px) {
+  .routine-recall-card {
+    padding: 20px 14px;
+  }
+
+  .routine-recall-card h2 {
+    font-size: 22px;
+  }
+
+  .routine-recall-card .attention-option {
+    font-size: 18px;
+    min-height: 75px;
+  }
+}
+/* ================================
+   DAILY ROUTINE RECALL
+   ================================ */
+
+.routine-question-card {
+  width: min(760px, 92%);
+  margin: 35px auto;
+  padding: 42px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 12px 30px rgba(40, 70, 45, 0.08);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.routine-question-card h2 {
+  margin: 0 auto 32px;
+  max-width: 650px;
+  color: #243326;
+  font-size: 30px;
+  line-height: 1.35;
+}
+
+.routine-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+.routine-option {
+  min-height: 90px;
+  padding: 20px;
+  border: 1px solid #d9e4d6;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #243326;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: 0.2s ease;
+  box-sizing: border-box;
+}
+
+.routine-option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(40, 70, 45, 0.08);
+}
+
+.routine-option.correct {
+  background: #e8f6e9;
+  border-color: #4f8b57;
+}
+
+.routine-option.incorrect {
+  background: #fdeaea;
+  border-color: #d66;
+}
+
+@media (max-width: 700px) {
+  .routine-question-card {
+    padding: 25px 18px;
+  }
+
+  .routine-question-card h2 {
+    font-size: 24px;
+  }
+
+  .routine-options {
+    grid-template-columns: 1fr;
+  }
+
+  .routine-option {
+    min-height: 75px;
+    font-size: 19px;
+  }
+}
+
+/* ================================
+   PATTERN RECOGNITION
+   ================================ */
+
+.pattern-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding: 24px;
+  background: #f4f7f2;
+  border-radius: 20px;
+}
+
+.pattern-item {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 42px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 10px rgba(40, 70, 45, 0.08);
+}
+
+.pattern-display + h2 {
+  font-size: 26px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+  .pattern-display {
+    gap: 8px;
+    padding: 16px 10px;
+  }
+
+  .pattern-item {
+    width: 55px;
+    height: 55px;
+    font-size: 32px;
+  }
+
+  .pattern-display + h2 {
+    font-size: 22px;
+  }
+}
+
+/* ================================
+   OBJECT RECOGNITION
+   ================================ */
+
+.object-question-card {
+  width: min(800px, 92%);
+  margin: 30px auto;
+  padding: 38px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 12px 30px rgba(40, 70, 45, 0.08);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.object-display {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d9e4d6;
+  border-radius: 24px;
+  background: #f8faf7;
+  font-size: 85px;
+}
+
+.object-question-card h2 {
+  margin-bottom: 25px;
+  color: #243326;
+  font-size: 28px;
+}
+
+.object-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.object-option {
+  min-height: 85px;
+  padding: 18px;
+  border: 2px solid #d9e4d6;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #243326;
+  font-size: 21px;
+  font-weight: 600;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: 0.2s ease;
+}
+
+.object-option:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(40, 70, 45, 0.08);
+}
+
+.object-option.correct {
+  background: #e8f6e9;
+  border-color: #4f8b57;
+}
+
+.object-option.incorrect {
+  background: #fdeaea;
+  border-color: #d66;
+}
+
+.object-option:disabled {
+  cursor: default;
+}
+
+@media (max-width: 700px) {
+  .object-question-card {
+    padding: 25px 18px;
+  }
+
+  .object-display {
+    width: 120px;
+    height: 120px;
+    font-size: 65px;
+  }
+
+  .object-options {
+    grid-template-columns: 1fr;
+  }
+
+  .object-option {
+    min-height: 75px;
+    font-size: 19px;
+  }
+}
+/* ================================
+   COGNITIVE PERFORMANCE PROFILE
+   ================================ */
+
+.cognitive-profile {
+  margin-top: 32px;
+}
+
+.cognitive-profile h2 {
+  margin: 8px 0 10px;
+  font-size: 28px;
+}
+
+.cognitive-profile > p {
+  color: #667085;
+  margin-bottom: 24px;
+}
+
+.cognitive-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.cognitive-profile-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e6ebe7;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.cognitive-profile-item > span {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f7f2;
+  border-radius: 14px;
+  font-size: 24px;
+}
+
+.cognitive-profile-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cognitive-profile-item strong {
+  font-size: 24px;
+  line-height: 1.2;
+  color: #17251b;
+}
+
+.cognitive-profile-item small {
+  font-size: 14px;
+  color: #667085;
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .cognitive-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.voice-button {
+  width: 100%;
+  padding: 15px 20px;
+  margin-bottom: 12px;
+  border: 2px solid #4f7f5b;
+  border-radius: 12px;
+  background: #eef7ef;
+  color: #315c3b;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.voice-button:hover {
+  background: #e3f1e5;
+}
+
+.voice-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.reminders-page-header {
+  margin-bottom: 30px;
+}
+
+.reminders-page-header h1 {
+  margin-bottom: 10px;
+}
+
+.reminders-page-header p {
+  color: #667085;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.patient-reminders-list {
+  display: grid;
+  gap: 18px;
+}
+
+.patient-reminder-list-card {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 24px;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.patient-reminder-list-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: #edf7ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex-shrink: 0;
+}
+
+.patient-reminder-list-content {
+  flex: 1;
+}
+
+.patient-reminder-list-type {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #527b5b;
+}
+
+.patient-reminder-list-content h2 {
+  margin: 6px 0;
+  color: #17251b;
+}
+
+.patient-reminder-list-content p {
+  margin: 5px 0 15px;
+  color: #667085;
+}
+
+.patient-reminder-list-details {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  color: #52605a;
+  font-weight: 600;
+}
+
+.empty-reminders-card {
+  background: white;
+  border-radius: 20px;
+  padding: 45px 25px;
+  text-align: center;
+  border: 1px solid #e5e7eb;
+}
+
+.empty-reminders-icon {
+  font-size: 45px;
+  margin-bottom: 15px;
+}
+
+.empty-reminders-card h2 {
+  color: #17251b;
+}
+
+.empty-reminders-card p {
+  color: #667085;
+}
+
+.reminder-error {
+  background: #fff4f4;
+  border: 1px solid #f0caca;
+  color: #9b2c2c;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+  .patient-reminder-list-card {
+    padding: 18px;
+  }
+
+  .patient-reminder-list-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 25px;
+  }
+
+  .patient-reminder-list-details {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* =========================================
+   ELDERLY-FRIENDLY ACCESSIBILITY UPGRADE
+   ========================================= */
+
+/* Make interactive controls easier to see and press */
+button {
+  min-height: 52px;
+}
+
+/* Main action buttons */
+.start-button,
+.secondary-button,
+.voice-button {
+  min-height: 56px;
+  font-size: 19px;
+  padding: 15px 24px;
+}
+
+/* Improve keyboard accessibility */
+button:focus-visible {
+  outline: 4px solid #8fb895;
+  outline-offset: 3px;
+}
+
+/* Make important game questions easier to read */
+.game-header h1 {
+  font-size: 38px;
+  line-height: 1.25;
+}
+
+.game-header p:not(.eyebrow) {
+  font-size: 20px;
+  line-height: 1.7;
+}
+
+/* Easier-to-read activity cards */
+.routine-option,
+.routine-recall-card .attention-option,
+.object-option {
+  min-height: 100px;
+  font-size: 22px;
+}
+
+/* Larger back navigation */
+.back-button {
+  min-height: 52px;
+  padding: 12px 18px;
+  font-size: 19px;
+}
+
+/* Better readability for reminder information */
+.patient-reminder-list-content h2 {
+  font-size: 24px;
+}
+
+.patient-reminder-list-content p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.patient-reminder-list-details {
+  font-size: 17px;
+}
+
+/* Better mobile accessibility */
+@media (max-width: 700px) {
+  .welcome-card {
+    padding: 40px 24px;
+  }
+
+  h1 {
+    font-size: 34px;
+  }
+
+  .welcome-text {
+    font-size: 19px;
+  }
+
+  .start-button,
+  .secondary-button,
+  .voice-button {
+    min-height: 60px;
+    font-size: 19px;
+  }
+
+  .game-header h1 {
+    font-size: 32px;
+  }
+
+  .game-header p:not(.eyebrow) {
+    font-size: 19px;
+  }
+
+  .routine-option,
+  .routine-recall-card .attention-option,
+  .object-option {
+    min-height: 90px;
+    font-size: 20px;
+  }
+}
+
+/* Respect users who prefer reduced animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* ============================================================
+   Caregiver dashboard - clean SIH presentation
+   ============================================================ */
+.caregiver-redesign {
+  background: #f4f7f2;
+  padding: 24px 20px 56px;
+}
+
+.caregiver-shell {
+  width: min(1000px, 100%);
+  margin: 0 auto;
+}
+
+.caregiver-back {
+  border: 0;
+  background: transparent;
+  color: #4f7654;
+  padding: 6px 2px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.caregiver-heading-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 22px 0 18px;
+}
+
+.caregiver-heading-row h1 {
+  margin: 5px 0 7px;
+  color: #243326;
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.08;
+}
+
+.caregiver-heading-row > div > p:last-child {
+  margin: 0;
+  color: #718076;
+  font-size: 15px;
+}
+
+.activity-range-button {
+  border: 1px solid #dfe7df;
+  background: #fff;
+  color: #536057;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.patient-overview-card,
+.caregiver-card,
+.caregiver-kpi-card {
+  background: #fff;
+  border: 1px solid #e4ebe4;
+  border-radius: 16px;
+  box-shadow: 0 7px 22px rgba(44, 65, 48, 0.045);
+}
+
+.patient-overview-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+}
+
+.patient-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.patient-initial {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f3e5;
+  color: #4d7854;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.patient-identity h2 {
+  margin: 0 0 4px;
+  color: #253126;
+  font-size: 17px;
+}
+
+.patient-identity p {
+  margin: 0 0 5px;
+  color: #69766d;
+  font-size: 12px;
+}
+
+.patient-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #edf7ec;
+  color: #397042;
+}
+
+.patient-status-pill.warning { background: #fff7e8; color: #996b13; }
+.patient-status-pill.critical { background: #fff0ef; color: #b14d47; }
+.patient-status-pill strong,
+.patient-status-pill small { display: block; }
+.patient-status-pill strong { font-size: 13px; }
+.patient-status-pill small { margin-top: 2px; font-size: 10px; opacity: .8; }
+
+.caregiver-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.caregiver-kpi-card {
+  min-height: 104px;
+  padding: 15px;
+}
+
+.caregiver-kpi-card > span {
+  font-size: 19px;
+}
+
+.caregiver-kpi-card p {
+  margin: 7px 0 3px;
+  color: #68756c;
+  font-size: 11px;
+}
+
+.caregiver-kpi-card strong {
+  display: block;
+  color: #1f2921;
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+.caregiver-kpi-card small {
+  display: block;
+  margin-top: 4px;
+  color: #849087;
+  font-size: 9px;
+}
+
+.caregiver-card {
+  margin-top: 12px;
+  padding: 17px;
+}
+
+.caregiver-section-heading .eyebrow,
+.caregiver-heading-row .eyebrow {
+  margin: 0;
+  color: #4c7b59;
+  letter-spacing: .16em;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.caregiver-section-heading h2 {
+  margin: 5px 0 4px;
+  color: #1f2921;
+  font-size: 18px;
+}
+
+.caregiver-section-heading > p:last-child,
+.caregiver-section-heading div > p:last-child {
+  margin: 0;
+  color: #7a867d;
+  font-size: 11px;
+}
+
+.performance-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.performance-mini-card {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #edf1ed;
+  border-radius: 10px;
+  background: #fbfcfb;
+}
+
+.performance-mini-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #edf6ed;
+  font-size: 14px;
+  flex: 0 0 auto;
+}
+
+.performance-mini-card strong,
+.performance-mini-card span:last-child {
+  display: block;
+}
+.performance-mini-card strong { color: #263128; font-size: 16px; line-height: 1; }
+.performance-mini-card span:last-child { margin-top: 3px; color: #738077; font-size: 9px; }
+
+.trend-status-bar {
+  margin-top: 12px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #edf7ed;
+  color: #3f7449;
+  font-size: 10px;
+  font-weight: 700;
+}
+.trend-status-bar.declining,
+.trend-status-bar.needs-monitoring { background: #fff4dd; color: #956614; }
+.trend-status-bar.improving { background: #edf7ed; color: #3e7a4a; }
+
+.overall-chart-wrap {
+  margin-top: 3px;
+  min-height: 270px;
+}
+
+.caregiver-two-column {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 12px;
+}
+
+.caregiver-two-column > .caregiver-card { margin-top: 12px; }
+
+.recommendation-card-new {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+}
+
+.card-title-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #edf7e9;
+  font-size: 18px;
+}
+
+.recommendation-card-new h2 {
+  margin: 5px 0 8px;
+  font-size: 17px;
+}
+.recommendation-card-new > div:last-child > p:not(.eyebrow) {
+  margin: 0 0 8px;
+  color: #566259;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.recommended-level { color: #4c7b55; font-size: 10px; }
+
+.latest-mood-box {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f2f8f1;
+}
+.latest-mood-box > span { font-size: 22px; }
+.latest-mood-box strong,
+.latest-mood-box small { display: block; }
+.latest-mood-box strong { color: #303a31; font-size: 12px; }
+.latest-mood-box small { margin-top: 4px; color: #78847b; font-size: 9px; }
+
+.smart-alerts-new { position: relative; }
+.smart-alert-count-new {
+  margin-top: 11px;
+  padding: 4px;
+  border-radius: 50% / 100%;
+  background: #fff1ce;
+  color: #a27418;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+.smart-alert-list-new { display: grid; gap: 6px; margin-top: 7px; }
+.smart-alert-row-new {
+  display: grid;
+  grid-template-columns: 30px 1fr 16px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px;
+  border: 1px solid #f0dfb7;
+  border-left: 3px solid #e4a82a;
+  border-radius: 9px;
+  background: #fffaf0;
+}
+.smart-alert-row-new.critical { border-color: #f0c9c6; border-left-color: #d85a52; background: #fff7f6; }
+.smart-alert-row-icon { font-size: 17px; text-align: center; }
+.smart-alert-row-new strong { display: block; color: #293229; font-size: 11px; }
+.smart-alert-row-new p { margin: 2px 0; color: #68746b; font-size: 9px; }
+.smart-alert-row-new small { color: #8a6a27; font-size: 8px; }
+.smart-alert-arrow { color: #78847b; font-size: 20px; }
+
+.reminder-section-grid { align-items: stretch; }
+.adherence-heading-new {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adherence-heading-new > div:first-child { flex: 1; }
+.adherence-heading-new p:last-child { max-width: 300px; }
+.adherence-circle-new {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-content: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #edf7ed;
+  text-align: center;
+}
+.adherence-circle-new strong { color: #3d7647; font-size: 14px; }
+.adherence-circle-new span { color: #708076; font-size: 7px; }
+.adherence-stats-new {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+}
+.adherence-stats-new > div {
+  padding: 10px 5px;
+  border: 1px solid #edf1ed;
+  border-radius: 9px;
+  background: #fbfcfb;
+  text-align: center;
+}
+.adherence-stats-new span,
+.adherence-stats-new strong,
+.adherence-stats-new small { display: block; }
+.adherence-stats-new span { font-size: 15px; }
+.adherence-stats-new strong { margin-top: 4px; color: #273127; font-size: 14px; }
+.adherence-stats-new small { margin-top: 2px; color: #7d887f; font-size: 8px; }
+
+.reminder-history-list-new { margin-top: 11px; }
+.reminder-history-row-new {
+  display: grid;
+  grid-template-columns: 25px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1ed;
+}
+.reminder-history-row-new:last-child { border-bottom: 0; }
+.reminder-history-icon {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: #eef6ee;
+  color: #4b7c55;
+  font-size: 12px;
+  font-weight: 800;
+}
+.reminder-history-row-new strong,
+.reminder-history-row-new small { display: block; }
+.reminder-history-row-new strong { color: #344036; font-size: 10px; }
+.reminder-history-row-new small { margin-top: 2px; color: #89928a; font-size: 8px; }
+.reminder-history-status {
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #edf7ed;
+  color: #4a7a51;
+  font-size: 8px;
+  font-weight: 700;
+}
+.reminder-history-status.missed { background: #fff0ef; color: #b34f49; }
+
+.sessions-card-new { margin-top: 12px; }
+.activity-filters-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+.activity-filters-new button {
+  border: 1px solid #e0e7e0;
+  background: #fff;
+  color: #647067;
+  border-radius: 18px;
+  padding: 6px 10px;
+  font-size: 9px;
+  cursor: pointer;
+}
+.activity-filters-new button.active {
+  border-color: #4f7a57;
+  background: #4f7a57;
+  color: #fff;
+}
+.sessions-list-new { margin-top: 9px; }
+.session-row-new {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 2px;
+  border-bottom: 1px solid #edf1ed;
+}
+.session-row-new:last-child { border-bottom: 0; }
+.session-icon-new {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #f1f6f1;
+  font-size: 13px;
+}
+.session-info-new strong,
+.session-info-new small,
+.session-score-new strong,
+.session-score-new small { display: block; }
+.session-info-new strong { color: #2d372f; font-size: 10px; }
+.session-info-new small { margin-top: 2px; color: #89928a; font-size: 8px; }
+.session-score-new { text-align: right; }
+.session-score-new strong { color: #263028; font-size: 11px; }
+.session-score-new small { margin-top: 2px; color: #8a948c; font-size: 7px; }
+.view-history-button {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid #e4ece4;
+  background: #f6faf5;
+  color: #4d7955;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.caregiver-empty-state {
+  display: grid;
+  min-height: 100px;
+  place-items: center;
+  color: #879188;
+  font-size: 11px;
+  text-align: center;
+}
+.caregiver-empty-state.compact { min-height: 65px; }
+
+@media (max-width: 800px) {
+  .caregiver-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .performance-overview-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 620px) {
+  .caregiver-redesign { padding: 18px 12px 40px; }
+  .caregiver-heading-row { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .activity-range-button { align-self: flex-start; }
+  .patient-overview-card { align-items: flex-start; flex-direction: column; }
+  .patient-status-pill { align-self: flex-start; }
+  .caregiver-two-column { grid-template-columns: 1fr; }
+  .performance-overview-grid { grid-template-columns: repeat(2, 1fr); }
+  .overall-chart-wrap { min-height: 235px; }
+  .adherence-heading-new { flex-direction: column; }
+}
+
+
+/* =========================================================
+   CAREGIVER DASHBOARD - READABILITY OVERRIDES
+   ========================================================= */
+
+.caregiver-redesign {
+  font-size: 16px;
+}
+
+.caregiver-heading-row h1 {
+  font-size: clamp(32px, 4vw, 42px);
+}
+
+.caregiver-heading-row > div > p:last-child {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.caregiver-section-heading .eyebrow,
+.caregiver-heading-row .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.caregiver-section-heading h2 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.caregiver-section-heading > p:last-child,
+.caregiver-section-heading div > p:last-child {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Patient overview */
+
+.patient-overview-card {
+  padding: 22px 24px;
+}
+
+.patient-identity h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.patient-identity p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.patient-identity .active-badge {
+  font-size: 13px;
+}
+
+/* KPI cards */
+
+.caregiver-kpi-card {
+  min-height: 120px;
+  padding: 18px;
+}
+
+.caregiver-kpi-card > span {
+  font-size: 21px;
+}
+
+.caregiver-kpi-card p {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.caregiver-kpi-card strong {
+  font-size: 28px;
+}
+
+.caregiver-kpi-card small {
+  font-size: 12px;
+}
+
+/* Cognitive performance */
+
+.performance-card-new strong {
+  font-size: 22px;
+}
+
+.performance-card-new span,
+.performance-card-new small {
+  font-size: 13px;
+}
+
+/* Recommendation */
+
+.recommendation-card-new h2 {
+  font-size: 21px;
+}
+
+.recommendation-card-new p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.recommendation-card-new small {
+  font-size: 12px;
+}
+
+/* Latest mood */
+
+.latest-mood-box strong {
+  font-size: 16px;
+}
+
+.latest-mood-box small {
+  font-size: 12px;
+}
+
+/* Smart alerts */
+
+.smart-alert-row-new {
+  padding: 14px;
+  grid-template-columns: 38px 1fr 20px;
+}
+
+.smart-alert-row-icon {
+  font-size: 20px;
+}
+
+.smart-alert-row-new strong {
+  font-size: 15px;
+}
+
+.smart-alert-row-new p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.smart-alert-row-new small {
+  font-size: 11px;
+}
+
+/* Reminder adherence */
+
+.adherence-stats-new strong {
+  font-size: 22px;
+}
+
+.adherence-stats-new small {
+  font-size: 11px;
+}
+
+.adherence-stat-new strong {
+  font-size: 20px;
+}
+
+.adherence-stat-new small {
+  font-size: 12px;
+}
+
+/* Reminder history */
+
+.reminder-history-row-new {
+  grid-template-columns: 32px 1fr auto;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.reminder-history-icon {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+
+.reminder-history-row-new strong {
+  font-size: 14px;
+}
+
+.reminder-history-row-new small {
+  font-size: 11px;
+}
+
+.reminder-history-status {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+/* Recent sessions */
+
+.activity-filters-new button {
+  font-size: 13px;
+  padding: 9px 13px;
+}
+
+.session-row-new {
+  padding: 13px 4px;
+}
+
+.session-row-new strong {
+  font-size: 14px;
+}
+
+.session-row-new small {
+  font-size: 11px;
+}
+
+.session-row-new > strong:last-child {
+  font-size: 16px;
+}
+
+/* Empty states */
+
+.caregiver-empty-state {
+  font-size: 14px;
+}
+
+/* Better spacing */
+
+.caregiver-card {
+  padding: 22px;
+}
+
+.caregiver-two-column {
+  gap: 16px;
+}
+
+@media (max-width: 620px) {
+  .caregiver-redesign {
+    font-size: 16px;
+  }
+
+  .caregiver-card {
+    padding: 18px;
+  }
+
+  .caregiver-heading-row h1 {
+    font-size: 30px;
+  }
+
+  .caregiver-section-heading h2 {
+    font-size: 20px;
+  }
+
+  .caregiver-kpi-card strong {
+    font-size: 25px;
+  }
+}
+
+
+/* =========================================================
+   PATIENT HOME — ELDERLY-FRIENDLY UI
+   Keeps existing functionality; improves hierarchy/readability.
+   ========================================================= */
+
+.patient-home-card {
+  max-width: 760px;
+  padding: 44px 42px;
+}
+
+.patient-home-card .logo-circle {
+  width: 86px;
+  height: 86px;
+  margin-bottom: 20px;
+  font-size: 40px;
+}
+
+.patient-home-card .welcome-text {
+  max-width: 620px;
+  margin: 0 auto 24px;
+  font-size: 20px;
+  line-height: 1.65;
+}
+
+.patient-home-card .patient-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 620px;
+  margin: 0 auto 24px;
+  padding: 18px 24px;
+  box-sizing: border-box;
+  border: 2px solid #cfe4cf;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #edf8ec, #ffffff);
+  color: #1c5931;
+  text-align: left;
+}
+
+.patient-home-card .patient-greeting > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #dff0de;
+  font-size: 29px;
+}
+
+.patient-home-card .patient-greeting strong,
+.patient-home-card .patient-greeting small {
+  display: block;
+}
+
+.patient-home-card .patient-greeting strong {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.patient-home-card .patient-greeting small {
+  margin-top: 5px;
+  color: #56705d;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .patient-home-card .patient-greeting {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .patient-home-card .patient-greeting strong {
+    font-size: 20px;
+  }
+}
+
+.patient-home-card .patient-code-card {
+  margin: 0 auto 20px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: #f2f8f1;
+  border: 2px solid #d8e8d7;
+}
+
+.patient-home-card .patient-code-label {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #4f7654;
+}
+
+.patient-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.patient-home-card .patient-code-copy {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid #a8c9ac;
+  border-radius: 10px;
+  background: #fff;
+  color: #294f31;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.patient-home-card .patient-code-copy:hover {
+  background: #e1f0e2;
+}
+
+.patient-home-card .patient-code-value {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #294f31;
+}
+
+.patient-home-card .patient-code-help {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #5f6d61;
+}
+
+.patient-home-card .language-selector {
+  margin: 0 auto 18px;
+  max-width: 520px;
+  text-align: left;
+}
+
+.patient-home-card .language-selector label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #355d3b;
+}
+
+.patient-home-card .language-selector select {
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  border: 2px solid #cddfce;
+  border-radius: 14px;
+  background: #fff;
+  color: #294f31;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.patient-home-card .patient-section-label {
+  margin: 26px 0 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #607363;
+  text-align: left;
+}
+
+.patient-home-card .voice-button {
+  min-height: 62px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  font-size: 19px;
+}
+
+.patient-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.patient-activity-grid .secondary-button,
+.patient-activity-grid .start-button {
+  width: 100%;
+  min-height: 76px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.patient-home-card .patient-support-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.patient-home-card .patient-support-grid .secondary-button {
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.patient-home-card .patient-logout {
+  margin-top: 22px;
+  border-color: #c9d3ca;
+  color: #5f6d61;
+}
+
+@media (max-width: 700px) {
+  .patient-home-card {
+    padding: 34px 20px;
+  }
+
+  .patient-home-card .welcome-text {
+    font-size: 19px;
+  }
+
+  .patient-activity-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-home-card .patient-support-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-activity-grid .secondary-button,
+  .patient-activity-grid .start-button {
+    min-height: 64px;
+    font-size: 18px;
+  }
+}
+
+.patient-bottom-section {
+  width: min(760px, calc(100% - 32px));
+  margin: 18px auto 32px;
+}
+
+.patient-bottom-section h2 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.patient-bottom-section p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .patient-bottom-section {
+    width: calc(100% - 24px);
+  }
+}
+/* =========================================================
+   ELDER-FRIENDLY PATIENT HOME
+   ========================================================= */
+
+.patient-support-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 26px;
+  align-items: stretch;
+}
+
+.patient-language {
+  margin: 0;
+}
+
+.patient-language label {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  color: #315d45;
+  margin-bottom: 9px;
+}
+
+.patient-language select {
+  width: 100%;
+  min-height: 64px;
+  border: 2px solid #c9dfcc;
+  border-radius: 16px;
+  padding: 0 18px;
+  font-size: 19px;
+  font-weight: 600;
+  color: #254b37;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.patient-voice-button {
+  min-height: 64px;
+  margin-top: 29px;
+  border: 2px solid #4d805b;
+  border-radius: 16px;
+  background: #f2f8f2;
+  color: #285b3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.patient-voice-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(50, 90, 60, 0.12);
+}
+
+.patient-voice-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.big-action-icon {
+  font-size: 30px;
+}
+
+
+/* =========================================================
+   SECTION TITLES
+   ========================================================= */
+
+.patient-section-title {
+  width: 100%;
+  margin-top: 42px;
+  margin-bottom: 18px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #47745a;
+}
+
+
+/* =========================================================
+   COGNITIVE ACTIVITIES
+   All activity cards use identical dimensions.
+   ========================================================= */
+
+.patient-activity-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 180px;
+  gap: 16px;
+  align-items: stretch;
+  justify-items: stretch;
+}
+
+.patient-activity-card {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: 18px;
+  border: 2px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 20px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.patient-activity-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(40, 70, 50, 0.12);
+}
+
+.patient-activity-card:active {
+  transform: scale(0.98);
+}
+
+.activity-image {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.patient-activity-card strong {
+  font-size: 21px;
+  line-height: 1.2;
+  color: #193d29;
+}
+
+.patient-activity-card span {
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: #315d45;
+}
+
+
+/* =========================================================
+   ACTIVITY COLORS
+   ========================================================= */
+
+.memory-card {
+  background: #f1f8ff;
+  border-color: #78c4ff;
+}
+
+.attention-card {
+  background: #fff9e9;
+  border-color: #efc85b;
+}
+
+.routine-card {
+  background: #f1faf3;
+  border-color: #9bcba5;
+}
+
+.pattern-card {
+  background: #f6f1ff;
+  border-color: #c1a4f4;
+}
+
+.object-card {
+  background: #fff2f3;
+  border-color: #f3a8b0;
+}
+.familiarity-card { background:#eef8f2; border-color:#82bc94; }
+
+.familiar-people-card { margin-top:22px; }.familiar-person-form { display:grid; grid-template-columns:1fr 1.15fr auto; gap:10px; margin-top:17px; }.familiar-person-form input { min-width:0; padding:11px 12px; border:1px solid #cddfce; border-radius:9px; background:#fff; color:#23462c; font:inherit; }.familiar-person-form button { min-height:44px; padding:0 15px; border:0; border-radius:9px; background:#447d50; color:#fff; font:inherit; font-weight:800; cursor:pointer; }.familiar-person-form button:disabled { opacity:.7; cursor:wait; }.familiar-people-help { margin:10px 0; color:#617264; font-size:13px; line-height:1.45; }.familiar-people-message { margin:12px 0; padding:10px 12px; border-radius:9px; background:#eff8ee; color:#28633a; font-size:14px; font-weight:650; }.familiar-people-list { display:grid; gap:8px; margin-top:14px; }.familiar-person-row { display:flex; align-items:center; gap:10px; padding:11px 12px; border:1px solid #dce8dc; border-radius:10px; background:#fff; }.familiar-person-placeholder { display:grid; width:42px; height:42px; place-items:center; flex:0 0 42px; border-radius:50%; background:#eff6ef; font-size:21px; }.familiar-person-thumbnail { width:42px; height:42px; flex:0 0 42px; border:1px solid #bdd6bf; border-radius:50%; background:#eff6ef; object-fit:cover; object-position:center top; }.familiar-person-row strong { color:#244c30; }.familiar-person-row button { margin-left:auto; padding:7px 10px; border:1px solid #e5bab4; border-radius:8px; background:#fff8f7; color:#a0443b; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.show-all-familiar-people { width:100%; margin-top:12px; padding:10px; border:1px solid #cce0ce; border-radius:9px; background:#f4faf3; color:#376d43; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.edit-familiar-person { border-color:#b7cee9 !important; background:#f4f8ff !important; color:#32659a !important; }.familiar-person-edit { display:grid; grid-template-columns:42px minmax(150px,1fr) minmax(210px,1.1fr) auto auto; align-items:center; gap:10px; padding:11px 12px; border:1px solid #b9d7bd; border-radius:10px; background:#f8fcf7; }.familiar-person-edit input { min-width:0; padding:9px 10px; border:1px solid #c9ddcb; border-radius:8px; background:#fff; color:#23462c; font:inherit; }.familiar-person-edit button { padding:8px 11px; border:1px solid #b9d7bd; border-radius:8px; background:#fff; color:#28633a; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }.familiar-person-edit button[type="submit"] { background:#447d50; border-color:#447d50; color:#fff; }
+.familiar-person-row .edit-familiar-person { margin-left:auto; }.familiar-person-row .edit-familiar-person + button { margin-left:0; }
+.cognitive-risk-card { margin-top:22px; border-color:#cddcf6; background:linear-gradient(135deg,#fbfdff,#f4f8ff); }.cognitive-risk-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:18px 0; }.cognitive-risk-summary > div { padding:12px; border:1px solid #d9e5f7; border-radius:10px; background:#fff; }.cognitive-risk-summary small,.cognitive-risk-trends small { display:block; color:#6c7b8c; }.cognitive-risk-summary strong { display:block; margin-top:4px; color:#234d78; font-size:18px; }.cognitive-risk-summary strong.improving,.cognitive-risk-trends .improving { color:#237441; }.cognitive-risk-summary strong.declining,.cognitive-risk-trends .declining { color:#b54a43; }.cognitive-risk-summary strong.stable,.cognitive-risk-trends .stable { color:#52708e; }.cognitive-risk-summary strong.low { color:#237441; }.cognitive-risk-summary strong.moderate { color:#a86e16; }.cognitive-risk-summary strong.high { color:#b54a43; }.cognitive-risk-explanation,.cognitive-risk-insufficient { padding:12px; border-radius:9px; background:#eef5ff; color:#385b7b; line-height:1.45; }.cognitive-risk-trends { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:9px; margin-top:13px; }.cognitive-risk-trends > div { padding:11px; border:1px solid #dbe5f0; border-radius:9px; background:#fff; }.cognitive-risk-trends span { display:block; margin:4px 0; font-weight:800; }
+
+.family-training-page { min-height:100dvh; padding:28px; background:#f5faf4; box-sizing:border-box; }.family-training-card { width:min(700px,100%); margin:0 auto; padding:30px; border:1px solid #d8e8d9; border-radius:22px; background:#fff; box-shadow:0 12px 28px rgba(42,78,49,.1); text-align:center; }.family-training-card .eyebrow { color:#477d53; font-weight:850; letter-spacing:.14em; }.family-training-card h1 { margin:7px 0; color:#173f25; font-size:clamp(31px,5vw,44px); }.family-training-photo { display:block; width:min(380px,100%); height:360px; margin:21px auto; border:3px solid #cce0ce; border-radius:18px; background:#eef5ed; object-fit:contain; object-position:center top; }.family-training-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }.family-training-options button { min-height:64px; padding:12px; border:2px solid #c9dfcb; border-radius:13px; background:#f6fbf5; color:#214b2c; font:inherit; font-size:19px; font-weight:800; cursor:pointer; }.family-training-options button:hover:not(:disabled) { border-color:#639c6d; background:#ecf7eb; }.family-training-options button:disabled { opacity:.7; cursor:default; }.family-training-error { margin:20px 0; padding:12px; border-radius:10px; background:#fff1ef; color:#9a3f37; font-weight:650; }
+.family-training-options button.correct { border-color:#3c9952; background:#e6f7e7; color:#17652b; }.family-training-options button.incorrect { border-color:#d35d54; background:#fff0ef; color:#a0332b; }.family-answer-feedback { margin:16px 0 0; padding:11px; border-radius:10px; font-weight:800; }.family-answer-feedback.correct { background:#e7f7e8; color:#1e6c31; }.family-answer-feedback.incorrect { background:#fff0ef; color:#a0352d; }
+@media (max-width:700px) { .familiar-person-form { grid-template-columns:1fr; }.family-training-page { padding:16px 12px; }.family-training-card { padding:22px 15px; }.family-training-options { grid-template-columns:1fr; } }
+
+
+/* =========================================================
+   WELL-BEING
+   ========================================================= */
+
+.patient-wellbeing-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.patient-support-card {
+  min-height: 125px;
+  border-radius: 18px;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.patient-support-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(40, 70, 50, 0.12);
+}
+
+.mood-card {
+  background: #fff2f5;
+  border-color: #f2a8b8;
+}
+
+.reminder-card {
+  background: #fff9e9;
+  border-color: #f1c95d;
+}
+
+.support-big-icon {
+  font-size: 46px;
+}
+
+.support-card-text {
+  font-size: 22px;
+  font-weight: 750;
+  color: #193d29;
+}
+
+
+/* =========================================================
+   LOGOUT
+   ========================================================= */
+
+.patient-logout-button {
+  display: block;
+  margin: 28px auto 0;
+  min-height: 58px;
+  padding: 0 28px;
+  border: 2px solid #4d805b;
+  border-radius: 15px;
+  background: #ffffff;
+  color: #315d45;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.patient-logout-button:hover {
+  background: #f2f8f2;
+  transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   PATIENT CODE
+   ========================================================= */
+
+.patient-code-value {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #245a3b;
+  margin: 8px 0 10px;
+  word-break: break-word;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+  .patient-support-row {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-voice-button {
+    margin-top: 0;
+  }
+
+  .patient-activity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 165px;
+    gap: 12px;
+  }
+
+  .patient-activity-card {
+    height: 100%;
+  }
+
+  .activity-image {
+    width: 60px;
+    height: 60px;
+    font-size: 48px;
+  }
+
+  .patient-activity-card strong {
+    font-size: 18px;
+  }
+
+  .patient-activity-card span {
+    font-size: 17px;
+  }
+
+  .patient-wellbeing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-code-value {
+    font-size: 24px;
+  }
+}
+
+
+/* =========================================================
+   VERY SMALL PHONES
+   ========================================================= */
+
+@media (max-width: 430px) {
+  .patient-activity-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 145px;
+  }
+
+  .patient-activity-card {
+    height: 100%;
+  }
+
+  .patient-section-title {
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+}
+
+/* Caregiver home: kept at the end so the generic home styles cannot compress it. */
+.app.caregiver-home-page {
+  min-height: 0;
+  padding: 38px 70px 24px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 8% 12%, rgba(224, 239, 218, .72), transparent 25rem),
+    radial-gradient(circle at 90% 88%, rgba(225, 240, 218, .68), transparent 26rem),
+    #fbfdf9;
+}
+
+.caregiver-page-footer {
+  margin: -2px 0 18px;
+  color: #56616b;
+  font-size: 16px;
+  text-align: center;
+}
+
+.caregiver-page-footer span { color: #4e8b62; margin-right: 13px; }
+.caregiver-page-footer b { margin: 0 9px; color: #60916a; }
+
+.app.caregiver-home-page > .welcome-card.caregiver-home-card {
+  width: min(1390px, 100%);
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(220, 231, 219, .9);
+  border-radius: 26px;
+  box-shadow: 0 16px 36px rgba(53, 88, 54, .13);
+}
+
+.caregiver-home-card > .logo-circle,
+.caregiver-home-card > .eyebrow { display: none; }
+
+.caregiver-home-card .caregiver-home-content {
+  padding: 28px 92px 0;
+  text-align: center;
+}
+
+.caregiver-home-card .caregiver-home-content::before {
+  width: 94px;
+  height: 94px;
+  margin: 0 auto 13px;
+  font-size: 43px;
+}
+
+.caregiver-home-card .caregiver-home-content h1 {
+  margin: 0;
+  font-size: clamp(38px, 3.5vw, 54px);
+  line-height: 1.14;
+  letter-spacing: -1.7px;
+  color: #082816;
+}
+
+.caregiver-home-card .caregiver-home-content h1::before {
+  margin-bottom: 15px;
+  font-size: 17px;
+  letter-spacing: 5px;
+}
+
+.caregiver-home-card .caregiver-home-content .welcome-text {
+  max-width: 690px;
+  margin: 14px auto 23px;
+  color: #596574;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.caregiver-home-card .caregiver-home-divider { margin-bottom: 20px; }
+
+.caregiver-home-card .caregiver-action-grid {
+  width: min(1128px, 100%);
+  max-width: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 38px;
+  margin: 0 auto 27px;
+}
+
+.caregiver-home-card .caregiver-action-card {
+  min-height: 340px;
+  padding: 23px 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.caregiver-home-card .caregiver-action-icon {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 16px;
+  font-size: 49px;
+}
+
+.caregiver-home-card .caregiver-action-card strong { font-size: 22px; }
+.caregiver-home-card .caregiver-action-card p { max-width: 275px; font-size: 16px; }
+.caregiver-home-card .caregiver-action-card b {
+  position: static;
+  margin-top: auto;
+}
+
+.caregiver-home-card .caregiver-logout-card {
+  width: min(610px, 100%);
+  min-height: 99px;
+  margin-bottom: 20px;
+}
+
+.caregiver-home-card .caregiver-security {
+  min-height: 89px;
+  margin: 0 -92px;
+  padding: 17px max(92px, calc((100% - 1128px) / 2));
+}
+
+@media (max-width: 900px) {
+  .app.caregiver-home-page { padding: 16px 12px; }
+  .caregiver-home-card .caregiver-home-content { padding: 36px 22px 0; }
+  .caregiver-home-card .caregiver-action-grid { grid-template-columns: 1fr; gap: 16px; }
+  .caregiver-home-card .caregiver-action-card { min-height: 255px; }
+  .caregiver-home-card .caregiver-security { margin: 0 -22px; padding: 16px 22px; }
+}
+
+/* A complete caregiver dashboard stays visible on short desktop displays. */
+@media (min-width: 901px) and (max-height: 1100px) {
+  .app.caregiver-home-page {
+    min-height: 0;
+    padding: 26px 70px 0;
+    overflow: visible;
+  }
+
+  .app.caregiver-home-page > .welcome-card.caregiver-home-card {
+    height: auto;
+  }
+
+  .caregiver-home-card .caregiver-home-content { padding: 20px 92px 0; }
+  .caregiver-home-card .caregiver-home-content::before {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 8px;
+    font-size: 35px;
+  }
+
+  .caregiver-home-card .caregiver-home-content h1 { font-size: 44px; }
+  .caregiver-home-card .caregiver-home-content h1::before {
+    margin-bottom: 9px;
+    font-size: 14px;
+  }
+
+  .caregiver-home-card .caregiver-home-content .welcome-text {
+    margin: 8px auto 13px;
+    font-size: 17px;
+  }
+
+  .caregiver-home-card .caregiver-home-divider { margin-bottom: 13px; }
+  .caregiver-home-card .caregiver-action-grid { margin-bottom: 18px; }
+  .caregiver-home-card .caregiver-action-card {
+    min-height: 278px;
+    padding: 17px 24px 16px;
+  }
+
+  .caregiver-home-card .caregiver-action-icon {
+    width: 78px;
+    height: 78px;
+    margin-bottom: 10px;
+    font-size: 40px;
+  }
+
+  .caregiver-home-card .caregiver-action-card strong { font-size: 20px; }
+  .caregiver-home-card .caregiver-action-card > i { margin: 10px auto; }
+  .caregiver-home-card .caregiver-action-card p { font-size: 15px; }
+  .caregiver-home-card .caregiver-action-card b {
+    width: 44px;
+    height: 44px;
+    font-size: 36px;
+  }
+
+  .caregiver-home-card .caregiver-logout-card {
+    min-height: 82px;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+  }
+
+  .caregiver-home-card .caregiver-logout-card > span {
+    width: 54px;
+    height: 54px;
+    font-size: 33px;
+  }
+
+  .caregiver-home-card .caregiver-security {
+    min-height: 72px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+/* Fill spare desktop height with the useful action area, not empty page space. */
+@media (min-width: 901px) and (min-height: 760px) {
+  .app.caregiver-home-page {
+    height: calc(100dvh - 42px);
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .app.caregiver-home-page > .welcome-card.caregiver-home-card {
+    height: 100%;
+  }
+
+  .caregiver-home-card .caregiver-home-content {
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .caregiver-home-card .caregiver-action-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .caregiver-home-card .caregiver-action-card {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .caregiver-page-footer {
+    height: 42px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Connect patient */
+.connect-patient-page {padding:clamp(14px,2vw,34px);container-type:inline-size;color:#071d29}
+.connect-patient-shell {max-width:1440px;margin:auto;overflow:hidden;border-radius:26px;border:1px solid #d9ebe4;box-shadow:0 6px 16px #09362b0c;background:linear-gradient(160deg,#fff,#def7eb)}
+.connect-patient-hero {padding:10px 3% clamp(54px,5cqi,78px);background:url('./assets/connect-care.svg') right 4% bottom 18px / 46% auto no-repeat,radial-gradient(ellipse at 90% 100%,#c6f2d8,transparent 60%)}
+.connect-back-button,.connect-search-row button,.connect-request-button {display:inline-flex;align-items:center;justify-content:center;gap:12px;font:inherit;font-weight:700;cursor:pointer;border-radius:13px;min-height:52px;padding:10px 20px}
+.connect-back-button {margin:0 0 clamp(24px,3cqi,44px) -1%;background:#ffffffd9;border:1px solid #c7e4d9;color:#07552c}
+.connect-back-button:hover {background:#e1f6ed}
+.connect-eyebrow {margin:0 0 12px;font-size:15px;font-weight:800;letter-spacing:.14em;color:#094325}
+.connect-patient-hero h1 {margin:0;font-size:clamp(34px,4cqi,54px);letter-spacing:-.035em;line-height:1.15}
+.connect-patient-hero > p:last-child {max-width:46%;margin:10px 0 0;color:#32495b;font-size:clamp(17px,1.6cqi,22px);line-height:1.55}
+.connect-body {background:white;padding:clamp(16px,2.3cqi,34px);border-radius:26px 26px 0 0;margin-top:-24px}
+.connect-workspace {display:grid;grid-template-columns:minmax(0,1.68fr) minmax(0,1fr);gap:4.5%;align-items:center}
+.connect-search-card,.connect-result-card,.connect-empty-card {padding:clamp(20px,2.5cqi,36px);border-radius:21px;overflow-wrap:anywhere}
+.connect-search-card {box-shadow:0 8px 20px #0a382617;border:1px solid #d2e4df;background:linear-gradient(130deg,#fafcfb,white);position:relative}
+.connect-search-card:after {content:"";position:absolute;right:-3.8%;top:10%;bottom:4%;border-right:1px solid #d3e4df}
+.connect-card-heading,.connect-help,.connect-code,.connect-search-row,.connect-security-note,.connect-empty-card,.connect-security-note p {display:flex;align-items:center;gap:clamp(12px,1.6cqi,24px)}
+.connect-body svg {flex:none}
+.connect-step {display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(#318849,#15582e);color:white;font-size:24px;font-weight:750}
+.connect-card-heading h2 {margin:0;font-size:clamp(23px,2.25cqi,31px);line-height:1.2;letter-spacing:-.03em}
+.connect-card-heading p,.connect-empty-card p {margin:6px 0 0;color:#364e5a;line-height:1.45;font-size:clamp(16px,1.45cqi,20px)}
+.connect-search-card label {display:block;margin:22px 0 12px;font-weight:750;color:#064320;font-size:clamp(17px,1.5cqi,21px)}
+.connect-search-row {gap:15px}
+.connect-code {flex:1;min-width:0;gap:12px;padding:0 16px;color:#125339;border:1px solid #b8cacd;border-radius:13px;background:white}
+.connect-code:focus-within {outline:3px solid #69c4ab}
+.connect-code input {background:transparent;width:100%;min-width:0;border:none;outline:none;padding:0;height:56px;color:#112839;font:inherit;font-size:18px}
+.connect-code input::placeholder {color:#506170}
+.connect-search-row button,.connect-request-button {color:white;background:linear-gradient(#297f45,#12512a);box-shadow:0 6px 12px #16382a29;border:0;font-size:clamp(16px,1.4cqi,20px);min-height:58px;padding-inline:clamp(16px,2cqi,32px)}
+.connect-body button:hover {filter:brightness(1.1)}
+.connect-body button:disabled {opacity:.7;cursor:default}
+.connect-help {gap:11px;margin:20px 0 0;color:#374d60;font-size:clamp(15px,1.25cqi,18px)}
+.connect-help svg,.connect-security-note svg,.connect-preview {color:#126935}
+.connect-result-card,.connect-empty-card,.connect-security-note {background:linear-gradient(155deg,#f4faf7,#e5f7ef)}
+.connect-empty-card {min-height:clamp(190px,17cqi,236px);padding-inline:6%}
+.connect-preview {width:24%}
+.connect-empty-card strong {font-size:clamp(20px,1.75cqi,25px);line-height:1.24;letter-spacing:-.025em}
+.connect-security-note {margin-top:clamp(20px,2.4cqi,35px);border-radius:19px;padding:22px 3.5%;color:#324b5c;font-size:clamp(16px,1.4cqi,20px)}
+.connect-security-note p {margin:0}
+.connect-security-note strong {color:#064421;border-right:1px solid #4e997b;padding-right:26px;flex:none}
+.connect-message {margin:15px 0 0;padding:12px;border-radius:10px}
+.connect-error {background:#fff1ef;color:#972c22}
+.connect-success {background:#edf8ed;color:#236238}
+.connect-result-card .connect-card-heading {flex-wrap:wrap}
+.connect-result-label {font-size:14px!important;font-weight:700}
+.connect-active {color:#186237;margin-left:auto}
+.connect-patient-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.connect-patient-details dt {font-size:14px;color:#435b63}
+.connect-patient-details dd {margin:3px 0;font-weight:700}
+.connect-request-button {width:100%}
+@container (max-width:950px) {
+ .connect-workspace {grid-template-columns:100%;gap:20px}
+ .connect-search-card:after {display:none}
+ .connect-preview {width:85px}
+ .connect-empty-card {min-height:130px}
+ .connect-security-note p {display:block}
+ .connect-security-note strong {display:block;border:0;margin-bottom:5px}
+}
+@container (max-width:610px) {
+ .connect-patient-hero {padding:14px 18px calc(37cqi + 24px);background-size:82% auto,cover;background-position:center bottom 20px,center}
+ .connect-patient-hero > p:last-child {max-width:none}
+ .connect-search-row {align-items:stretch;flex-direction:column}
+ .connect-body {padding:12px}
+ .connect-search-card,.connect-result-card,.connect-empty-card {padding:16px}
+ .connect-empty-card,.connect-security-note {align-items:flex-start}
+ .connect-preview {width:50px}
+ .connect-step {width:36px;height:36px;font-size:19px}
+ .connect-security-note {padding:18px 12px}
+}
+
+/* Mood check-in */
+.mood-page { min-height:100dvh; padding:36px 24px; box-sizing:border-box; background:radial-gradient(circle at 8% 10%,rgba(248,226,231,.75),transparent 24rem),radial-gradient(circle at 92% 88%,rgba(226,242,221,.72),transparent 26rem),#fbfdf9; }
+.mood-shell { width:min(1020px,100%); min-height:720px; margin:0 auto; padding:28px 70px 0; box-sizing:border-box; overflow:hidden; border:1px solid rgba(224,232,221,.9); border-radius:28px; background:rgba(255,255,255,.94); box-shadow:0 16px 38px rgba(58,88,58,.12); }
+.mood-back-button { padding:10px 14px; border:1px solid #d4e2d1; border-radius:10px; background:#fff; color:#3a704b; font:inherit; font-size:14px; font-weight:750; cursor:pointer; }.mood-back-button span { margin-right:5px; font-size:18px; }.mood-back-button:hover { background:#f2f9f0; }
+.mood-header { max-width:720px; margin:-12px auto 29px; text-align:center; }.mood-header-icon { width:76px; height:76px; display:grid; place-items:center; margin:0 auto 14px; border-radius:50%; background:#fff0f4; color:#d3627f; box-shadow:0 8px 18px rgba(174,74,106,.13); font-size:35px; }.mood-header > p { margin:0 0 11px; color:#4d7958; font-size:14px; font-weight:800; letter-spacing:4px; }.mood-header h1 { margin:0; color:#0a2a17; font-size:clamp(37px,5vw,52px); line-height:1.1; letter-spacing:-1.7px; }.mood-header > span { display:block; margin-top:14px; color:#5e6b78; font-size:18px; line-height:1.55; }
+.mood-checkin-card { padding:29px; border:1px solid #f0d9df; border-radius:20px; background:linear-gradient(135deg,#fff8fa,#fff); box-shadow:0 8px 20px rgba(88,63,66,.06); }.mood-card-heading { display:flex; align-items:center; gap:13px; margin-bottom:25px; }.mood-card-heading > span { width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:#d56a85; color:#fff; font-weight:800; }.mood-card-heading h2 { margin:0; color:#373244; font-size:22px; }.mood-card-heading p { margin:4px 0 0; color:#74727a; font-size:14px; }
+.mood-options { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }.mood-option { min-height:145px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:13px 8px; border:1px solid #eadde1; border-radius:15px; background:rgba(255,255,255,.82); color:#44434a; font:inherit; font-size:16px; font-weight:750; cursor:pointer; transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease; }.mood-option:hover { transform:translateY(-4px); border-color:#d995a7; box-shadow:0 10px 18px rgba(130,72,88,.12); }.mood-option.selected { border-color:#d26683; background:#fff0f4; box-shadow:0 0 0 3px rgba(210,102,131,.14); }.mood-option:focus-visible { outline:3px solid rgba(210,102,131,.4); outline-offset:3px; }.mood-emoji { font-size:50px; line-height:1; }
+.mood-feedback { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:23px; padding:18px 20px; border:1px solid #f0cbd5; border-radius:15px; background:#fff; }.mood-feedback-copy { display:flex; align-items:center; gap:16px; }.mood-feedback-emoji { width:58px; height:58px; display:grid; place-items:center; flex:0 0 auto; border-radius:50%; background:#fff1f4; font-size:32px; }.mood-selected-label { margin:0 0 5px; color:#bd5873; font-size:12px; font-weight:800; letter-spacing:1.5px; }.mood-feedback h2 { max-width:500px; margin:0; color:#4a4550; font-size:16px; line-height:1.45; font-weight:600; }.mood-save-button { min-height:52px; padding:0 19px; display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:10px; background:#d06480; color:#fff; font:inherit; font-size:15px; font-weight:800; white-space:nowrap; cursor:pointer; box-shadow:0 5px 12px rgba(180,72,103,.17); }.mood-save-button:hover { background:#b8526c; }.mood-save-button:disabled { background:#56845e; cursor:default; }.mood-save-button span { font-size:20px; }
+.mood-footer-note { display:flex; align-items:center; justify-content:center; gap:10px; margin:27px -70px 0; padding:17px 30px; border-top:1px solid #e6ece2; color:#69766f; font-size:14px; text-align:center; }.mood-footer-note span { color:#4d8658; font-size:26px; }
+.facial-mood-card { margin-top:18px; padding:29px; border:1px solid #dce8dc; border-radius:20px; background:linear-gradient(135deg,#f5fbf3,#fff); box-shadow:0 8px 20px rgba(48,92,54,.06); }.facial-mood-disclaimer { margin:0; color:#627168; font-size:14px; line-height:1.5; }.facial-camera-preview { width:min(440px,100%); margin:18px auto; overflow:hidden; border:2px solid #9dc8a1; border-radius:15px; background:#132719; color:#fff; text-align:center; }.facial-camera-preview video { display:block; width:100%; max-height:310px; object-fit:cover; transform:scaleX(-1); }.facial-camera-preview p { margin:0; padding:10px 12px; font-weight:750; }.facial-mood-start-button { min-height:52px; margin-top:18px; padding:0 19px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:10px; background:#4a8054; color:#fff; font:inherit; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 5px 12px rgba(53,102,62,.17); }.facial-mood-start-button:hover:not(:disabled) { background:#386b42; }.facial-mood-start-button:disabled { opacity:.7; cursor:wait; }.facial-mood-start-button span { font-size:20px; }.facial-mood-result { margin-top:18px; padding:18px 20px; border:1px solid #c9e0cb; border-radius:15px; background:#fff; }.facial-mood-result h3 { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:3px 0 14px; color:#265d35; font-size:25px; }.facial-mood-result h3 span { color:#4c6a53; font-size:14px; font-weight:750; }.facial-expression-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.facial-expression-list > div { display:flex; justify-content:space-between; gap:8px; padding:9px 10px; border-radius:9px; background:#f2f8f1; color:#405b46; font-size:14px; }.facial-expression-list strong { color:#245d34; }.facial-mood-result > p:last-child { margin:15px 0 0; color:#526357; font-size:14px; line-height:1.45; }.facial-mood-error { margin:16px 0 0; padding:11px 13px; border-radius:10px; background:#fff2ef; color:#9b3d36; font-size:14px; font-weight:650; line-height:1.4; }
+.facial-mood-cancel-button { min-height:48px; margin:18px 0 0 10px; padding:0 17px; border:1px solid #b7cfb8; border-radius:10px; background:#fff; color:#3e6346; font:inherit; font-size:15px; font-weight:750; cursor:pointer; }.facial-mood-cancel-button:hover { background:#f2f8f1; }
+.facial-mood-analyze-button { min-height:52px; margin:18px 0 0 10px; padding:0 19px; border:0; border-radius:10px; background:#d06480; color:#fff; font:inherit; font-size:15px; font-weight:800; cursor:pointer; box-shadow:0 5px 12px rgba(180,72,103,.17); }.facial-mood-analyze-button:hover { background:#b8526c; }
+@media (max-width:760px) { .mood-page { padding:14px 12px; }.mood-shell { min-height:calc(100dvh - 28px); padding:20px 20px 0; border-radius:20px; }.mood-header { margin:21px auto 25px; }.mood-header-icon { width:65px; height:65px; font-size:30px; }.mood-header h1 { font-size:36px; }.mood-header > span { font-size:16px; }.mood-checkin-card { padding:21px; }.mood-options { grid-template-columns:repeat(2,1fr); }.mood-option { min-height:122px; }.mood-option:last-child { grid-column:1 / -1; }.mood-feedback { align-items:stretch; flex-direction:column; }.mood-save-button { width:100%; }.mood-footer-note { margin:24px -20px 0; padding:16px 20px; }.mood-footer-note span { display:none; } }
+@media (max-width:760px) { .facial-mood-card { padding:21px; }.facial-mood-result h3 { align-items:flex-start; flex-direction:column; gap:4px; }.facial-expression-list { grid-template-columns:1fr; }.facial-mood-start-button { width:100%; } }
+@media (max-width:760px) { .facial-mood-cancel-button { width:100%; margin:10px 0 0; } }
+@media (max-width:760px) { .facial-mood-analyze-button { width:100%; margin:10px 0 0; } }
+
+/* Patient connection request notification */
+.caregiver-request-overlay { position:fixed; z-index:10000; inset:0; display:grid; place-items:center; padding:20px; background:rgba(24,42,30,.38); backdrop-filter:blur(5px); box-sizing:border-box; }
+.caregiver-request-modal { width:min(650px,100%); max-height:calc(100dvh - 40px); overflow:auto; border:1px solid #d9e8d7; border-radius:24px; background:#fff; box-shadow:0 24px 65px rgba(26,52,33,.28); }
+.caregiver-request-modal-heading { display:flex; align-items:center; gap:14px; padding:26px 28px 20px; background:linear-gradient(135deg,#f0f9ed,#fbfdf9); border-bottom:1px solid #deebdb; }.caregiver-request-bell,.caregiver-request-avatar { display:grid; place-items:center; border-radius:50%; color:#437b4d; background:#e4f2e3; }.caregiver-request-bell { width:58px; height:58px; flex:0 0 auto; font-size:31px; }.caregiver-request-modal-heading p { margin:0 0 5px; color:#4d7c56; font-size:12px; font-weight:800; letter-spacing:1.8px; }.caregiver-request-modal-heading h2 { margin:0; color:#123421; font-size:24px; }.caregiver-request-count { width:29px; height:29px; display:grid; place-items:center; margin-left:auto; border-radius:50%; background:#d16775; color:#fff; font-size:14px; font-weight:800; }
+.caregiver-request-list { display:grid; gap:12px; padding:20px 28px; }.caregiver-request-item { display:grid; grid-template-columns:50px 1fr auto; gap:14px; align-items:center; padding:17px; border:1px solid #dbe8da; border-radius:16px; background:#fff; }.caregiver-request-avatar { width:50px; height:50px; font-size:27px; }.caregiver-request-copy strong,.caregiver-request-copy small { display:block; }.caregiver-request-copy strong { color:#173824; font-size:17px; }.caregiver-request-copy small { margin-top:3px; color:#76827b; font-size:13px; }.caregiver-request-copy p { margin:8px 0 0; color:#4e5b55; font-size:14px; line-height:1.42; }.caregiver-request-actions { display:flex; flex-direction:column; gap:8px; }.caregiver-request-actions button { min-width:126px; min-height:38px; padding:0 13px; border-radius:8px; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }.caregiver-accept-button { border:0; background:#4a8154; color:#fff; }.caregiver-accept-button:hover { background:#396b43; }.caregiver-reject-button { border:1px solid #d4dfd3; background:#fff; color:#59685e; }.caregiver-reject-button:hover { background:#f7faf6; }.caregiver-request-message { margin:16px 28px 0; padding:11px 13px; border-radius:9px; font-size:14px; }.caregiver-request-message.error { background:#fff1ef; color:#a33c35; }.caregiver-request-message.success { background:#edf8ed; color:#307242; }.caregiver-request-privacy { margin:0; padding:16px 28px 20px; border-top:1px solid #edf1ec; color:#6d7973; font-size:13px; line-height:1.5; }.caregiver-request-privacy span { margin-right:7px; color:#4c8758; font-size:20px; vertical-align:middle; }
+@media (max-width:600px) { .caregiver-request-overlay { padding:12px; }.caregiver-request-modal-heading,.caregiver-request-list { padding-left:18px; padding-right:18px; }.caregiver-request-item { grid-template-columns:44px 1fr; padding:14px; }.caregiver-request-avatar { width:44px; height:44px; }.caregiver-request-actions { grid-column:1 / -1; flex-direction:row; }.caregiver-request-actions button { flex:1; }.caregiver-request-privacy { padding-left:18px; padding-right:18px; } }
+
+/* Caregiver reminder manager */
+.reminder-manager-page { min-height:100dvh; box-sizing:border-box; padding:34px 24px; background:radial-gradient(circle at 7% 4%,rgba(255,225,157,.45),transparent 25rem),radial-gradient(circle at 96% 82%,rgba(206,230,255,.54),transparent 28rem),#f8fbf8; }
+.reminder-manager-shell { width:min(1180px,100%); margin:0 auto; padding:26px 38px 38px; box-sizing:border-box; border:1px solid rgba(219,230,218,.9); border-radius:28px; background:rgba(255,255,255,.92); box-shadow:0 20px 48px rgba(42,72,49,.12); }
+.reminder-manager-loading { width:min(480px,calc(100% - 40px)); margin:18vh auto; padding:24px; border:1px solid #dce7da; border-radius:18px; background:#fff; color:#3e7350; font-weight:750; text-align:center; box-shadow:0 12px 30px rgba(47,76,52,.1); }
+.reminder-manager-header { display:grid; grid-template-columns:1fr auto; gap:22px; align-items:center; padding-bottom:26px; border-bottom:1px solid #e5ede3; }
+.reminder-back-button { grid-column:1 / -1; justify-self:start; display:inline-flex; align-items:center; gap:7px; margin:0; padding:9px 13px; border:1px solid #d1dfd0; border-radius:10px; background:#fff; color:#376f4a; font:inherit; font-size:14px; font-weight:750; box-shadow:none; }
+.reminder-back-button span { font-size:19px; line-height:1; }.reminder-back-button:hover { background:#f1f8ef; transform:none; }
+.reminder-manager-intro { display:flex; align-items:center; gap:16px; }.reminder-header-icon { width:62px; height:62px; display:grid; place-items:center; flex:0 0 auto; border-radius:18px; background:linear-gradient(135deg,#fff4cf,#fffaf0); box-shadow:0 8px 17px rgba(186,133,18,.13); font-size:30px; }
+.reminder-manager-intro .eyebrow,.reminder-card-heading .eyebrow,.reminder-list-heading .eyebrow { margin:0 0 7px; color:#617a48; font-size:12px; font-weight:850; letter-spacing:2px; }.reminder-manager-intro h1 { margin:0; color:#123622; font-size:clamp(32px,4vw,45px); letter-spacing:-1.3px; line-height:1.05; }.reminder-manager-intro p:last-child { margin:8px 0 0; max-width:650px; color:#637169; font-size:16px; line-height:1.5; }
+.reminder-overview { display:flex; align-items:center; gap:11px; min-width:146px; padding:13px 16px; border:1px solid #d9ead8; border-radius:15px; background:#f4faf2; }.reminder-overview-icon { width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:#53885c; color:#fff; font-weight:900; }.reminder-overview strong,.reminder-overview span:last-child { display:block; }.reminder-overview strong { color:#1d532c; font-size:21px; line-height:1; }.reminder-overview span:last-child { margin-top:4px; color:#63806a; font-size:12px; font-weight:700; }
+.reminder-notice { margin:20px 0 -3px; padding:12px 15px; border:1px solid; border-radius:11px; font-size:14px; font-weight:650; }.reminder-notice-success { border-color:#c9e5cc; background:#eff9ef; color:#347142; }.reminder-notice-error { border-color:#f0c7c1; background:#fff2ef; color:#a23f37; }
+.reminder-layout { grid-template-columns:minmax(310px,.84fr) minmax(450px,1.16fr); gap:24px; margin-top:25px; }
+.reminder-form-card,.reminder-list-card { padding:28px; border:1px solid #dce7dc; border-radius:21px; box-shadow:0 9px 23px rgba(38,75,48,.06); }.reminder-form-card { background:linear-gradient(145deg,#f7fbf5,#fff 42%); }.reminder-list-card { background:linear-gradient(145deg,#fbfdff,#fff 40%); }
+.reminder-card-heading { display:flex; gap:12px; align-items:center; margin-bottom:24px; }.reminder-card-heading > span { width:37px; height:37px; display:grid; place-items:center; border-radius:11px; background:#4c8456; color:#fff; font-size:23px; font-weight:500; }.reminder-card-heading h2,.reminder-list-heading h2 { margin:0; color:#173d25; font-size:22px; letter-spacing:-.35px; }
+.reminder-form-card form { gap:16px; }.reminder-form-card label { gap:7px; color:#284a32; font-size:14px; font-weight:750; }.reminder-field-label { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:17px; }.reminder-optional { margin-left:4px; color:#85918a; font-size:11px; font-weight:600; }.reminder-form-card input,.reminder-form-card select,.reminder-form-card textarea { padding:12px 13px; border-color:#cbd8cc; border-radius:10px; color:#23352a; font:inherit; font-size:15px; }.reminder-form-card textarea { min-height:82px; }.reminder-form-card input:focus,.reminder-form-card select:focus,.reminder-form-card textarea:focus { border-color:#5b9565; box-shadow:0 0 0 3px rgba(91,149,101,.14); }.reminder-form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.reminder-time-picker { height:48px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:5px; padding:0 8px; box-sizing:border-box; border:1px solid #cbd8cc; border-radius:10px; background:#fff; }.reminder-time-picker:focus-within { border-color:#5b9565; box-shadow:0 0 0 3px rgba(91,149,101,.14); }.reminder-time-picker select { width:100%; height:100%; min-width:0; padding:0 3px; border:0; border-radius:0; outline:0; background:transparent; box-shadow:none; color:#23352a; font:inherit; font-size:15px; font-weight:750; text-align:center; cursor:pointer; }.reminder-time-picker select:focus { box-shadow:none; }.reminder-time-picker > span { color:#5f6e65; font-size:18px; font-weight:850; }
+.reminder-form-card .reminder-submit-button { width:100%; margin-top:3px; padding:13px 18px; border-radius:10px; background:#477d51; color:#fff; box-shadow:0 6px 13px rgba(48,105,59,.16); font-size:15px; }.reminder-form-card .reminder-submit-button:hover { background:#386b42; color:#fff; }.reminder-cancel-button { width:100%; padding:11px; border:1px solid #cbd8cc; border-radius:10px; background:#fff; color:#53655a; font:inherit; font-weight:700; cursor:pointer; }.reminder-cancel-button:hover { background:#f4f8f3; }
+.reminder-list-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }.reminder-list-heading > span { width:35px; height:35px; display:grid; place-items:center; border-radius:50%; background:#e9f0ff; color:#376bc0; font-size:15px; font-weight:850; }.reminder-list { gap:12px; }.reminder-item { gap:14px; padding:15px; border-color:#e0e7e0; border-radius:15px; background:#fff; }.reminder-item:hover { border-color:#c8dac9; box-shadow:0 8px 18px rgba(42,73,51,.08); }.reminder-icon { width:50px; height:50px; border-radius:15px; background:#eef3ff; font-size:25px; }.reminder-info { min-width:0; }.reminder-info h3 { margin:0 0 4px; color:#173622; font-size:17px; }.reminder-info p { margin:0 0 8px; color:#66746d; font-size:14px; line-height:1.35; }.reminder-meta { display:flex; align-items:center; gap:8px; }.reminder-meta strong { color:#285d38; font-size:14px; }.reminder-meta span { padding-left:8px; border-left:1px solid #d9e2d9; color:#78857e; font-size:13px; text-transform:none; }
+.reminder-actions { margin-left:auto; gap:7px; }.reminder-actions button { min-height:39px; padding:0 12px; border-radius:9px; font-size:13px; }.reminder-edit-button { background:#eef3ff; color:#315ab5; }.reminder-edit-button:hover { background:#dfe9ff; }.reminder-delete-button { background:#fff1f0; color:#c43d36; }.reminder-delete-button:hover { background:#ffe3e0; }
+.reminder-empty-state { padding:48px 20px; border:1px dashed #d0ddd0; border-radius:15px; background:#fbfdfb; color:#76837c; text-align:center; }.reminder-empty-state > span { display:grid; place-items:center; width:46px; height:46px; margin:0 auto 12px; border-radius:50%; background:#edf6ed; color:#599062; font-size:22px; }.reminder-empty-state h3 { margin:0; color:#385143; font-size:17px; }.reminder-empty-state p { max-width:270px; margin:8px auto 0; font-size:14px; line-height:1.45; }
+@media (max-width:900px) { .reminder-manager-shell { padding:24px; }.reminder-layout { grid-template-columns:1fr; }.reminder-form-card { order:2; }.reminder-list-card { order:1; } }
+@media (max-width:600px) { .reminder-manager-page { padding:12px; }.reminder-manager-shell { padding:18px; border-radius:20px; }.reminder-manager-header { grid-template-columns:1fr; gap:18px; }.reminder-manager-intro { align-items:flex-start; }.reminder-header-icon { width:52px; height:52px; border-radius:15px; font-size:25px; }.reminder-manager-intro h1 { font-size:31px; }.reminder-overview { width:max-content; }.reminder-form-card,.reminder-list-card { padding:20px; border-radius:17px; }.reminder-form-row { grid-template-columns:1fr; gap:16px; }.reminder-item { align-items:flex-start; flex-wrap:wrap; }.reminder-actions { width:100%; margin-left:64px; }.reminder-actions button { flex:1; }.reminder-manager-intro p:last-child { font-size:15px; } }
+
+/* Keep the three caregiver shortcuts compact on desktop. */
+.caregiver-home-card .caregiver-action-grid { width:min(980px,100%); gap:24px; flex:0 0 auto; }
+.caregiver-home-card .caregiver-action-card { height:270px !important; min-height:270px; padding:20px 22px 16px; }
+.caregiver-home-card .caregiver-action-icon { width:74px; height:74px; margin-bottom:11px; font-size:39px; }
+.caregiver-home-card .caregiver-action-card strong { font-size:19px; }
+.caregiver-home-card .caregiver-action-card > i { margin:10px auto; }
+.caregiver-home-card .caregiver-action-card p { max-width:235px; font-size:14px; }
+.caregiver-home-card .caregiver-action-card b { width:42px; height:42px; font-size:34px; }
+@media (max-width:900px) { .caregiver-home-card .caregiver-action-card { height:auto !important; min-height:220px; } }
+
+/* Caregiver home uses the full page rather than a bordered card. */
+.app.caregiver-home-page { min-height:calc(100dvh - 42px); height:auto; padding:0; }
+.app.caregiver-home-page > .welcome-card.caregiver-home-card { width:100%; min-height:calc(100dvh - 42px); height:auto; overflow:visible; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.caregiver-home-card .caregiver-home-content { padding:58px 70px 40px; }
+@media (max-width:900px) { .caregiver-home-card .caregiver-home-content { padding:38px 22px 32px; } }
+
+/* Patient overview: elevated caregiver workspace */
+.dashboard-page.caregiver-redesign { min-height:100dvh; padding:36px 24px 64px; background:radial-gradient(circle at 4% 6%,rgba(213,235,210,.78),transparent 28rem),radial-gradient(circle at 96% 34%,rgba(226,236,255,.6),transparent 32rem),#f7faf6; }
+.caregiver-redesign .caregiver-shell { width:min(1180px,100%); }
+.caregiver-redesign .caregiver-back { display:inline-flex; align-items:center; gap:6px; padding:9px 12px; border:1px solid transparent; border-radius:9px; color:#39734c; font-size:14px; }.caregiver-redesign .caregiver-back:hover { border-color:#d5e6d4; background:#fff; }
+.caregiver-redesign .caregiver-heading-row { align-items:center; margin:20px 0 24px; }.caregiver-redesign .caregiver-heading-row h1 { margin:6px 0 7px; color:#103720; font-size:clamp(36px,4vw,52px); letter-spacing:-1.7px; }.caregiver-redesign .caregiver-heading-row > div > p:last-child { color:#66776c; font-size:17px; }.caregiver-redesign .activity-range-button { display:flex; align-items:center; gap:7px; padding:11px 14px; border-color:#d9e7d9; border-radius:11px; color:#456150; box-shadow:0 5px 13px rgba(42,78,49,.05); }.caregiver-redesign .activity-range-button:hover { background:#f2f8f1; }
+.caregiver-redesign .patient-overview-card { position:relative; overflow:hidden; padding:23px 26px; border:1px solid #dbe9db; border-radius:20px; background:linear-gradient(110deg,#fff,#f6fbf4); box-shadow:0 12px 28px rgba(42,78,49,.07); }.caregiver-redesign .patient-overview-card::after { content:""; position:absolute; width:260px; height:260px; right:-110px; top:-170px; border-radius:50%; background:rgba(175,214,174,.18); }.caregiver-redesign .patient-identity,.caregiver-redesign .patient-status-pill { position:relative; z-index:1; }.caregiver-redesign .patient-initial { width:58px; height:58px; background:#e6f3e4; color:#357145; font-size:25px; box-shadow:inset 0 0 0 5px rgba(255,255,255,.7); }.caregiver-redesign .patient-identity h2 { color:#173e25; font-size:23px; }.caregiver-redesign .active-badge { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; border-radius:99px; background:#edf8eb; color:#3d794b; }.caregiver-redesign .patient-status-pill { min-width:150px; padding:11px 14px; border-radius:13px; box-shadow:0 4px 10px rgba(89,71,46,.04); }
+.caregiver-redesign .caregiver-kpi-grid { gap:16px; margin-top:16px; }.caregiver-redesign .caregiver-kpi-card { position:relative; overflow:hidden; min-height:136px; padding:19px; border-radius:18px; border:1px solid #e1ebe0; box-shadow:0 9px 19px rgba(42,78,49,.05); transition:transform .18s ease,box-shadow .18s ease; }.caregiver-redesign .caregiver-kpi-card:hover { transform:translateY(-3px); box-shadow:0 14px 24px rgba(42,78,49,.1); }.caregiver-redesign .caregiver-kpi-card::before { content:""; position:absolute; top:0; left:0; width:100%; height:4px; background:#5c9568; }.caregiver-redesign .caregiver-kpi-card:nth-child(2)::before { background:#e2a92c; }.caregiver-redesign .caregiver-kpi-card:nth-child(3)::before { background:#4f88d5; }.caregiver-redesign .caregiver-kpi-card:nth-child(4)::before { background:#b874a0; }.caregiver-redesign .caregiver-kpi-card > span { display:grid; place-items:center; width:35px; height:35px; border-radius:10px; background:#f0f7ef; }.caregiver-redesign .caregiver-kpi-card strong { color:#193922; font-size:30px; }
+.caregiver-redesign .caregiver-card { margin-top:16px; padding:24px; border-color:#e0ebe0; border-radius:20px; box-shadow:0 10px 25px rgba(42,78,49,.055); }.caregiver-redesign .caregiver-section-heading h2 { color:#173a23; font-size:24px; }.caregiver-redesign .caregiver-section-heading .eyebrow,.caregiver-redesign .caregiver-heading-row .eyebrow { color:#4c8056; font-size:11px; letter-spacing:.18em; }
+.caregiver-redesign .performance-overview-grid { gap:12px; margin-top:17px; }.caregiver-redesign .performance-mini-card { padding:13px; border-color:#e3ede4; border-radius:13px; background:linear-gradient(145deg,#fff,#f8fbf8); }.caregiver-redesign .performance-mini-card:hover { border-color:#c6ddc8; }.caregiver-redesign .performance-mini-icon { width:34px; height:34px; border-radius:10px; font-size:17px; }.caregiver-redesign .performance-mini-card strong { font-size:18px; }.caregiver-redesign .performance-mini-card span:last-child { font-size:11px; }
+.caregiver-redesign .overall-progress-card { background:linear-gradient(145deg,#fff,#fbfefd); }.caregiver-redesign .trend-status-bar { display:inline-flex; align-items:center; gap:6px; margin-top:15px; padding:7px 11px; border-radius:99px; font-size:12px; }.caregiver-redesign .overall-chart-wrap { margin-top:10px; padding:8px 6px 0; border-radius:14px; background:linear-gradient(180deg,rgba(240,248,241,.55),transparent); }
+.caregiver-redesign .caregiver-two-column { gap:16px; }.caregiver-redesign .caregiver-two-column > .caregiver-card { margin-top:16px; }.caregiver-redesign .recommendation-card-new { align-items:center; background:linear-gradient(135deg,#fffdf3,#fff); }.caregiver-redesign .card-title-icon { width:46px; height:46px; border-radius:14px; background:#fff2bf; font-size:22px; }.caregiver-redesign .latest-mood-box { padding:15px; border:1px solid #dcebdc; border-radius:13px; background:#f3faf2; }
+.caregiver-redesign .smart-alerts-new { border-color:#f0dfbb; background:linear-gradient(135deg,#fffdfa,#fff); }.caregiver-redesign .smart-alert-count-new { width:30px; height:30px; display:grid; place-items:center; margin:0; position:absolute; top:24px; right:24px; border-radius:50%; }.caregiver-redesign .smart-alert-list-new { gap:10px; margin-top:15px; }.caregiver-redesign .smart-alert-row-new { grid-template-columns:38px 1fr 20px; gap:12px; padding:14px; border-radius:12px; }.caregiver-redesign .smart-alert-row-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:#fff1e7; }.caregiver-redesign .adherence-card-new { background:linear-gradient(145deg,#f8fcf7,#fff); }.caregiver-redesign .adherence-circle-new { width:70px; height:70px; border:6px solid #dcefdc; background:#fff; }.caregiver-redesign .adherence-circle-new strong { font-size:17px; }.caregiver-redesign .adherence-stats-new { gap:10px; margin-top:16px; }.caregiver-redesign .adherence-stats-new > div { padding:13px 7px; border-radius:12px; }.caregiver-redesign .reminder-history-card-new { background:linear-gradient(145deg,#fbfcff,#fff); }
+.caregiver-redesign .activity-filters-new { gap:8px; margin-top:16px; }.caregiver-redesign .activity-filters-new button { padding:8px 12px; border-radius:10px; font-size:12px; font-weight:650; }.caregiver-redesign .sessions-list-new { margin-top:12px; }.caregiver-redesign .session-row-new { grid-template-columns:38px 1fr auto; gap:12px; padding:12px 6px; }.caregiver-redesign .session-icon-new { width:34px; height:34px; border-radius:10px; font-size:16px; }.caregiver-redesign .session-info-new strong { font-size:13px; }.caregiver-redesign .session-info-new small { font-size:11px; }.caregiver-redesign .session-score-new strong { font-size:15px; }.caregiver-redesign .session-score-new small { font-size:10px; }
+@media (max-width:800px) { .dashboard-page.caregiver-redesign { padding:24px 16px 48px; }.caregiver-redesign .caregiver-kpi-grid { grid-template-columns:repeat(2,1fr); }.caregiver-redesign .performance-overview-grid { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:620px) { .caregiver-redesign .caregiver-heading-row { align-items:flex-start; }.caregiver-redesign .caregiver-heading-row h1 { font-size:34px; }.caregiver-redesign .activity-range-button { display:none; }.caregiver-redesign .patient-overview-card { padding:19px; }.caregiver-redesign .patient-status-pill { width:100%; box-sizing:border-box; }.caregiver-redesign .caregiver-card { padding:19px; }.caregiver-redesign .performance-overview-grid { grid-template-columns:repeat(2,1fr); }.caregiver-redesign .smart-alert-count-new { top:19px; right:19px; } }
+
+/* Information-dense desktop treatment, matched to the caregiver overview. */
+.caregiver-redesign .caregiver-shell { width:min(1200px,100%); }
+.caregiver-redesign .patient-overview-card,.caregiver-redesign .caregiver-kpi-card,.caregiver-redesign .caregiver-card { border-color:#e5ece5; box-shadow:0 7px 18px rgba(35,65,43,.055); }
+.caregiver-redesign .caregiver-kpi-card { min-height:124px; }.caregiver-redesign .caregiver-kpi-card p { margin-top:8px; }.caregiver-redesign .caregiver-kpi-card strong { margin-top:2px; }
+.caregiver-redesign .performance-mini-card { min-height:66px; box-sizing:border-box; }.caregiver-redesign .performance-mini-card strong { letter-spacing:-.3px; }
+.caregiver-redesign .overall-progress-card { min-height:0; }.caregiver-redesign .overall-chart-wrap { min-height:250px; }.caregiver-redesign .trend-status-bar { min-width:145px; justify-content:center; }
+.caregiver-redesign .recommendation-card-new,.caregiver-redesign .mood-card-new { min-height:142px; box-sizing:border-box; }.caregiver-redesign .mood-card-new { display:flex; flex-direction:column; }.caregiver-redesign .mood-card-new .caregiver-empty-state { flex:1; min-height:58px; }.caregiver-redesign .latest-mood-box { margin-top:auto; }
+.caregiver-redesign .smart-alert-row-new { transition:transform .16s ease,box-shadow .16s ease; cursor:default; }.caregiver-redesign .smart-alert-row-new:hover { transform:translateX(3px); box-shadow:0 5px 12px rgba(92,72,22,.08); }
+.caregiver-redesign .reminder-history-row-new { padding:10px 0; }.caregiver-redesign .sessions-card-new { padding-bottom:18px; }.caregiver-redesign .session-row-new:hover { background:#f8fbf8; }.caregiver-redesign .view-history-button { padding:10px; border-radius:10px; font-size:12px; }
+
+/* Keep the lower dashboard as readable as the summary at the top. */
+.caregiver-redesign .recommended-level { font-size:13px; }
+.caregiver-redesign .latest-mood-box strong { font-size:16px; }.caregiver-redesign .latest-mood-box small { font-size:12px; }
+.caregiver-redesign .smart-alert-row-new strong { font-size:15px; }.caregiver-redesign .smart-alert-row-new p { font-size:13px; line-height:1.45; }.caregiver-redesign .smart-alert-row-new small { font-size:12px; line-height:1.4; }
+.caregiver-redesign .adherence-heading-new p:last-child { font-size:14px; line-height:1.5; }.caregiver-redesign .adherence-circle-new span { font-size:11px; }.caregiver-redesign .adherence-stats-new span { font-size:18px; }.caregiver-redesign .adherence-stats-new strong { font-size:22px; }.caregiver-redesign .adherence-stats-new small { font-size:12px; }
+.caregiver-redesign .reminder-history-row-new strong { font-size:14px; }.caregiver-redesign .reminder-history-row-new small { font-size:12px; line-height:1.4; }.caregiver-redesign .reminder-history-status { font-size:12px; }
+.caregiver-redesign .session-info-new strong { font-size:14px; }.caregiver-redesign .session-info-new small { font-size:12px; line-height:1.4; }.caregiver-redesign .session-score-new strong { font-size:16px; }.caregiver-redesign .session-score-new small { font-size:11px; }
+
+/* Larger type for the detail-heavy middle and lower dashboard. */
+.caregiver-redesign .smart-alerts-new .caregiver-section-heading h2,
+.caregiver-redesign .adherence-card-new h2,
+.caregiver-redesign .reminder-history-card-new h2,
+.caregiver-redesign .sessions-card-new h2 { font-size:26px; }
+.caregiver-redesign .smart-alerts-new .caregiver-section-heading > p:last-child,
+.caregiver-redesign .adherence-heading-new p:last-child,
+.caregiver-redesign .reminder-history-card-new .caregiver-section-heading > p:last-child,
+.caregiver-redesign .sessions-card-new .caregiver-section-heading > p:last-child { font-size:16px; }
+.caregiver-redesign .smart-alert-row-new strong { font-size:18px; }.caregiver-redesign .smart-alert-row-new p { font-size:15px; }.caregiver-redesign .smart-alert-row-new small { font-size:14px; }.caregiver-redesign .smart-alert-arrow { font-size:25px; }
+.caregiver-redesign .adherence-circle-new strong { font-size:20px; }.caregiver-redesign .adherence-circle-new span { font-size:12px; }.caregiver-redesign .adherence-stats-new strong { font-size:26px; }.caregiver-redesign .adherence-stats-new small { font-size:14px; }
+.caregiver-redesign .reminder-history-row-new strong { font-size:16px; }.caregiver-redesign .reminder-history-row-new small { font-size:14px; }.caregiver-redesign .reminder-history-status { font-size:13px; }
+.caregiver-redesign .activity-filters-new button { font-size:14px; }.caregiver-redesign .session-info-new strong { font-size:17px; }.caregiver-redesign .session-info-new small { font-size:14px; }.caregiver-redesign .session-score-new strong { font-size:18px; }.caregiver-redesign .session-score-new small { font-size:12px; }
+
+/* Match recommendation and well-being cards to the readable dashboard scale. */
+.caregiver-redesign .recommendation-card-new .eyebrow,
+.caregiver-redesign .mood-card-new .eyebrow { font-size:13px; }
+.caregiver-redesign .recommendation-card-new h2,
+.caregiver-redesign .mood-card-new h2 { font-size:27px; }
+.caregiver-redesign .recommendation-card-new > div:last-child > p:not(.eyebrow) { font-size:16px; line-height:1.5; }
+.caregiver-redesign .recommended-level { font-size:15px; }
+.caregiver-redesign .latest-mood-box > span { font-size:29px; }
+.caregiver-redesign .latest-mood-box strong { font-size:20px; }
+.caregiver-redesign .latest-mood-box small { font-size:14px; }
+
+/* Reminder summary: matching card heights with expandable history. */
+.caregiver-redesign .reminder-section-grid { grid-template-columns:.8fr 1.2fr; align-items:stretch; }
+.caregiver-redesign .reminder-section-grid > .caregiver-card { min-height:0; }
+.caregiver-redesign .adherence-card-new { height:auto; }
+.caregiver-redesign .adherence-heading-new { align-items:center; }
+.caregiver-redesign .adherence-circle-new { position:relative; width:94px; height:94px; border:0; border-radius:50%; background:conic-gradient(#45a95d 0 var(--adherence-progress,0deg),#e0f0e0 var(--adherence-progress,0deg) 360deg); box-shadow:0 7px 15px rgba(52,127,69,.12); overflow:hidden; }
+.caregiver-redesign .adherence-circle-new::before { content:""; position:absolute; inset:8px; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1px #edf4ed; }
+.caregiver-redesign .adherence-circle-new strong,.caregiver-redesign .adherence-circle-new span { position:relative; z-index:1; }
+.caregiver-redesign .adherence-circle-new strong { color:#23763a; font-size:22px; }.caregiver-redesign .adherence-circle-new span { margin-top:2px; color:#5d7b65; font-size:11px; }
+.caregiver-redesign .reminder-history-card-new { min-height:286px; }
+.caregiver-redesign .show-all-reminders-button { display:block; width:100%; margin-top:14px; padding:10px 14px; border:1px solid #cfe1d0; border-radius:10px; background:#f4faf3; color:#347144; font:inherit; font-size:14px; font-weight:700; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+.caregiver-redesign .show-all-reminders-button:hover { border-color:#a9cdaa; background:#eaf5e9; }
+.caregiver-redesign .show-all-reminders-button:focus-visible { outline:3px solid rgba(69,169,93,.28); outline-offset:2px; }
+@media (max-width:800px) { .caregiver-redesign .reminder-section-grid { grid-template-columns:1fr; }.caregiver-redesign .reminder-history-card-new { min-height:0; } }
+
+/* Patient reminders: calm, scan-friendly daily routine. */
+.caregiver-action-plan { margin-top:18px; }.action-plan-status { display:flex; align-items:center; justify-content:space-between; margin:0 0 14px; padding:11px 14px; border-radius:11px; background:#eef7ed; color:#316b3f; }.action-plan-status span { font-size:13px; font-weight:750; }.action-plan-status strong { font-size:16px; }.action-plan-status.needs-attention { background:#fff1ed; color:#9d4635; }.action-plan-status.monitor { background:#fff8e7; color:#8d6519; }.action-plan-list { display:grid; gap:10px; }.action-plan-item { display:grid; grid-template-columns:150px minmax(0,1fr) auto; align-items:center; gap:16px; padding:16px; border:1px solid #dce8dc; border-left:4px solid #77a87d; border-radius:12px; background:#fbfdfb; }.action-plan-item.high { border-left-color:#c95143; }.action-plan-item.medium { border-left-color:#d49b2e; }.action-plan-item.completed,.action-plan-item.dismissed { opacity:.72; }.action-plan-priority span,.action-plan-priority b { display:block; }.action-plan-priority span { color:#58705e; font-size:12px; font-weight:850; text-transform:capitalize; }.action-plan-priority b { margin-top:4px; color:#2f633c; font-size:13px; text-transform:capitalize; }.action-plan-copy h3 { margin:0 0 5px; color:#1d4229; font-size:17px; }.action-plan-copy p { margin:0; color:#607264; font-size:14px; line-height:1.45; }.action-plan-controls { display:flex; flex-wrap:wrap; gap:7px; justify-content:flex-end; }.action-plan-controls button { padding:9px 11px; border:0; border-radius:8px; background:#347d48; color:#fff; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }.action-plan-controls button.dismiss { border:1px solid #c6d6c7; background:#fff; color:#46664d; }.action-plan-controls button:disabled { opacity:.6; cursor:wait; }.action-plan-handled { color:#607264; font-weight:700; white-space:nowrap; }@media (max-width:720px) { .action-plan-item { grid-template-columns:1fr; gap:10px; }.action-plan-controls { justify-content:flex-start; }.action-plan-handled { white-space:normal; } }
+.daily-care-plan { margin:22px auto; padding:20px; border:1px solid #d7e7d6; border-radius:17px; background:#fff; color:#20452b; box-shadow:0 7px 18px rgba(34,73,42,.06); }.daily-care-plan .eyebrow { margin:0 0 5px; color:#478053; font-size:11px; font-weight:850; letter-spacing:.14em; }.daily-care-plan h2 { margin:0; font-size:23px; }.daily-care-focus { margin:8px 0 14px; color:#57705d; }.daily-care-items { display:grid; gap:8px; }.daily-care-items article { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; padding:12px; border-radius:10px; background:#f5f9f4; }.daily-care-items article > span { color:#3f844d; font-size:22px; font-weight:900; }.daily-care-items article.completed { opacity:.72; }.daily-care-items strong,.daily-care-items small { display:block; }.daily-care-items strong { font-size:15px; }.daily-care-items small { margin-top:3px; color:#687a6d; font-size:13px; line-height:1.35; }.daily-care-items button { padding:9px 11px; border:0; border-radius:8px; background:#347d48; color:#fff; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }.daily-care-progress { margin:15px 0 0; color:#386d44; font-size:15px; }.daily-care-plan.readonly { margin:18px 0; }.daily-care-plan.readonly .daily-care-items article { grid-template-columns:28px minmax(0,1fr); }@media (max-width:600px) { .daily-care-plan { padding:17px; }.daily-care-items article { grid-template-columns:25px 1fr; }.daily-care-items button { grid-column:2; justify-self:start; } }
+.action-plan-subheading { margin:18px 0 10px; color:#31513a; font-size:15px; }.action-plan-history { margin-top:18px; padding-top:15px; border-top:1px solid #e4ece3; }.action-plan-history h3 { margin:0 0 8px; color:#31513a; font-size:15px; }.action-plan-history > div { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:10px 0; border-bottom:1px solid #eef2ed; color:#5d705f; font-size:13px; }.action-plan-history strong { color:#405a46; }.action-plan-history span { text-transform:capitalize; white-space:nowrap; }.action-plan-history small { color:#708073; }.action-plan-history > div.completed strong { color:#2e713f; }.action-plan-history > div.dismissed strong { color:#785c4f; }@media (max-width:600px) { .action-plan-history > div { grid-template-columns:1fr; }.action-plan-history span { white-space:normal; } }
+.dashboard-page:has(.patient-reminders-hero) { min-height:100dvh; padding:38px clamp(24px,5vw,76px) 64px; background:radial-gradient(circle at 10% 0%,rgba(213,235,210,.68),transparent 28rem),radial-gradient(circle at 93% 26%,rgba(226,236,255,.56),transparent 32rem),#f8faf7; }
+.dashboard-page:has(.patient-reminders-hero) .back-button { margin:0 0 28px; border:1px solid transparent; border-radius:10px; background:transparent; color:#39734c; font-size:16px; font-weight:700; }.dashboard-page:has(.patient-reminders-hero) .back-button:hover { border-color:#d5e6d4; background:#fff; }
+.patient-reminders-hero { position:relative; width:min(1180px,100%); min-height:118px; margin:0 0 30px; padding-right:210px; box-sizing:border-box; }.patient-reminders-hero .eyebrow { margin:0 0 10px; color:#4b8056; font-size:12px; font-weight:800; letter-spacing:.17em; }.patient-reminders-hero h1 { margin:0; color:#173622; font-size:clamp(38px,4vw,54px); letter-spacing:-.045em; }.patient-reminders-hero > p { max-width:650px; margin:12px 0 0; color:#66776c; font-size:17px; line-height:1.55; }
+.reminder-total-card { position:absolute; top:0; right:0; min-width:155px; padding:16px 19px; border:1px solid #dbeadb; border-radius:16px; background:linear-gradient(145deg,#f0f8ee,#fff); box-shadow:0 9px 20px rgba(42,78,49,.06); text-align:right; }.reminder-total-card span,.reminder-total-card small { display:block; color:#63766a; font-size:12px; }.reminder-total-card span { color:#4e7e58; font-weight:750; }.reminder-total-card strong { display:block; margin:2px 0 0; color:#216437; font-size:34px; line-height:1.08; }
+.dashboard-page:has(.patient-reminders-hero) .patient-reminders-list,.dashboard-page:has(.patient-reminders-hero) .empty-reminders-card,.dashboard-page:has(.patient-reminders-hero) .reminder-error { width:min(1180px,100%); }.dashboard-page:has(.patient-reminders-hero) .patient-reminders-list { gap:13px; }
+.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-card { display:grid; grid-template-columns:64px minmax(0,1fr) auto; align-items:center; gap:18px; min-height:0; padding:20px 24px; border:1px solid #e0eae0; border-radius:18px; background:rgba(255,255,255,.93); box-shadow:0 7px 18px rgba(35,65,43,.055); transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-card:hover { transform:translateY(-2px); border-color:#c8ddc9; box-shadow:0 12px 24px rgba(35,65,43,.09); }
+.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-icon { width:64px; height:64px; border-radius:17px; background:linear-gradient(145deg,#e8f5e8,#f6fbf5); font-size:31px; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-content { min-width:0; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-type { color:#4d8057; font-size:11px; font-weight:800; letter-spacing:.12em; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-content h2 { margin:4px 0 3px; color:#183622; font-size:21px; line-height:1.25; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-content p { margin:0 0 11px; color:#708076; font-size:14px; line-height:1.4; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-details { gap:9px; color:#52675a; font-size:13px; font-weight:700; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-details span { display:inline-flex; align-items:center; padding:6px 9px; border-radius:8px; background:#f3f7f3; }.patient-reminder-active-status { align-self:start; padding:6px 10px; border-radius:999px; background:#edf8eb; color:#3e7b4c; font-size:12px; font-weight:800; }
+@media (max-width:700px) { .dashboard-page:has(.patient-reminders-hero) { padding:22px 16px 44px; }.dashboard-page:has(.patient-reminders-hero) .back-button { margin-bottom:20px; }.patient-reminders-hero { min-height:0; margin-bottom:22px; padding:0 0 112px; }.reminder-total-card { top:auto; right:auto; bottom:0; left:0; width:100%; box-sizing:border-box; text-align:left; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-card { grid-template-columns:54px minmax(0,1fr); align-items:start; gap:14px; padding:17px; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-icon { width:54px; height:54px; border-radius:14px; font-size:26px; }.patient-reminder-active-status { grid-column:2; justify-self:start; margin-top:-5px; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-details { flex-direction:row; gap:7px; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-content h2 { font-size:20px; }.dashboard-page:has(.patient-reminders-hero) .patient-reminder-list-content p { font-size:14px; } }
+
+/* Memory activity: designed for comfortable reading and confident touch input. */
+.memory-game-page { min-height:100dvh; padding:30px 24px 64px; background:radial-gradient(circle at 8% 7%,rgba(218,237,214,.8),transparent 28rem),radial-gradient(circle at 92% 86%,rgba(228,238,255,.58),transparent 34rem),#f7faf6; }.memory-game-page .back-button { max-width:1120px; display:inline-flex; margin:0 auto 18px; padding:11px 15px; border:1px solid #ccdccc; border-radius:10px; background:#fff; color:#285f39; font-size:17px; font-weight:750; box-shadow:0 3px 8px rgba(32,65,40,.05); }.memory-game-page .back-button:hover { background:#edf6ec; }
+.memory-game-header { width:min(800px,100%); margin:0 auto 22px; padding:24px 32px 22px; border:1px solid #dce8dc; border-radius:22px; background:rgba(255,255,255,.9); box-shadow:0 10px 28px rgba(33,69,42,.08); text-align:center; }.memory-game-header .eyebrow { margin:0 0 8px; color:#3d764c; font-size:13px; font-weight:850; letter-spacing:.16em; }.memory-game-header h1 { margin:0; color:#183723; font-size:clamp(34px,4vw,48px); letter-spacing:-.035em; }.memory-game-header > p:not(.memory-game-tip) { max-width:650px; margin:10px auto 0; color:#536c5b; font-size:19px; line-height:1.5; }.memory-game-header .moves-counter { display:none; }
+.memory-game-status { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px auto 0; }.memory-game-status > div { padding:11px 10px; border:1px solid #dcebdd; border-radius:13px; background:#f4faf3; }.memory-game-status span,.memory-game-status strong { display:block; }.memory-game-status span { color:#617365; font-size:13px; font-weight:650; }.memory-game-status strong { margin-top:4px; color:#1f6133; font-size:21px; }.memory-game-tip { margin:14px 0 0; color:#345b40; font-size:16px; font-weight:650; line-height:1.45; }
+.memory-game-page .memory-grid { width:min(700px,100%); gap:17px; padding:22px; border:1px solid #dce9dc; border-radius:24px; background:rgba(255,255,255,.76); box-shadow:0 10px 26px rgba(33,69,42,.06); box-sizing:border-box; }.memory-game-page .memory-card { min-height:102px; border:3px solid #5aaee7; border-radius:18px; background:#f3f9ff; color:#285f39; font-size:48px; box-shadow:0 3px 0 rgba(54,141,200,.12); transition:transform .14s ease,background .14s ease,box-shadow .14s ease; }.memory-game-page .memory-card:hover:not(:disabled) { transform:translateY(-3px); background:#e7f4ff; box-shadow:0 7px 0 rgba(54,141,200,.16); }.memory-game-page .memory-card:focus-visible { outline:4px solid #e8aa36; outline-offset:3px; }.memory-game-page .memory-card-visible { border-color:#4e9c5e; background:#e7f5e7; color:#1d6332; }.memory-game-page .memory-card:disabled { opacity:1; border-color:#75ab7d; background:#dcefdc; color:#206337; cursor:default; }.memory-game-page .game-complete { border:1px solid #c9e1ca; border-radius:20px; box-shadow:0 10px 25px rgba(34,79,44,.1); }.memory-game-page .game-complete h2 { color:#1e6635; }
+@media (max-width:620px) { .memory-game-page { padding:18px 14px 42px; }.memory-game-header { padding:25px 18px 21px; border-radius:19px; }.memory-game-header > p:not(.memory-game-tip) { font-size:17px; }.memory-game-status { grid-template-columns:1fr; gap:8px; }.memory-game-status > div { display:flex; align-items:center; justify-content:space-between; padding:11px 13px; text-align:left; }.memory-game-status strong { margin:0; font-size:19px; }.memory-game-page .memory-grid { gap:10px; padding:13px; border-radius:18px; }.memory-game-page .memory-card { min-height:76px; border-radius:14px; font-size:37px; } }
+
+/* Attention activity: same calm, compact layout as the memory activity. */
+.attention-game-page { min-height:100dvh; padding:24px 24px 42px; background:radial-gradient(circle at 8% 7%,rgba(218,237,214,.8),transparent 28rem),radial-gradient(circle at 92% 86%,rgba(228,238,255,.58),transparent 34rem),#f7faf6; }.attention-game-page .back-button { max-width:860px; display:inline-flex; margin:0 auto 14px; padding:10px 14px; border:1px solid #ccdccc; border-radius:10px; background:#fff; color:#285f39; font-size:17px; font-weight:750; box-shadow:0 3px 8px rgba(32,65,40,.05); }.attention-game-page .back-button:hover { background:#edf6ec; }
+.attention-game-header { width:min(800px,100%); margin:0 auto 16px; padding:21px 32px 18px; border:1px solid #dce8dc; border-radius:22px; background:rgba(255,255,255,.9); box-shadow:0 10px 28px rgba(33,69,42,.08); text-align:center; }.attention-game-header .eyebrow { margin:0 0 7px; color:#3d764c; font-size:13px; font-weight:850; letter-spacing:.16em; }.attention-game-header h1 { margin:0; color:#183723; font-size:clamp(32px,4vw,44px); letter-spacing:-.035em; }.attention-game-header > p:not(.attention-game-tip) { margin:9px auto 0; color:#536c5b; font-size:18px; line-height:1.45; }.attention-game-header .moves-counter { display:none; }
+.attention-game-status { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px auto 0; }.attention-game-status > div { padding:10px; border:1px solid #dcebdd; border-radius:12px; background:#f4faf3; }.attention-game-status span,.attention-game-status strong { display:block; }.attention-game-status span { color:#617365; font-size:12px; font-weight:650; }.attention-game-status strong { margin-top:3px; color:#1f6133; font-size:19px; }.attention-game-tip { margin:13px 0 0; color:#345b40; font-size:15px; font-weight:650; line-height:1.4; }
+.attention-game-page .attention-game-board { width:min(700px,100%); max-width:700px; margin:0 auto; padding:20px 24px 24px; border:1px solid #e6bd54; border-radius:22px; background:linear-gradient(145deg,#fffaf0,#fffdf8); box-shadow:0 10px 26px rgba(80,65,25,.08); box-sizing:border-box; }.attention-game-board > .eyebrow { margin:0; color:#80651e; font-size:13px; font-weight:850; letter-spacing:.15em; }.attention-game-page .attention-target { width:90px; height:90px; margin:11px auto 10px; border:2px solid #ecd181; border-radius:17px; background:#f3f8f2; font-size:51px; }.attention-game-page .attention-timer { margin:0 0 13px; color:#5d5a3e; font-size:16px; font-weight:700; }.attention-game-page .attention-options { grid-template-columns:repeat(3,1fr); gap:12px; }.attention-game-page .attention-option { min-height:86px; border:2px solid #d7e4d5; border-radius:15px; background:#fff; font-size:41px; box-shadow:0 2px 0 rgba(43,81,49,.08); }.attention-game-page .attention-option:hover { transform:translateY(-2px); border-color:#91bb97; box-shadow:0 6px 0 rgba(43,81,49,.12); }.attention-game-page .attention-option:focus-visible { outline:4px solid #e4a833; outline-offset:3px; }.attention-game-page .completion-card { border:1px solid #c9e1ca; border-radius:20px; box-shadow:0 10px 25px rgba(34,79,44,.1); }
+@media (max-width:700px) { .attention-game-page { padding:18px 14px 42px; }.attention-game-header { padding:20px 17px 17px; border-radius:19px; }.attention-game-header > p:not(.attention-game-tip) { font-size:17px; }.attention-game-status { grid-template-columns:1fr; gap:7px; }.attention-game-status > div { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; text-align:left; }.attention-game-status strong { margin:0; font-size:18px; }.attention-game-page .attention-game-board { padding:18px 13px; border-radius:18px; }.attention-game-page .attention-options { gap:9px; }.attention-game-page .attention-option { min-height:76px; border-radius:13px; font-size:35px; } }
+
+/* Daily routine recall: calm wording, clear progress, and large answer targets. */
+.routine-recall-game-page { min-height:100dvh; padding:24px 24px 42px; background:radial-gradient(circle at 8% 7%,rgba(218,237,214,.8),transparent 28rem),radial-gradient(circle at 92% 86%,rgba(228,238,255,.58),transparent 34rem),#f7faf6; }.routine-recall-game-page .back-button { max-width:860px; display:inline-flex; margin:0 auto 14px; padding:10px 14px; border:1px solid #ccdccc; border-radius:10px; background:#fff; color:#285f39; font-size:17px; font-weight:750; box-shadow:0 3px 8px rgba(32,65,40,.05); }.routine-recall-game-page .back-button:hover { background:#edf6ec; }
+.routine-recall-game-header { width:min(800px,100%); margin:0 auto 16px; padding:21px 32px 18px; border:1px solid #dce8dc; border-radius:22px; background:rgba(255,255,255,.9); box-shadow:0 10px 28px rgba(33,69,42,.08); text-align:center; }.routine-recall-game-header .eyebrow { margin:0 0 7px; color:#3d764c; font-size:13px; font-weight:850; letter-spacing:.16em; }.routine-recall-game-header h1 { margin:0; color:#183723; font-size:clamp(32px,4vw,44px); letter-spacing:-.035em; }.routine-recall-game-header > p:not(.routine-recall-tip) { margin:9px auto 0; color:#536c5b; font-size:18px; line-height:1.45; }.routine-recall-game-header > p:nth-of-type(2) { display:none; }
+.routine-recall-status { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px auto 0; }.routine-recall-status > div { padding:10px; border:1px solid #dcebdd; border-radius:12px; background:#f4faf3; }.routine-recall-status span,.routine-recall-status strong { display:block; }.routine-recall-status span { color:#617365; font-size:12px; font-weight:650; }.routine-recall-status strong { margin-top:3px; color:#1f6133; font-size:19px; }.routine-recall-tip { margin:13px 0 0; color:#345b40; font-size:15px; font-weight:650; line-height:1.4; }
+.routine-recall-game-page .routine-question-card { width:min(700px,100%); margin:0 auto; padding:24px; border:1px solid #dce9dc; border-radius:22px; background:rgba(255,255,255,.92); box-shadow:0 10px 26px rgba(33,69,42,.08); }.routine-recall-game-page .routine-question-card h2 { max-width:600px; margin:0 auto 21px; color:#193723; font-size:clamp(25px,2.4vw,31px); line-height:1.35; }.routine-recall-game-page .routine-options { gap:12px; }.routine-recall-game-page .routine-option { min-height:88px; padding:16px; border:2px solid #d6e4d5; border-radius:15px; background:#fff; color:#1d3926; font-size:21px; font-weight:700; box-shadow:0 2px 0 rgba(43,81,49,.08); }.routine-recall-game-page .routine-option:hover:not(:disabled) { transform:translateY(-2px); border-color:#91bb97; box-shadow:0 6px 0 rgba(43,81,49,.12); }.routine-recall-game-page .routine-option:focus-visible { outline:4px solid #e4a833; outline-offset:3px; }.routine-recall-game-page .routine-option.correct { border-color:#4f9b5d; background:#e7f5e7; color:#1b6632; }.routine-recall-game-page .routine-option.incorrect { border-color:#cf7370; background:#fff0ef; color:#8d302e; }
+@media (max-width:700px) { .routine-recall-game-page { padding:18px 14px 42px; }.routine-recall-game-header { padding:20px 17px 17px; border-radius:19px; }.routine-recall-game-header > p:not(.routine-recall-tip) { font-size:17px; }.routine-recall-status { grid-template-columns:1fr; gap:7px; }.routine-recall-status > div { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; text-align:left; }.routine-recall-status strong { margin:0; font-size:18px; }.routine-recall-game-page .routine-question-card { padding:19px 13px; border-radius:18px; }.routine-recall-game-page .routine-question-card h2 { margin-bottom:16px; font-size:23px; }.routine-recall-game-page .routine-options { grid-template-columns:1fr; gap:9px; }.routine-recall-game-page .routine-option { min-height:72px; padding:13px; border-radius:13px; font-size:19px; } }
+
+/* Pattern recognition: a complete, easy-to-scan activity in one desktop view. */
+.pattern-game-page { min-height:100dvh; padding:24px 24px 42px; background:radial-gradient(circle at 8% 7%,rgba(218,237,214,.8),transparent 28rem),radial-gradient(circle at 92% 86%,rgba(228,238,255,.58),transparent 34rem),#f7faf6; }.pattern-game-page .back-button { max-width:860px; display:inline-flex; margin:0 auto 14px; padding:10px 14px; border:1px solid #ccdccc; border-radius:10px; background:#fff; color:#285f39; font-size:17px; font-weight:750; box-shadow:0 3px 8px rgba(32,65,40,.05); }.pattern-game-page .back-button:hover { background:#edf6ec; }
+.pattern-game-header { width:min(800px,100%); margin:0 auto 16px; padding:21px 32px 18px; border:1px solid #dce8dc; border-radius:22px; background:rgba(255,255,255,.9); box-shadow:0 10px 28px rgba(33,69,42,.08); text-align:center; }.pattern-game-header .eyebrow { margin:0 0 7px; color:#3d764c; font-size:13px; font-weight:850; letter-spacing:.16em; }.pattern-game-header h1 { margin:0; color:#183723; font-size:clamp(32px,4vw,44px); letter-spacing:-.035em; }.pattern-game-header > p:not(.pattern-game-tip) { margin:9px auto 0; color:#536c5b; font-size:18px; line-height:1.45; }.pattern-game-header > p:nth-of-type(2) { display:none; }
+.pattern-game-status { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px auto 0; }.pattern-game-status > div { padding:10px; border:1px solid #dcebdd; border-radius:12px; background:#f4faf3; }.pattern-game-status span,.pattern-game-status strong { display:block; }.pattern-game-status span { color:#617365; font-size:12px; font-weight:650; }.pattern-game-status strong { margin-top:3px; color:#1f6133; font-size:19px; }.pattern-game-tip { margin:13px 0 0; color:#345b40; font-size:15px; font-weight:650; line-height:1.4; }
+.pattern-game-page .pattern-question-card { width:min(760px,100%); margin:0 auto; padding:20px 24px 24px; border:1px solid #dce9dc; border-radius:22px; background:rgba(255,255,255,.92); box-shadow:0 10px 26px rgba(33,69,42,.08); }.pattern-game-page .pattern-display { gap:10px; margin:0 0 17px; padding:16px; border-radius:17px; background:#f2f6f1; }.pattern-game-page .pattern-item { width:62px; height:62px; border-radius:14px; font-size:37px; box-shadow:0 3px 8px rgba(40,70,45,.08); }.pattern-game-page .pattern-display + h2 { margin:0 0 15px; color:#193723; font-size:28px; }.pattern-game-page .routine-options { gap:11px; }.pattern-game-page .routine-option { min-height:78px; padding:13px; border:2px solid #d6e4d5; border-radius:14px; background:#fff; color:#1d3926; font-size:38px; font-weight:700; box-shadow:0 2px 0 rgba(43,81,49,.08); }.pattern-game-page .routine-option:hover:not(:disabled) { transform:translateY(-2px); border-color:#91bb97; box-shadow:0 6px 0 rgba(43,81,49,.12); }.pattern-game-page .routine-option:focus-visible { outline:4px solid #e4a833; outline-offset:3px; }.pattern-game-page .routine-option.correct { border-color:#4f9b5d; background:#e7f5e7; }.pattern-game-page .routine-option.incorrect { border-color:#cf7370; background:#fff0ef; }
+@media (max-width:700px) { .pattern-game-page { padding:18px 14px 42px; }.pattern-game-header { padding:20px 17px 17px; border-radius:19px; }.pattern-game-header > p:not(.pattern-game-tip) { font-size:17px; }.pattern-game-status { grid-template-columns:1fr; gap:7px; }.pattern-game-status > div { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; text-align:left; }.pattern-game-status strong { margin:0; font-size:18px; }.pattern-game-page .pattern-question-card { padding:16px 13px 18px; border-radius:18px; }.pattern-game-page .pattern-display { gap:7px; padding:11px 7px; }.pattern-game-page .pattern-item { width:48px; height:48px; border-radius:11px; font-size:29px; }.pattern-game-page .pattern-display + h2 { font-size:23px; margin-bottom:13px; }.pattern-game-page .routine-options { gap:9px; }.pattern-game-page .routine-option { min-height:68px; border-radius:12px; font-size:32px; } }
+
+/* Object recognition: compact, high-contrast and comfortable to use. */
+.object-recognition-game-page { min-height:100dvh; padding:24px 24px 42px; background:radial-gradient(circle at 8% 7%,rgba(218,237,214,.8),transparent 28rem),radial-gradient(circle at 92% 86%,rgba(228,238,255,.58),transparent 34rem),#f7faf6; }.object-recognition-game-page .back-button { max-width:860px; display:inline-flex; margin:0 auto 14px; padding:10px 14px; border:1px solid #ccdccc; border-radius:10px; background:#fff; color:#285f39; font-size:17px; font-weight:750; box-shadow:0 3px 8px rgba(32,65,40,.05); }.object-recognition-game-page .back-button:hover { background:#edf6ec; }
+.object-recognition-game-header { width:min(800px,100%); margin:0 auto 16px; padding:21px 32px 18px; border:1px solid #dce8dc; border-radius:22px; background:rgba(255,255,255,.9); box-shadow:0 10px 28px rgba(33,69,42,.08); text-align:center; }.object-recognition-game-header .eyebrow { margin:0 0 7px; color:#3d764c; font-size:13px; font-weight:850; letter-spacing:.16em; }.object-recognition-game-header h1 { margin:0; color:#183723; font-size:clamp(32px,4vw,44px); letter-spacing:-.035em; }.object-recognition-game-header > p:not(.object-recognition-tip) { margin:9px auto 0; color:#536c5b; font-size:18px; line-height:1.45; }.object-recognition-game-header > p:nth-of-type(2) { display:none; }
+.object-recognition-status { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px auto 0; }.object-recognition-status > div { padding:10px; border:1px solid #dcebdd; border-radius:12px; background:#f4faf3; }.object-recognition-status span,.object-recognition-status strong { display:block; }.object-recognition-status span { color:#617365; font-size:12px; font-weight:650; }.object-recognition-status strong { margin-top:3px; color:#1f6133; font-size:19px; }.object-recognition-tip { margin:13px 0 0; color:#345b40; font-size:15px; font-weight:650; line-height:1.4; }
+.object-recognition-game-page .object-recognition-question-card { width:min(700px,100%); margin:0 auto; padding:19px 24px 24px; border:1px solid #dce9dc; border-radius:22px; background:rgba(255,255,255,.92); box-shadow:0 10px 26px rgba(33,69,42,.08); }.object-recognition-game-page .object-display { width:105px; height:105px; margin:0 auto 12px; border:2px solid #d6e4d5; border-radius:19px; background:#f3f8f2; font-size:62px; }.object-recognition-game-page .object-question-card h2 { margin:0 0 16px; color:#193723; font-size:29px; }.object-recognition-game-page .object-options { gap:11px; }.object-recognition-game-page .object-option { min-height:78px; padding:13px; border:2px solid #d6e4d5; border-radius:14px; background:#fff; color:#1d3926; font-size:21px; font-weight:700; box-shadow:0 2px 0 rgba(43,81,49,.08); }.object-recognition-game-page .object-option:hover:not(:disabled) { transform:translateY(-2px); border-color:#91bb97; box-shadow:0 6px 0 rgba(43,81,49,.12); }.object-recognition-game-page .object-option:focus-visible { outline:4px solid #e4a833; outline-offset:3px; }.object-recognition-game-page .object-option.correct { border-color:#4f9b5d; background:#e7f5e7; color:#1b6632; }.object-recognition-game-page .object-option.incorrect { border-color:#cf7370; background:#fff0ef; color:#8d302e; }
+@media (max-width:700px) { .object-recognition-game-page { padding:18px 14px 42px; }.object-recognition-game-header { padding:20px 17px 17px; border-radius:19px; }.object-recognition-game-header > p:not(.object-recognition-tip) { font-size:17px; }.object-recognition-status { grid-template-columns:1fr; gap:7px; }.object-recognition-status > div { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; text-align:left; }.object-recognition-status strong { margin:0; font-size:18px; }.object-recognition-game-page .object-recognition-question-card { padding:16px 13px 18px; border-radius:18px; }.object-recognition-game-page .object-display { width:90px; height:90px; margin-bottom:10px; border-radius:16px; font-size:53px; }.object-recognition-game-page .object-question-card h2 { margin-bottom:13px; font-size:24px; }.object-recognition-game-page .object-options { grid-template-columns:1fr; gap:9px; }.object-recognition-game-page .object-option { min-height:68px; border-radius:12px; font-size:19px; } }
+
+/* Caregiver dashboard: a polished, readable progress-range selector. */
+.caregiver-redesign .activity-range-button { position:relative; gap:9px; padding:7px 8px 7px 13px; border-color:#cfe0cf; border-radius:13px; background:linear-gradient(145deg,#fff,#f4faf3); color:#365e42; box-shadow:0 6px 16px rgba(42,78,49,.07); font-size:13px; font-weight:750; cursor:pointer; }.caregiver-redesign .activity-range-button > span:first-child { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#eaf5e8; color:#347144; font-size:15px; }.caregiver-redesign .activity-range-label { color:#47634f; }
+.caregiver-redesign .caregiver-heading-actions { display:flex; align-items:center; gap:10px; }.caregiver-redesign .export-analysis-button { padding:11px 15px; border:1px solid #287542; border-radius:11px; background:#287542; color:#fff; font:inherit; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 6px 16px rgba(42,78,49,.12); }.caregiver-redesign .export-analysis-button:hover { background:#1f6136; }.caregiver-redesign .export-analysis-button:focus-visible { outline:3px solid rgba(76,145,88,.35); outline-offset:2px; }
+.caregiver-redesign .activity-range-button select { min-width:142px; height:36px; padding:0 34px 0 12px; border:1px solid #bcd6bf; border-radius:9px; outline:none; appearance:none; -webkit-appearance:none; background-color:#fff; background-image:linear-gradient(45deg,transparent 50%,#39734c 50%),linear-gradient(135deg,#39734c 50%,transparent 50%); background-position:calc(100% - 16px) 14px,calc(100% - 11px) 14px; background-size:5px 5px,5px 5px; background-repeat:no-repeat; color:#214f30; font:inherit; font-size:14px; font-weight:750; line-height:1; cursor:pointer; }.caregiver-redesign .activity-range-button select:hover { border-color:#85b18a; background-color:#f7fcf6; }.caregiver-redesign .activity-range-button select:focus-visible { border-color:#4d9158; box-shadow:0 0 0 3px rgba(77,145,88,.2); }
+
+/* Wandering / emergency safety panel */
+.emergency-alerts-card { border:1px solid #efc9c6; background:linear-gradient(145deg,#fff9f8,#fff); }
+.enable-emergency-notifications { margin-top:8px; padding:8px 11px; border:1px solid #c7dcca; border-radius:8px; background:#fff; color:#356b42; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+.emergency-notification-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.safe-zone-form { display:grid; grid-template-columns:1.2fr repeat(3,minmax(100px,1fr)) auto; gap:9px; align-items:center; margin-top:16px; }
+.safe-zone-form label { display:flex; align-items:center; gap:7px; color:#3f5145; font-size:13px; font-weight:700; }
+.safe-zone-form input[type="number"] { min-width:0; padding:10px; border:1px solid #d7dfd6; border-radius:9px; font:inherit; }
+.safe-zone-form button,.emergency-alert button { padding:9px 11px; border:0; border-radius:9px; background:#b64a43; color:#fff; font:inherit; font-weight:750; cursor:pointer; }
+.safe-zone-message { margin:10px 0 0; color:#566b5b; font-size:13px; }
+.emergency-alert-list { display:grid; gap:9px; margin-top:16px; }
+.show-all-emergency-alerts { width:100%; padding:10px; border:1px solid #cce0ce; border-radius:9px; background:#f4faf3; color:#376d43; font:inherit; font-size:13px; font-weight:800; cursor:pointer; }
+.emergency-alert { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:13px; border:1px solid #efd0cd; border-left:4px solid #c84840; border-radius:10px; background:#fff7f6; }
+.emergency-alert.acknowledged { border-left-color:#bd8a28; background:#fffaf0; }
+.emergency-alert.resolved { border-left-color:#4f945d; background:#f5fbf5; }
+.emergency-alert strong,.emergency-alert p,.emergency-alert small { display:block; }.emergency-alert p { margin:4px 0; color:#664b49; font-size:13px; }.emergency-alert small { color:#68756b; font-size:12px; }
+.emergency-alert button + button { margin-left:7px; background:#487d55; }
+.emergency-directions-link { display:inline-block; margin-right:7px; padding:9px 11px; border:1px solid #bd8a28; border-radius:9px; background:#fff; color:#795b16; font-size:13px; font-weight:750; text-decoration:none; }
+.emergency-map-wrap { width:min(100%,520px); margin:12px 0; overflow:hidden; border:1px solid #d5e1d4; border-radius:11px; background:#fff; }.emergency-alert-map { width:100%; height:240px; }.emergency-map-legend { display:flex; flex-wrap:wrap; gap:14px; padding:9px 11px; color:#536357; font-size:12px; font-weight:700; }.emergency-map-legend span { display:flex; align-items:center; gap:5px; }.emergency-map-legend i { width:9px; height:9px; border-radius:50%; }.emergency-map-legend .safe { background:#25803b; }.emergency-map-legend .last-known { background:#c84840; }
+.emergency-navigation-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; background:#f2f8f1; }.emergency-navigation-bar strong,.emergency-navigation-bar small { display:block; }.emergency-navigation-bar strong { color:#28573a; font-size:13px; }.emergency-navigation-bar small { margin-top:2px; color:#627467; font-size:11px; }.emergency-navigation-bar button { padding:8px 10px; border:0; border-radius:8px; background:#287a42; color:#fff; font:inherit; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+.emergency-map-actions { display:flex; gap:7px; }.emergency-navigation-bar .emergency-expand-map { background:#ffffff; color:#28573a; border:1px solid #9dc7a4; }.emergency-map-wrap.is-expanded { position:fixed; z-index:10000; inset:0; width:100%; max-width:none; height:100dvh; margin:0; border:0; border-radius:0; background:#fff; }.emergency-map-wrap.is-expanded .emergency-navigation-bar { position:absolute; z-index:10002; top:18px; right:18px; width:min(380px,calc(100% - 36px)); border:1px solid #d4e3d3; border-radius:12px; box-shadow:0 8px 24px rgba(22,52,32,.18); }.emergency-map-wrap.is-expanded .emergency-alert-map { height:100dvh; }.emergency-map-wrap.is-expanded .emergency-map-legend { position:absolute; z-index:10002; right:18px; bottom:18px; border:1px solid #d4e3d3; border-radius:10px; background:#fff; box-shadow:0 4px 16px rgba(22,52,32,.14); }.emergency-route-panel { position:absolute; z-index:10003; top:18px; left:18px; width:min(350px,calc(100% - 36px)); padding:20px; border-radius:13px; background:#fff; box-shadow:0 10px 30px rgba(22,52,32,.2); box-sizing:border-box; }.emergency-route-panel > p { margin:0 0 6px; color:#4b8557; font-size:11px; font-weight:900; letter-spacing:.12em; }.emergency-route-panel h3 { margin:0 0 20px; color:#193d28; font-size:22px; }.emergency-map-close { position:absolute; top:14px; right:14px; border:0; background:transparent; color:#426049; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }.emergency-route-stop { display:flex; gap:11px; padding:9px 0; }.emergency-route-stop > span { display:grid; place-items:center; flex:0 0 auto; width:24px; height:24px; border-radius:50%; color:#fff; font-size:12px; font-weight:900; }.emergency-route-stop.start > span { background:#c84840; }.emergency-route-stop.destination > span { background:#25803b; }.emergency-route-stop strong,.emergency-route-stop small { display:block; }.emergency-route-stop strong { color:#2d4634; font-size:14px; }.emergency-route-stop small { margin-top:3px; color:#66766a; font-size:12px; line-height:1.35; }.emergency-route-distance { margin-top:14px; padding:10px; border-radius:8px; background:#eef8ed; color:#2e6c3c; font-size:13px; font-weight:800; }
+@media (max-width:620px) { .emergency-map-wrap.is-expanded .emergency-navigation-bar { top:auto; bottom:12px; right:12px; width:calc(100% - 24px); }.emergency-route-panel { top:12px; left:12px; width:calc(100% - 24px); padding:16px; }.emergency-map-wrap.is-expanded .emergency-map-legend { display:none; } }
+@media (max-width:850px) { .safe-zone-form { grid-template-columns:repeat(2,minmax(0,1fr)); }.safe-zone-form label { grid-column:1 / -1; } }
+@media (max-width:520px) { .safe-zone-form { grid-template-columns:1fr; }.emergency-alert { align-items:flex-start; flex-direction:column; }.emergency-alert button + button { margin-left:0; } }

@@ -1,0 +1,106 @@
+.care-plan-page .caregiver-shell { container-type:inline-size; gap:15px; color:#0b2031; font-size:15px; line-height:1.35 }
+.care-plan-page .caregiver-heading-row > div:first-child { display:grid; grid-template-columns:auto 1fr; column-gap:15px; align-items:center }
+.care-plan-page .caregiver-heading-row > div:first-child p { margin:0; color:#203749; font-size:15px }
+.care-plan-page .caregiver-shell .patient-overview-card {
+  padding:16px 22px; min-height:120px; border-radius:18px;
+  background:url("../assets/safety.svg") no-repeat 64% bottom / auto 100%,linear-gradient(115deg,#fff 20%,#d7f6df);
+}
+.plan-today .task-add,.plan-task .task-edit {display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;min-height:44px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.plan-today .task-add {background:#006b50;color:white;border:1px solid #006b50}
+.plan-task .task-edit {color:#005941;background:white;border:1px solid #b2d9cd}
+.plan-today dialog.task-editor {width:min(480px,92vw);background:white;padding:24px;color:#102734;overflow-wrap:anywhere}
+.task-editor h2 {margin:0 0 6px}
+.task-editor label {display:grid;gap:7px;margin:18px 0;font-weight:700}
+.task-editor :is(input,textarea) {box-sizing:border-box;width:100%;min-width:0;padding:12px;border-radius:10px;border:1px solid #aaccc4;font:inherit;font-weight:400;color:inherit;background:white}
+.task-editor .plan-buttons {justify-content:flex-end}
+.task-editor .plan-buttons button[type=button] {background:white;color:#07543e;border:1px solid #badbd3}
+.task-editor [role=alert] {color:#982320}
+.plan-task {flex-wrap:wrap}
+.care-plan-page .patient-identity .patient-initial { width:78px; height:78px }
+.plan-icon { display:grid; place-items:center; width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#e6f8ef,#d4f3e5); color:#007549; flex:none; grid-row:span 2 }
+.care-plan-page .caregiver-heading-row .plan-icon { width:65px; height:65px }
+.care-plan-page .caregiver-shell :is(.plan-panel,.familiar-people-card) { min-width:0; border:1px solid #d4e4e6; background:white; box-shadow:0 5px 14px #103f3810; border-radius:19px; padding:16px 19px }
+.plan-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px }
+.plan-metrics article,.plan-panel > header,.people-title,.plan-task,.plan-buttons,.plan-recommendation,.plan-tag { display:flex; align-items:center; gap:14px }
+.plan-metrics article { color:#37495a }
+.plan-metrics article div { flex:1; min-width:0 }
+.plan-metrics strong { display:block; font-size:25px; font-weight:800; line-height:1.15; color:#0b2031; margin-bottom:3px }
+.plan-metrics article:last-child strong { font-size:19px }
+.plan-metrics progress { display:block; appearance:none; width:100%; height:12px; margin-top:8px; background:#e9eeed; border:none; border-radius:12px; overflow:hidden; accent-color:#007755 }
+.plan-metrics progress::-webkit-progress-bar { background:#e9eeed }
+.plan-metrics progress::-webkit-progress-value { background:#007755; border-radius:12px }
+.plan-panel > header,.people-title { margin-bottom:15px; flex-wrap:wrap }
+.plan-panel > header > div,.people-title > div { flex:1 1 220px }
+.plan-panel > header h2,.familiar-people-card .people-title h2 { font-size:clamp(21px,2.4cqi,26px); letter-spacing:-.03em; font-weight:800; color:#0b2031; margin:0 0 3px; line-height:1.22 }
+.plan-panel > header p,.people-title p,.plan-task p,.plan-copy p,.person-options p { margin:0; color:#324655; line-height:1.4 }
+.plan-icon.sunshine { background:#fff8e7; color:#dc9400 }
+.plan-tag,.plan-status { padding:10px 16px; background:#e7f8ed; color:#005f32; border-radius:16px; gap:6px }
+.plan-task { gap:20px; margin-top:7px; padding:9px 17px; border-radius:14px; background:linear-gradient(95deg,#f1f8f5,#eff8f4); color:#008441 }
+.plan-task .plan-icon { width:48px; height:48px; border-radius:14px }
+.plan-task .reminder { color:#d62946; background:#e8efec }
+.plan-task > div,.plan-copy { min-width:0; flex:1; overflow-wrap:anywhere }
+.plan-task h3,.plan-copy h3 { font-size:17px; margin:0 0 3px; color:#0b1e30; font-weight:750 }
+.plan-task p,.plan-copy p { font-size:14px }
+.plan-circle { width:19px; height:19px; margin:3px; border:2px solid #087949; border-radius:50%; background:white }
+.plan-task .plan-tag { background:#dff8df; padding:8px 14px; font-size:14px }
+.plan-task button,.plan-buttons button,.familiar-people-card .familiar-person-form button,.familiar-people-card .familiar-person-row button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; padding:10px 15px; min-height:41px; border-radius:11px; font:inherit; font-weight:700; font-size:14px; cursor:pointer; color:white; background:linear-gradient(100deg,#007450,#006448)
+}
+.plan-panel button:hover,.familiar-people-card button:hover { filter:brightness(.95) }
+.plan-today dialog { width:min(960px,94vw); max-height:90dvh; border:0; border-radius:22px; padding:0; color:inherit }
+.plan-today dialog::backdrop { background:#03252399 }
+.plan-today dialog .mind-page { min-height:0; width:100% }
+.plan-status,.plan-priority { background:#fff8e6; color:#815000 }
+.plan-recommendation { border:1px solid #dce8e6; border-left:3px solid #e5b132; border-radius:13px; margin:10px 0; padding-right:15px; overflow:hidden }
+.plan-priority { display:grid; gap:4px; align-content:center; padding:19px 22px; align-self:stretch; font-size:14px; font-weight:650 }
+.plan-recommendation.high { border-left-color:#d43e37 }
+.high .plan-priority { background:#fff0ee; color:#a12f26 }
+.low .plan-priority { background:#eaf8f1; color:#00633a }
+.plan-copy { padding:0 12px 0 22px; margin:14px 0; border-left:1px solid #cbdad8 }
+.plan-buttons { flex-wrap:wrap; gap:10px }
+.plan-buttons .dismiss { color:#16332f; background:white; box-shadow:0 3px 6px #14252010; border-color:#d1e1e0 }
+.familiar-people-card { container-type:inline-size }
+.familiar-people-card .people-title h2 { font-size:22px }
+.familiar-people-card .familiar-person-form { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; align-items:center }
+.familiar-person-form > label { display:flex; align-items:center; border-radius:11px; border:1px solid #d8e5e5; padding-left:14px; color:#007353; min-width:0; background:white }
+.familiar-person-form > label svg { flex:none }
+.familiar-people-card .familiar-person-form label input { width:100%; border:none; padding:12px; height:48px; font-size:15px; color:#142b37 }
+.familiar-people-card .familiar-person-form input[type=file] { font-size:14px; padding:8px; max-width:100% }
+.familiar-person-form input::file-selector-button { padding:6px 9px; background:#edf7f1; border:1px solid #c9ded7; border-radius:7px; font-weight:600 }
+.familiar-people-card .familiar-person-form button { grid-column:2/-1; min-height:49px; font-size:16px }
+.person-options { font-size:13px; min-width:0 }
+.person-options summary { cursor:pointer; color:#00644c; margin-top:4px }
+.familiar-people-card .familiar-people-list { margin-top:17px }
+.familiar-people-card .familiar-person-row { padding:10px 17px; border-radius:12px; gap:15px; flex-wrap:wrap }
+.familiar-people-card .familiar-person-thumbnail { width:56px; height:56px; border-radius:50%; object-fit:cover }
+.familiar-people-card .familiar-person-row strong { display:flex; align-items:center; gap:14px; flex:1; flex-wrap:wrap; overflow-wrap:anywhere; font-size:18px; color:#0b2031 }
+.familiar-person-row small { background:#e4f8e5; color:#076529; font-size:14px; border-radius:14px; padding:5px 12px }
+.familiar-people-card .familiar-person-row .edit-familiar-person { margin-left:auto; color:#0956a3; border-color:#bbd8ff; background:#f0f7ff }
+.familiar-people-card .familiar-person-row .edit-familiar-person + button { margin:0; color:#b6191a; border-color:#ffc0c0; background:#fff8f8 }
+@container (max-width:810px) {
+  .care-plan-page .caregiver-shell .patient-overview-card { background:linear-gradient(110deg,white,#dcf6e8) }
+  .plan-metrics { gap:8px }
+  .plan-metrics article { flex-direction:column; align-items:start; gap:6px }
+  .plan-metrics article div { width:100% }
+  .plan-recommendation { flex-wrap:wrap; padding:0 }
+  .plan-buttons { width:100%; padding:0 10px 10px }
+  .plan-task { gap:10px; padding:10px }
+}
+@container (max-width:690px) {
+  .familiar-people-card .familiar-person-form,.familiar-people-card .familiar-person-edit { grid-template-columns:minmax(0,1fr); gap:10px }
+  .familiar-people-card .familiar-person-form button { grid-column:auto }
+  .familiar-people-card .familiar-person-edit input { max-width:100%; min-width:0 }
+  .familiar-people-card .familiar-person-row { gap:8px; padding:10px }
+  .familiar-people-card .familiar-person-row strong { flex-basis:calc(100% - 70px); gap:6px }
+}
+@container (max-width:570px) {
+  .plan-metrics { grid-template-columns:minmax(0,1fr) }
+  .plan-metrics article { flex-direction:row; align-items:center; gap:12px }
+  .care-plan-page .caregiver-shell :is(.plan-panel,.familiar-people-card) { padding:12px }
+  .plan-task { flex-wrap:wrap }
+  .plan-task > div { flex-basis:calc(100% - 100px) }
+  .plan-task :is(button,.plan-tag) { margin-left:auto }
+  .plan-priority { width:100%; display:flex; gap:12px; padding:9px 12px }
+  .plan-copy { border:0; padding:0 12px; margin:0 }
+  .plan-panel > header > div,.people-title > div { flex-basis:calc(100% - 75px) }
+}

@@ -1,0 +1,33 @@
+.rec,.rec-admin {color:#10362f;line-height:1.4;overflow-wrap:anywhere}
+.rec {max-width:1180px;margin:auto;padding:clamp(10px,2vw,32px);text-align:center;font-size:clamp(19px,2vw,25px)}
+.rec h2 {font-size:clamp(24px,2.4vw,36px);margin:1rem auto;outline:none}
+.rec-safe {background:#fff5dc;color:#674400;border-radius:16px;padding:10px}
+.rec-bar {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0}
+.rec>.rec-bar:first-child {justify-content:space-between}
+.rec button,.rec-admin button,.mind-dashboard .mind-actions button {min-height:56px;min-width:56px}
+.rec button,.rec-admin button {cursor:pointer;font:inherit;font-weight:700;color:#00533e;background:white;border:2px solid #a2cec2;border-radius:16px;padding:10px 18px}
+.rec button.rec-primary,.rec-admin button.rec-primary {background:#00654e;color:white;border-color:#00654e}
+.rec button:focus-visible,.rec-admin button:focus-visible {outline:4px solid #bd7200;outline-offset:2px}
+.rec button:disabled {cursor:default;opacity:.65}
+.rec-grid {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));margin:20px auto}
+.rec-grid article {background:white;border:1px solid #c0dfd7;border-radius:20px;padding:8px}
+.rec-grid article>button {width:100%;border:none}
+.rec-grid .rec-primary {flex:1}
+.rec-picture {display:grid;place-items:center;position:relative;overflow:hidden;aspect-ratio:1;width:100%;max-width:320px;margin:auto;border-radius:14px;background:#fff}
+.rec-picture img {position:absolute;max-width:none;object-fit:contain;width:100%;height:100%;pointer-events:none}
+.mind-card-cover .rec-picture {width:auto;height:clamp(115px,15vw,215px);border-radius:0}
+.rec-pair {max-width:800px}
+.rec-options {grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+.rec-options button {position:relative;padding:4px;border-width:5px}
+.rec-options button.highlight {border-color:#008250;opacity:1}
+.rec-options b {position:absolute;right:6px;top:6px;background:#007452;color:white;font-size:32px;border-radius:50%;width:46px}
+.rec .rec-main {width:min(100%,390px);display:block;margin:16px auto;background:white;border-radius:20px;padding:10px}
+.rec-progress progress {accent-color:#007759;width:min(50%,360px)}
+.rec-admin fieldset,.rec-admin input,.rec-admin select {min-width:0;width:100%;padding:10px;border-radius:10px;border:1px solid #b9d8ce;background:white;color:inherit;margin-block:5px}
+.rec-admin .rec-picture {max-width:105px}
+.rec-admin article {padding:14px 0;border-bottom:1px solid #cae1dc;text-align:center}
+.rec-admin .rec-bar button {padding:6px 10px}
+.rec-admin input[type=checkbox] {width:24px;height:24px;vertical-align:middle}
+.rec-admin dialog {border:0;border-radius:20px;width:min(95vw,1100px);max-height:90vh;padding:8px}
+.rec-admin dialog::backdrop {background:#062c28a6}
+@media(max-width:800px){.rec-options{grid-template-columns:repeat(2,minmax(0,1fr))}.rec button{padding:8px}.rec-grid{gap:8px}}

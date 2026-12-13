@@ -1,0 +1,34 @@
+.rec.sort{max-width:1020px;padding:12px;font-size:clamp(18px,1.7vw,24px)}
+.sort h2{margin:10px auto;font-size:clamp(21px,2vw,30px)}
+.sort-pairs,.sort-bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:auto}
+.sort-bins{grid-template-columns:repeat(var(--bins),minmax(0,1fr));max-width:860px}
+.sort article{position:relative;border:3px solid #aed8c9;background:#fff;border-radius:22px;box-shadow:0 4px 14px #10453110;padding:5px}
+.sort article>button:first-child{border:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;gap:6px}
+.sort article>button:last-child{position:absolute;bottom:10px;right:9px;padding:4px}
+.sort-examples{display:flex;max-width:300px;width:100%}
+.sort-examples .rec-picture{width:50%}
+.sort-action{align-self:stretch;background:#00634a;color:white;border-radius:13px;display:grid;place-items:center;min-height:56px;margin-right:60px;padding:4px}
+.sort-bins article:nth-child(2) .sort-action{background:#255780}
+.sort-bins article:nth-child(3) .sort-action{background:#794529}
+.sort .sort-bin:disabled{opacity:1}
+.sort .sort-highlight{outline:5px solid #008449;outline-offset:-3px}
+.sort .sort-piece{position:relative;z-index:1;margin:8px auto 14px;max-width:100%;padding:6px 18px}
+.sort .sort-piece .rec-picture,.sort-award{width:clamp(106px,16vh,170px);margin:auto}
+.sort-illustration{display:block;position:relative;width:min(100%,200px)}
+.sort-illustration>.rec-picture{width:100%}
+.sort-rim{position:absolute;inset:8% 8% 38%;display:flex;align-items:end;justify-content:center}
+.sort-rim .rec-picture{max-width:57%;margin:0;border-radius:50%;min-width:0;box-shadow:0 2px 6px #0002}
+.sort .sort-bin:disabled .sort-illustration{margin-bottom:4px}
+.sort-admin{display:grid;gap:10px;margin-block:16px}
+@media(max-width:680px){
+.sort-pairs{grid-template-columns:1fr}
+.sort-bins{gap:6px}
+.sort-bins article{padding:1px}
+.sort-bins article>button:first-child{padding:3px 3px 64px;font-size:17px}
+.sort-bins article>button:last-child{right:50%;transform:translateX(50%);bottom:5px}
+.sort-action{margin:0}
+.sort-pairs .sort-action{margin-right:60px}
+.sort .rec-bar{gap:6px}
+.sort .rec-bar button{font-size:17px}
+.sort{overflow-wrap:anywhere}
+}

@@ -1,0 +1,111 @@
+﻿.elder-messages-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: max(560px, calc(100svh - var(--workspace-header-height, 68px)));
+  gap: 12px;
+  padding: clamp(12px, 1.8vw, 24px);
+  color: var(--care-ink);
+}
+
+.elder-messages-heading {
+  display: grid;
+  align-content: center;
+  min-height: 132px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--care-surface) 48%, transparent 76%), url("../assets/elder-connect-banner.jpg") right 40% / min(64%, 640px) auto no-repeat;
+}
+
+.elder-messages-heading h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(30px, 3.5vw, 48px);
+  letter-spacing: -.035em;
+}
+.elder-messages-heading svg { color: var(--care-teal); }
+.elder-messages-heading p { max-width: 52ch; margin: 5px 0 0; color: var(--care-muted); }
+
+.elder-messages-layout {
+  display: grid;
+  grid-template-columns: minmax(215px, .52fr) minmax(0, 1fr);
+  gap: 10px;
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.elder-messages-layout > .elder-contacts {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background: #fff;
+}
+
+.elder-messages-page .elder-messages-layout > .elder-thread {
+  height: 100%;
+}
+.workspace .elder-messages-layout > .elder-contacts { background: #fff; }
+.elder-messages-layout .elder-contacts .elder-contact { min-height: 65px; border: 1px solid var(--care-border); }
+.elder-messages-layout .elder-contacts .elder-contact.selected { border-color: var(--care-teal); }
+.elder-messages-layout .elder-contacts .elder-contact + .elder-contact { margin-top: 7px; }
+.elder-conversation-preview { flex: 1; min-width: 0; }
+.elder-conversation-name { display: flex; align-items: baseline; gap: 6px; }
+.elder-conversation-name strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.elder-conversation-name small { flex-shrink: 0; }
+.elder-conversation-preview small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.elder-conversation-preview small svg { vertical-align: middle; color: var(--care-teal); }
+.elder-contact time { align-self: flex-start; color: var(--care-muted); font-size: 12px; white-space: nowrap; }
+.elder-messages-page .elder-compose .elder-record:not(.active) { display: flex; align-items: center; gap: 6px; background: var(--care-teal); color: white; white-space: nowrap; }
+.elder-new-chat > button { width: 100%; margin-bottom: 8px; }
+
+.message-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 0;
+  overflow: auto;
+}
+
+.message-list article { max-width: 78%; padding: 10px 13px; border-radius: 13px; background: #f0f5f0; }
+.elder-messages-page .message-list article { box-shadow: 0 2px 4px #123d2710; }
+.message-list article.mine { align-self: flex-end; background: #dff2df; }
+.message-list article p { margin: 0; line-height: 1.45; }
+.message-list article small { display: block; margin-top: 5px; color: #637466; font-size: 11px; }
+.elder-thread .message-list .text-message {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: min(120px, 88%);
+  max-width: min(560px, 88%);
+  padding: 6px 12px;
+}
+.elder-thread .text-message p {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.elder-thread .text-message > small {
+  align-self: flex-end;
+  flex-shrink: 0;
+  margin: 0;
+  white-space: nowrap;
+}
+.message-notice { margin: 0; padding: 12px; background: #fff5da; }
+.empty-message { color: var(--care-muted); text-align: center; }
+
+@media (max-width: 700px) {
+  .elder-messages-page { height: auto; }
+  .elder-messages-heading { min-height: 0; background: none; padding-inline: 0; }
+  .elder-messages-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .elder-messages-layout > .elder-contacts { max-height: 235px; }
+  .elder-messages-page .elder-compose .elder-record:not(.active) span { display: none; }
+  .elder-messages-page .elder-messages-layout > .elder-thread { height: clamp(400px, 64svh, 640px); }
+  .message-list article { max-width: 90%; }
+}

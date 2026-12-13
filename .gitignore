@@ -1,0 +1,74 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+
+# Native projects stay local until the mobile release
+/client/android/
+/client/ios/
+/client/capacitor.config.*
+.gradle/
+.gradle-cache/
+local.properties
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+key.properties
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+serviceAccount*.json
+credentials*.json
+secrets*.json
+id_rsa*
+id_ed25519*
+.npmrc
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.temp
+
+# Local uploads / generated files
+uploads/
+coverage/
+*.apk
+*.aab
+*.ipa
+*.bak
+*.sqlite*
+*.bson
+dump/
+
+# Gradle caches
+.gradle-user-home/
+**/.gradle-user-home/
+
+# Unused root npm scaffold and Vite starter documentation
+/package.json
+/package-lock.json
+/client/README.md

@@ -1,0 +1,60 @@
+@media(max-width:760px){
+.workspace[data-role=patient] .workspace-content {padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.workspace[data-role=patient] .elder-messages-page {padding-bottom:84px}
+}
+.workspace-sidebar button.sidebar-home{background:#daf8ec;color:#004c3e;min-height:56px;border:2px solid #9bd8bf;font-weight:800}
+.workspace-sidebar button.sidebar-home:hover{background:#b9ecd8}
+.guide .mobile-safety button,.guide .guide-buttons button,.guide .guide-call :is(a,button){min-width:56px;min-height:56px}
+.quick-home{display:flex;align-items:center;gap:clamp(14px,2vw,32px);background:linear-gradient(115deg,#e2f7ed,#f6fffb);color:#0b3934;border:1px solid #b3ddce;border-radius:22px;padding:20px 26px;margin:18px clamp(12px,2vw,32px) 0;font-size:clamp(18px,1.35vw,23px);scroll-margin-top:100px}
+.quick-home.guide-warning{background:#fff7e6;border-color:#e3b668}
+.quick-home .home-picture{width:clamp(84px,9vw,150px);flex:none}
+.quick-home h2{font-size:clamp(26px,2vw,34px);line-height:1.25}
+.quick-home>div{min-width:0}
+.quick-home [role=status]:not(:empty){font-weight:700;margin-top:10px}
+.quick-home .guide-buttons{margin-bottom:0}
+.quick-home .guide-buttons svg{flex:none}
+@media(max-width:760px){
+ .quick-home{display:block;padding:14px;margin:10px 8px}
+ .quick-home .home-picture{float:left;width:68px;margin:0 12px 8px 0}
+ .quick-home .guide-buttons{clear:both;font-size:17px;gap:7px}
+ .quick-home .guide-primary{flex-basis:100%}
+ .quick-home .guide-buttons button{padding:8px}
+}
+.mobile-safety {display:none}
+@media(max-width:760px){
+  .mobile-safety {display:flex;position:fixed;bottom:calc(15px + env(safe-area-inset-bottom));left:9px;gap:5px;z-index:75}
+  .mobile-safety button {width:52px;height:54px;display:grid;place-items:center;background:#00634e;color:white;border:2px solid white;border-radius:17px}
+  .mobile-safety button:last-child {background:#ac1524}
+}
+.guide,.journey-card {color:#102a32;line-height:1.45;overflow-wrap:anywhere}
+:is(.guide-buttons,.guide-call,.journey-settings,.safety-toast) :is(button,a:not(.leaflet-container a),select,input:not([type=checkbox])),.journey-settings summary,.past-incident summary {display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:48px;min-width:48px;cursor:pointer;box-sizing:border-box;border-radius:13px;padding:10px 15px;color:#064f40;background:white;border:1px solid #a8d3c5;font:inherit;font-weight:700;text-decoration:none;max-width:100%}
+:is(.guide,.journey-card) :focus-visible {outline:4px solid #e09400;outline-offset:2px}
+:is(.guide,.journey-card) button:disabled {opacity:.6;cursor:wait}
+.guide-buttons,.safety-toast {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.guide-buttons .guide-primary,.guide-call a {background:#00634e;color:white;border-color:#00634e}
+.guide-buttons .guide-emergency {background:#af1924;color:white;border-color:#af1924}
+.guide-buttons {font-size:18px}
+.journey-card,.safety-toast {padding:20px;background:#fff6e4;border:1px solid #e7bf76;border-radius:20px;box-shadow:0 4px 13px #0a453911}
+.guide :is(h1,h2,p),.journey-card h2 {margin:4px 0}
+.guide-call {border:none;border-radius:20px;max-width:min(420px,94vw);font-size:18px}
+.guide-call::backdrop {background:#05271f88}
+.guide-call :is(a,button){width:100%;margin-top:10px}
+.journey-card {background:white;border-color:#cbe3dc}
+.journey-card.urgent {background:#fff7e9;border-color:#f4c57c}
+.journey-facts {display:flex;gap:10px 25px;flex-wrap:wrap;margin:16px 0}
+.journey-facts > * {flex:1 1 250px}
+.journey-map {height:clamp(265px,42vh,500px);width:100%;border-radius:18px;isolation:isolate;z-index:0}
+.journey-map .leaflet-control-zoom a {height:48px;width:48px;line-height:48px}
+.journey-settings {margin-top:14px}
+.journey-settings summary,.past-incident summary {display:flex;justify-content:flex-start;width:100%;background:#effaf5;gap:12px}
+.journey-settings summary:after,.past-incident summary:after {content:"＋";margin-left:auto}
+details[open].journey-settings summary:after,details[open].past-incident summary:after {content:"−"}
+.journey-fields {display:grid;gap:13px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin:15px 0}
+.journey-settings label {display:flex;gap:9px;align-items:center;min-height:48px;margin:5px 0;flex-wrap:wrap}
+.journey-fields input {width:100%;cursor:text}
+.journey-settings input[type=checkbox] {width:26px;height:26px;accent-color:#00634e}
+.past-incident .safety-details {margin:10px}
+@media(max-width:740px){
+  .guide-buttons > * {flex:1 1 140px}
+  .journey-card {padding:12px}
+}

@@ -1,0 +1,537 @@
+:root {
+  --care-teal: #0b6b57;
+  --care-dark: #084a43;
+  --care-mint: #ddf3ed;
+  --care-surface: #f4f9f8;
+  --care-border: #cbdedb;
+  --care-ink: #10252b;
+  --care-muted: #4b6265;
+}
+
+.workspace,
+.app.login-page {
+  color: var(--care-ink);
+  background: var(--care-surface);
+}
+
+.workspace {
+  --workspace-header-height: 68px;
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+.workspace-header {
+  position: sticky;
+  z-index: 120;
+  top: 0;
+  grid-column: 1 / -1;
+  height: var(--workspace-header-height);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px clamp(16px, 3vw, 36px);
+  background: linear-gradient(105deg, #0e705d, var(--care-dark));
+  color: white;
+}
+
+.workspace-brand,
+.workspace-account,
+.workspace-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workspace-brand { flex-shrink: 0; font-size: 19px; font-weight: 850; letter-spacing: -.035em; }
+.workspace-account { margin-left: auto; }
+.workspace-account-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.workspace-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid #a4d6c5;
+  border-radius: 50%;
+  background: var(--care-mint);
+  color: var(--care-dark);
+  font-weight: 800;
+}
+.patient-photo-avatar { overflow: hidden; }
+.patient-photo-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.patient-profile-photo-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; }
+.patient-profile-photo-tools > small { color: var(--care-muted); }
+
+.workspace-sidebar {
+  position: sticky;
+  top: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: start;
+  min-height: calc(100dvh - 68px);
+  max-height: calc(100dvh - 68px);
+  overflow: auto;
+  padding: 20px 12px;
+  background: linear-gradient(175deg, #0d6657, #083e39);
+}
+
+.workspace-sidebar nav { display: grid; gap: 5px; }
+.workspace-sidebar button,
+.workspace-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #f5fffc;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.workspace-sidebar button { width: 100%; min-height: 44px; padding: 9px 11px; text-align: left; }
+.workspace-sidebar button svg { flex: 0 0 auto; }
+.workspace-sidebar button:hover { background: #ffffff20; }
+.workspace-sidebar button[aria-current] { background: #cef2e7; color: #073e36; }
+.workspace-sidebar-actions { display: grid; gap: 10px; margin-top: 24px; }
+.workspace-sidebar .workspace-logout { border: 1px solid #91c6b77a; }
+.workspace-sidebar .workspace-emergency { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 11px; border: 1px solid #f49b98; border-radius: 9px; background: #b71f26; color: #fff; font-weight: 750; text-decoration: none; }
+.workspace-sidebar .workspace-emergency:hover { background: #9d1920; }
+.workspace-emergency svg { flex: none; }
+.workspace-emergency strong, .workspace-emergency small { display: block; }
+.workspace-menu { display: none; min-width: 44px; min-height: 44px; justify-content: center; }
+.workspace-content { min-width: 0; }
+.workspace :focus-visible, .auth-header :focus-visible { outline: 3px solid #f1ad45; outline-offset: 2px; }
+
+.workspace .dashboard-language-selector,
+.auth-header .dashboard-language-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.workspace .dashboard-language-selector select,
+.auth-header .dashboard-language-selector select,
+.workspace-patient-picker select {
+  min-height: 38px;
+  padding: 5px 10px;
+  border: 1px solid var(--care-border);
+  border-radius: 8px;
+  background: white;
+  color: var(--care-ink);
+  font-size: 14px;
+}
+
+.patient-workspace-home {
+  width: min(1500px, 100%);
+  margin: auto;
+  padding: clamp(14px, 2vw, 32px);
+}
+
+.patient-workspace-greeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.patient-workspace-greeting h1 {
+  margin: 0;
+  color: var(--care-ink);
+  font-size: clamp(26px, 3.2vw, 40px);
+  letter-spacing: -.045em;
+}
+
+.patient-workspace-greeting p { margin: 6px 0 0; color: var(--care-muted); }
+.workspace-date { padding: 8px 12px; border: 1px solid var(--care-border); border-radius: 8px; color: var(--care-dark); font-size: 14px; }
+.workspace-activity-section { margin-top: 24px; }
+.workspace-activity-section h2 { margin: 0 0 12px; font-size: clamp(21px, 2vw, 27px); letter-spacing: -.025em; }
+.workspace-activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.workspace-activity {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
+  min-height: 118px;
+  padding: 16px;
+  border: 1px solid var(--care-border);
+  border-radius: 13px;
+  background: linear-gradient(135deg, white, #eff8f5);
+}
+
+.workspace-activity-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--care-mint);
+  color: var(--care-teal);
+}
+
+.workspace-activity h3 { margin: 0 0 10px; font-size: 16px; }
+.workspace-primary,
+.workspace-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 15px;
+  border: 1px solid var(--care-teal);
+  border-radius: 8px;
+  background: var(--care-teal);
+  color: white;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.workspace-primary:hover { background: var(--care-dark); }
+
+.caregiver-profile {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: clamp(16px, 4vw, 40px);
+}
+
+.caregiver-profile-form {
+  margin-top: 20px;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--care-border);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.caregiver-profile-form fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.caregiver-profile-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.caregiver-profile-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--care-border);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.caregiver-profile-form button { justify-self: start; }
+.workspace-outline { background: #fff; color: var(--care-teal); border-color: var(--care-border); }
+.workspace-outline:hover { background: var(--care-mint); }
+.workspace-home-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+.workspace-home-tools .patient-code-card { flex: 1 1 300px; padding: 14px 18px; border: 1px solid var(--care-border); border-radius: 12px; background: white; }
+.workspace-home-tools .patient-code-row { justify-content: flex-start; margin: 4px 0; }
+.workspace-home-tools .patient-code-label,
+.workspace-home-tools .patient-code-help { margin: 0; color: var(--care-muted); font-size: 14px; }
+.workspace-home-tools .patient-code-value { margin: 0; color: var(--care-dark); font-size: 20px; letter-spacing: .05em; }
+.workspace-home-tools .workspace-outline { min-height: 38px; }
+.workspace-voice { min-height: 48px; }
+.workspace-voice svg { flex: none; }
+.workspace-voice:disabled { opacity: .75; cursor: wait; }
+
+.workspace .daily-care-plan { min-width: 0; margin: 0; border-color: var(--care-border); border-radius: 13px; color: var(--care-ink); box-shadow: none; }
+.workspace-plan-header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.workspace-plan-header .daily-care-focus { margin: 4px 0 0; color: var(--care-muted); font-size: 14px; }
+.workspace-plan-progress { display: grid; gap: 4px; flex: 0 1 190px; margin-left: auto; color: var(--care-dark); font-size: 14px; }
+.workspace-plan-progress progress { width: 100%; accent-color: var(--care-teal); }
+.workspace .daily-care-items article { background: #f1f8f5; }
+.workspace .daily-care-items button { background: var(--care-teal); }
+
+.workspace .dashboard-page,
+.workspace .dashboard-page.caregiver-redesign,
+.workspace .dashboard-page:has(.patient-reminders-hero),
+.workspace .game-page,
+.workspace .mood-page,
+.workspace .reminder-manager-page,
+.workspace .connect-patient-page {
+  min-height: calc(100dvh - 68px);
+  background: transparent;
+}
+
+.workspace .caregiver-shell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; }
+.workspace .caregiver-shell > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.workspace .caregiver-heading-row { flex-wrap: wrap; gap: 12px; }
+.workspace .caregiver-heading-row h1 { margin: 0; color: var(--care-ink); font-size: clamp(25px, 3vw, 37px); letter-spacing: -.04em; }
+.workspace .caregiver-heading-actions { flex-wrap: wrap; gap: 8px; }
+.workspace-patient-picker { display: flex; align-items: center; gap: 7px; color: var(--care-dark); font-size: 14px; font-weight: 700; }
+.workspace .caregiver-card,
+.workspace .caregiver-kpi-card,
+.workspace .patient-overview-card { border-color: var(--care-border); border-radius: 13px; box-shadow: 0 2px 7px #0b3e3810; }
+.workspace .caregiver-kpi-card { background: #eef8f5; }
+.workspace .caregiver-kpi-card { min-height: 0; padding: 13px 15px; }
+.workspace .patient-overview-card { padding: 16px 20px; }
+.workspace .overall-chart-wrap { min-width: 0; }
+.workspace .overall-chart-wrap:has(.caregiver-empty-state) { min-height: 110px; height: auto; }
+.workspace .safe-zone-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+.workspace .emergency-alert { flex-wrap: wrap; justify-content: flex-start; }
+.workspace .emergency-alert > * { min-width: 0; }
+.emergency-alert-map { isolation: isolate; }
+.workspace .emergency-map-wrap.is-expanded {
+  inset: var(--workspace-header-height) 0 0;
+  height: calc(100dvh - var(--workspace-header-height));
+  z-index: 109;
+}
+.workspace .emergency-map-wrap.is-expanded .emergency-alert-map { height: 100%; }
+
+.workspace .mood-page { padding: clamp(16px, 2.5vw, 36px); }
+.workspace .mood-shell { width: min(100%, 1440px); padding: 0; min-height: auto; overflow: visible; border: 0; background: transparent; box-shadow: none; }
+.mood-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 20px; margin-bottom: 12px; }
+.mood-hero img { display: block; width: 100%; height: clamp(160px, 17vw, 248px); object-fit: contain; object-position: center bottom; }
+.workspace .mood-header { margin: 0; padding-bottom: 24px; text-align: left; }
+.workspace .mood-header .mood-back-button { margin-bottom: 18px; color: var(--care-teal); border-color: var(--care-border); }
+.workspace .mood-header > p { margin-bottom: 5px; color: var(--care-teal); letter-spacing: .08em; text-transform: uppercase; }
+.workspace .mood-header h1 { font-size: clamp(30px, 3.45vw, 54px); color: var(--care-ink); }
+.workspace .mood-header > span { margin-top: 8px; }
+.workspace .facial-mood-card,
+.mood-history-card { min-width: 0; margin: 0; padding: clamp(16px, 2vw, 28px); border: 1px solid var(--care-border); border-radius: 18px; background: #fff; box-shadow: 0 5px 18px #0b3e3808; }
+.workspace .facial-mood-card { background: linear-gradient(165deg, #f8fcfb, #e8f7f3); }
+.workspace .mood-card-heading { align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+.workspace .mood-card-heading > span { width: 52px; height: 52px; flex: 0 0 auto; border-radius: 14px; background: var(--care-mint); color: var(--care-teal); }
+.workspace .mood-card-heading h2 { color: var(--care-ink); font-size: clamp(20px, 1.8vw, 28px); line-height: 1.15; }
+.workspace .mood-card-heading p { color: var(--care-muted); font-size: 15px; line-height: 1.45; }
+.facial-camera-placeholder { display: grid; place-items: center; width: 112px; height: 76px; margin: 0 auto; border: 2px dashed #4e9b8c; border-radius: 13px; color: #479e8e; }
+.workspace .facial-mood-start-button { display: flex; width: min(100%, 360px); margin-inline: auto; }
+.mood-history-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 16px; }
+.workspace .mood-history-card .mood-card-heading { flex: 1 1 250px; margin: 0; }
+.mood-history-days { display: grid; flex: 2 1 450px; grid-template-columns: repeat(auto-fit, minmax(min(58px, 100%), 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+.mood-history-days li { display: grid; justify-items: center; gap: 5px; padding: 7px 3px; border: 1px solid var(--care-border); border-radius: 13px; background: #f6faf9; font-size: 13px; }
+.mood-history-days li[data-mood="happy"] { background: #eef8f0; }
+.mood-history-days li[data-mood="worried"], .mood-history-days li[data-mood="sad"] { background: #fcf6f3; }
+.mood-history-days span { font-size: 30px; line-height: 1; color: var(--care-muted); }
+@media (max-width: 720px) {
+  .mood-hero { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .mood-hero img { height: 126px; object-position: left bottom; }
+  .workspace .mood-header { padding-bottom: 8px; }
+}
+.workspace .facial-mood-start-button,
+.workspace .facial-mood-analyze-button,
+.workspace .elder-call-button,
+.workspace .elder-messages-layout form button,
+.workspace .game-page .start-button { background: var(--care-teal); color: white; }
+.workspace .memory-game-page .memory-card:not(.memory-card-visible) { background: linear-gradient(145deg, #14836d, var(--care-dark)); border-color: #127263; color: white; }
+.workspace .game-header,
+.workspace .patient-reminder-list-card,
+.workspace .elder-card,
+.workspace .elder-messages-layout { border-color: var(--care-border); border-radius: 13px; box-shadow: none; }
+.workspace .elder-messages-layout aside,
+.workspace .message-list article.mine { background: #e4f5ef; }
+.workspace .elder-messages-layout aside button.selected { border-color: var(--care-teal); background: var(--care-mint); }
+.workspace .elder-connect-page .elder-call-button { background: var(--care-teal) !important; }
+
+.app.login-page { min-height: 100dvh; height: auto; overflow: visible; justify-content: flex-start; padding: 0 24px 24px; }
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(1250px, 100%);
+  min-height: 76px;
+  color: var(--care-dark);
+}
+
+.login-page .login-shell {
+  width: min(1250px, 100%);
+  flex: none;
+  min-height: 0;
+  height: clamp(540px, calc(100dvh - 100px), 660px);
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, 1fr);
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--care-border);
+  border-radius: 20px;
+  box-shadow: 0 12px 35px #123e3216;
+}
+
+.login-page .login-story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  border-radius: 0;
+  background-position: 60% center;
+}
+
+.login-page .login-story::after { background: linear-gradient(90deg, #e1f5ed 1%, #e1f5edeb 27%, transparent 66%); }
+.login-page .login-story-copy { width: 54%; margin: clamp(32px, 8vh, 88px) auto 32px 6%; }
+.login-page .login-story h2 { color: #0b3832; font-size: clamp(30px, 4vw, 56px); letter-spacing: -.055em; line-height: 1.06; }
+.login-page .story-description { max-width: 33ch; margin: 18px 0 0; color: #1c3c38; font-size: clamp(15px, 1.4vw, 19px); line-height: 1.5; }
+.login-page .story-benefits {
+  position: relative;
+  z-index: 1;
+  inset: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px;
+  padding: 13px;
+  border: 1px solid #ffffffa0;
+  border-radius: 13px;
+  background: #f3fffaea;
+  color: var(--care-dark);
+}
+
+.login-page .story-benefits > div { min-width: 0; margin: 0; padding: 5px; gap: 5px; color: inherit; font-size: 13px; overflow-wrap: anywhere; text-align: center; }
+.login-page .story-benefits > div > span { width: 40px; height: 40px; margin: auto; background: var(--care-mint); color: var(--care-teal); }
+.login-page .login-form-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(16px, 3vw, 36px);
+  overflow: hidden;
+  text-align: left;
+}
+.auth-form-content {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: 0 4px 4px;
+}
+.login-page .login-form-pane h1 { margin: 18px 0 0; color: var(--care-ink); font-size: clamp(28px, 3vw, 40px); }
+.login-page .login-form-pane .welcome-text { margin: 7px 0 21px; color: var(--care-muted); font-size: 15px; text-align: left; }
+.auth-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: #e8f3f0; }
+.auth-mode button { min-height: 42px; border: 0; border-radius: 7px; background: transparent; color: var(--care-dark); font-weight: 750; cursor: pointer; }
+.auth-mode button[aria-pressed=true], .login-page .login-submit { background: var(--care-teal); color: white; box-shadow: none; }
+.login-page .login-input { border-color: var(--care-border); border-radius: 8px; background: var(--care-surface); }
+
+@media (max-width: 1120px) {
+  .workspace { grid-template-columns: 190px minmax(0, 1fr); }
+  .workspace-activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .workspace { --workspace-header-height: 62px; grid-template-columns: minmax(0, 1fr); }
+  .workspace-header { padding: 8px 12px; gap: 6px; }
+  .workspace-menu { display: inline-flex; }
+  .workspace-sidebar { display: none; }
+  .workspace-sidebar.is-open { display: flex; position: fixed; z-index: 110; top: 62px; left: 0; bottom: 0; width: min(290px, 86vw); box-shadow: 8px 0 24px #0a31294a; }
+  .workspace-account-name, .workspace .dashboard-language-selector > span, .auth-header .dashboard-language-selector > span { display: none; }
+  .workspace-activity { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .workspace .caregiver-heading-actions { justify-content: flex-start; }
+  .workspace .safe-zone-form { display: grid; }
+  .app.login-page { padding: 0 12px 12px; }
+  .auth-header { min-height: 62px; }
+  .login-page .login-shell { grid-template-columns: 1fr; height: auto; }
+  .login-page .login-story { display: flex; min-height: 340px; }
+  .login-page .story-benefits { margin: 10px; padding: 8px; }
+  .login-page .story-benefits > div { font-size: 11px; padding: 2px; }
+  .login-page .login-form-pane { height: clamp(380px, 68dvh, 520px); }
+}
+
+@media (max-width: 390px) {
+  .workspace-header .workspace-brand { font-size: 14px; gap: 4px; }
+  .workspace-header .workspace-brand svg { width: 24px; }
+  .workspace-account { gap: 5px; }
+  .workspace-plan-progress { margin-left: 0; }
+  .login-page .login-story-copy { width: 60%; }
+}
+
+.patient-day { container-type: inline-size; }
+.workspace .patient-day > section {
+  padding: clamp(14px, 1.2vw, 22px);
+  border: 1px solid var(--care-border);
+  border-radius: 18px;
+  background: white;
+}
+.patient-day > section > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 94px;
+  margin: 0 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--care-border);
+}
+.patient-day > section > header .workspace-activity-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  color: var(--care-teal);
+  background: var(--care-mint);
+}
+.patient-day > section > header h2 {
+  margin: 0;
+  font-size: clamp(21px, 1.5vw, 26px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  color: var(--care-ink);
+}
+.patient-day > section > header p {
+  margin: 5px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--care-muted);
+}
+.patient-day > section > .workspace-plan-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 116px;
+}
+.patient-day .workspace-plan-progress { min-width: 0; align-self: end; margin: 0; }
+.patient-day .workspace-plan-progress progress { min-width: 0; height: 18px; }
+.patient-day .daily-care-items { display: grid; gap: 12px; }
+.patient-day .daily-care-items article { min-height: 68px; opacity: 1; padding: 10px 16px; gap: 14px; }
+.patient-day .daily-care-items strong { font-size: 17px; }
+.patient-day .daily-care-items small { font-size: 15px; color: var(--care-muted); }
+.patient-day .daily-care-items article > span { font-size: 28px; }
+.patient-day .vn-card .vn-record { margin-top: 6px; font-size: 20px; }
+.patient-day .dashboard-mood > header { margin-bottom: 0; min-height: 82px; }
+.wellbeing-art { display: block; width: 82%; height: 116px; object-fit: contain; margin: -8px auto 8px; position: relative; }
+.dashboard-mood .facial-mood-card { padding: 12px 16px 16px; margin-inline: -6px; }
+.patient-day .dashboard-history { font-size: 18px; padding: 12px 0 0; }
+@container (max-width: 1210px) {
+  .patient-day > section > .workspace-plan-header { grid-template-columns: auto minmax(0, 1fr); }
+  .patient-day .workspace-plan-progress { grid-column: 1/-1; display: flex; align-items: center; gap: 10px; }
+  .patient-day .workspace-plan-progress progress { flex: 1; width: 0; }
+  .patient-day > section > header { gap: 10px; }
+  .patient-day > section > header .workspace-activity-icon { width: 46px; height: 46px; }
+  .patient-day .daily-care-items article { grid-template-columns: 24px minmax(0,1fr); padding-inline: 10px; gap: 8px; }
+  .patient-day .daily-care-items button { grid-column: 2; justify-self: start; }
+}
+.dashboard-mood .mood-card-heading { margin-bottom: 8px; }
+.dashboard-mood .mood-card-heading h2 { font-size: 20px; }
+.dashboard-mood .facial-camera-placeholder { width: 96px; height: 56px; }
+.dashboard-mood .facial-camera-placeholder svg { width: 38px; }
+.dashboard-mood .facial-mood-start-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px auto 0;
+  width: min(100%,360px);
+  min-height: 46px;
+  padding: 8px;
+  font-size: 17px;
+}
+.dashboard-history { padding: 10px 8px 2px; }
+.dashboard-history summary { cursor: pointer; color: var(--care-teal); font-weight: 700; }
+@media(max-width: 1360px) {
+  .patient-day .vn-card article { gap: 8px; }
+}

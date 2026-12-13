@@ -1,0 +1,266 @@
+.elder-connect-dashboard {
+  max-width: 1500px;
+  margin: auto;
+  padding: clamp(14px, 2vw, 26px);
+  color: var(--care-ink);
+}
+
+.elder-conversation-grid { display: grid; gap: 14px; }
+.elder-panel-heading h2,
+.elder-connection-tools h2 { margin: 0; font-size: clamp(17px, 1.7vw, 23px); letter-spacing: -.025em; }
+.elder-connect-dashboard button:disabled,
+.elder-messages-page button:disabled { cursor: not-allowed; opacity: .58; }
+.elder-conversation-grid { grid-template-columns: minmax(0, .76fr) minmax(0, 1.1fr); align-items: start; }
+.elder-contacts-column { display: grid; gap: 12px; min-width: 0; }
+
+.elder-contacts,
+.elder-familiar-panel,
+.elder-thread,
+.elder-connection-tools {
+  min-width: 0;
+  border: 1px solid var(--care-border);
+  border-radius: 18px;
+  background: white;
+}
+
+.elder-contacts,
+.elder-familiar-panel,
+.elder-connection-tools { padding: 14px; }
+.elder-panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 12px; }
+.elder-panel-heading h2 { display: flex; align-items: center; gap: 8px; }
+.elder-panel-heading h2 svg { flex: none; color: var(--care-teal); }
+.elder-panel-heading > button { padding-inline: 10px; }
+.elder-panel-empty { margin: 10px 0; color: var(--care-muted); }
+
+.elder-contact-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--care-border);
+  border-radius: 10px;
+  background: #f7fbf9;
+  color: var(--care-teal);
+}
+.elder-contact-search input { width: 100%; min-height: 40px; min-width: 0; border: 0; background: transparent; color: var(--care-ink); }
+.elder-page-search { width: min(100%, 470px); margin-bottom: 0; flex: none; background: white; }
+.elder-connect-dashboard > .elder-page-search { margin-bottom: 14px; }
+
+.elder-contacts .elder-contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 55px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--care-ink);
+  text-align: left;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.elder-contacts .elder-contact + .elder-contact { margin-top: 4px; }
+.elder-contacts .elder-contact:hover,
+.elder-contacts .elder-contact.selected { background: var(--care-mint); }
+.elder-contact strong, .elder-contact small { display: block; }
+.elder-contact small, .elder-thread-contact small { color: var(--care-muted); }
+.elder-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cceee4;
+  color: var(--care-dark);
+  font-weight: 850;
+}
+
+.elder-text-button, .elder-back { border: 0; background: transparent; color: var(--care-teal); font: inherit; font-weight: 750; cursor: pointer; }
+.elder-familiar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 92px)); gap: 7px; }
+.elder-familiar-card { display: grid; justify-items: center; gap: 7px; padding: 8px 4px; border-radius: 11px; background: #eaf8f4; text-align: center; overflow-wrap: anywhere; font-size: 13px; }
+.elder-familiar-card img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; }
+
+.elder-thread,
+.elder-messages-layout .elder-thread {
+  display: flex;
+  flex-direction: column;
+  height: clamp(420px, 54svh, 580px);
+  min-height: 0;
+  overflow: hidden;
+  overflow-anchor: none;
+}
+.elder-thread > :not(.message-list):not(.elder-thread-empty) { flex-shrink: 0; }
+.elder-thread .elder-thread-header { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 13px; border-bottom: 1px solid var(--care-border); }
+.elder-thread-header .elder-thread-contact { flex: 1 1 90px; min-width: 0; overflow-wrap: anywhere; }
+.elder-thread .elder-thread-contact h2 { margin: 0; color: var(--care-ink); font-size: 20px; }
+.elder-thread-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.elder-thread-actions button { min-height: 38px; padding-inline: 9px; }
+.elder-profile-dialog {
+  width: min(340px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--care-border);
+  border-radius: 18px;
+  background: white;
+  color: var(--care-ink);
+  text-align: center;
+}
+.elder-profile-dialog::backdrop { background: #0b2b27a6; }
+.elder-profile-dialog h2 { margin: 14px 0 20px; overflow-wrap: anywhere; }
+.elder-profile-dialog form { display: flex; justify-content: center; }
+.elder-profile-photo {
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--care-mint);
+  color: var(--care-teal);
+  font-size: 42px;
+  font-weight: 800;
+}
+.elder-thread .message-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: 16px;
+  background: linear-gradient(145deg, #f6faf9, #edf7f4);
+}
+.elder-thread .message-list article { flex-shrink: 0; background: white; border: 1px solid #d9e8e4; overflow-wrap: anywhere; }
+.elder-thread .empty-message { margin: auto; text-align: center; }
+.elder-thread .message-list article.theirs { align-self: flex-start; }
+.elder-thread .message-list article.mine { background: #e2f7eb; }
+.elder-voice-player,
+.elder-recording-meter { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.elder-thread .message-list article:has(.elder-voice-player) { width: 320px; padding: 4px 10px; }
+.elder-thread .message-list article:has(.elder-voice-player) > small { margin-top: 1px; line-height: 13px; }
+.elder-voice-player { width: 100%; }
+.elder-voice-track { position: relative; flex: 1 1 125px; min-width: 44px; }
+.elder-voice-track .elder-waveform { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; }
+.elder-voice-track .elder-waveform i { width: 100%; min-width: 1px; }
+.elder-voice-track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.elder-voice-track:focus-within { outline: 2px solid var(--care-teal); outline-offset: 3px; border-radius: 4px; }
+.elder-voice-marker {
+  position: absolute;
+  top: 50%;
+  left: clamp(5px, var(--voice-progress), calc(100% - 5px));
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--care-teal);
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+.elder-thread .elder-voice-player button {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--care-teal);
+  color: white;
+  cursor: pointer;
+}
+.elder-waveform { display: flex; flex: 1; align-items: center; gap: 2px; min-width: 0; height: 30px; }
+.elder-waveform i { flex: 1 1 0; max-width: 4px; min-width: 0; border-radius: 4px; background: #70a89c; }
+.elder-waveform .played, .elder-waveform.is-live i { background: var(--care-teal); }
+.elder-waveform.is-live i { transition: height 75ms linear; }
+.elder-recording-meter { flex: 1; padding: 4px 12px; border: 1px solid var(--care-border); border-radius: 10px; background: #eff9f6; }
+.elder-voice-time { flex: none; font-size: 13px; color: var(--care-ink); font-variant-numeric: tabular-nums; }
+.elder-voice-draft { display: grid; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--care-border); background: #eff9f6; }
+.elder-voice-draft-label { margin: 0; color: var(--care-dark); font-weight: 750; }
+.elder-voice-draft-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.elder-voice-draft-actions .workspace-outline { color: #96362d; }
+.elder-thread .elder-compose { display: flex; gap: 8px; align-items: stretch; padding: 11px; border-top: 1px solid var(--care-border); }
+.elder-thread .elder-compose input { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--care-border); border-radius: 9px; font: inherit; }
+.elder-thread .elder-compose button { display: grid; place-items: center; min-width: 42px; min-height: 44px; padding: 8px; border: 0; border-radius: 9px; background: var(--care-teal); color: white; cursor: pointer; }
+.elder-thread .elder-compose button.elder-record { background: var(--care-mint); color: var(--care-teal); }
+.elder-thread .elder-compose button.elder-record.active { background: #ffe2df; color: #982e25; }
+.elder-thread-empty { display: grid; flex: 1; align-content: center; justify-items: center; padding: 20px; color: var(--care-muted); text-align: center; }
+
+.elder-connection-tools { margin-bottom: 14px; }
+.elder-connection-tools h2 { margin-bottom: 10px; }
+.elder-search { display: flex; flex-wrap: wrap; gap: 8px; }
+.elder-search input { flex: 1 1 160px; min-width: 0; padding: 10px; border: 1px solid var(--care-border); border-radius: 10px; font: inherit; }
+.elder-person { display: grid; gap: 8px; margin: 8px 0; padding: 10px; background: #eef8f5; border-radius: 10px; }
+.elder-person div { display: flex; gap: 8px; flex-wrap: wrap; }
+.elder-person > button { justify-self: start; }
+.elder-notice { padding: 10px; border: 1px solid var(--care-border); border-radius: 10px; background: white; }
+
+.elder-call-overlay { position: fixed; inset: 0; background: #062c1fd9; z-index: 1000; display: grid; place-items: center; padding: 14px; }
+.elder-call-dialog { width: min(600px, 100%); max-height: 100%; overflow: auto; background: white; border-radius: 18px; padding: 20px; text-align: center; }
+.elder-call-dialog h2 { margin: 0; }
+.elder-call-dialog > div:not(.elder-video-stage) { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.elder-call-dialog .elder-end { background: #bd3934; border-color: #bd3934; }
+.elder-video-stage { position: relative; margin: 10px auto; overflow: hidden; border-radius: 12px; background: #10252b; }
+.elder-remote-video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 49vh; }
+.elder-local-video { position: absolute; right: 8px; bottom: 8px; width: 24%; border-radius: 7px; transform: scaleX(-1); }
+
+.elder-management-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.elder-management-heading > svg { flex: none; color: var(--care-teal); }
+.elder-management-heading > div { flex: 1 1 210px; }
+.elder-management-heading h1 { margin: 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.04em; }
+.elder-management-heading p { margin: 4px 0 0; color: var(--care-muted); }
+.elder-management-summary,
+.elder-management-panel { padding: 14px; border: 1px solid var(--care-border); border-radius: 15px; background: #ffffffa8; }
+.elder-management-summary { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 16px; margin-bottom: 16px; }
+.elder-management-identity { display: flex; align-items: center; gap: 14px; padding: 4px 10px; overflow-wrap: anywhere; }
+.elder-management-identity h2 { margin: 3px 0; font-size: clamp(21px, 2.5vw, 30px); }
+.elder-management-identity p { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: var(--care-muted); }
+.elder-management-identity > div > span { color: var(--care-muted); font-weight: 700; }
+.elder-summary-avatar { display: grid; place-items: center; flex: 0 0 80px; width: 80px; height: 80px; border-radius: 50%; background: var(--care-mint); color: var(--care-dark); font-size: 30px; font-weight: 800; }
+.elder-connection-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 0; padding-left: 16px; border-left: 1px solid var(--care-border); }
+.elder-connection-counts > div { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 3px; padding: 10px 6px; border-radius: 14px; background: var(--care-mint); text-align: center; }
+.elder-connection-counts dt { display: contents; font-size: 13px; overflow-wrap: anywhere; }
+.elder-connection-counts dt svg { grid-row: 1; color: var(--care-teal); }
+.elder-connection-counts dd { grid-row: 2; margin: 0; font-size: 24px; font-weight: 850; }
+.elder-connection-counts dt span { grid-row: 3; }
+.elder-connection-counts .pending, .elder-management-status.pending { background: #fff4df; color: #795600; }
+.elder-connection-counts .rejected, .elder-management-status.rejected { background: #fce9e8; color: #963b36; }
+.elder-connection-counts .pending svg, .elder-connection-counts .rejected svg { color: currentColor; }
+.elder-management-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 13px; overflow: hidden; border: 1px solid var(--care-border); border-radius: 11px; }
+.elder-management-nav button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 7px; border: 0; background: #f8fcfb; color: var(--care-dark); font-weight: 750; cursor: pointer; }
+.elder-management-nav button:hover { background: var(--care-mint); }
+.elder-management-nav button[aria-pressed=true] { background: var(--care-dark); color: white; }
+.elder-management-nav button svg { flex: none; }
+.elder-management-panel { margin-bottom: 13px; }
+.elder-management-panel header, .elder-management-person, .elder-management-date, .elder-management-actions { display: flex; align-items: center; gap: 9px; }
+.elder-management-panel header { margin-bottom: 10px; }
+.elder-management-panel h2 { margin: 0; font-size: clamp(18px, 2vw, 24px); }
+.elder-management-icon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 50%; background: var(--care-mint); color: var(--care-teal); }
+.elder-management-rows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.elder-management-rows li { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; padding: 8px 12px; border: 1px solid var(--care-border); border-radius: 11px; background: #fff; }
+.elder-management-person { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.elder-management-date { flex: 1 1 130px; color: var(--care-muted); font-size: 14px; }
+.elder-management-date svg { color: var(--care-teal); }
+.elder-management-status { padding: 4px 10px; border-radius: 100px; color: var(--care-dark); background: var(--care-mint); font-size: 13px; font-weight: 750; }
+.elder-management-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.elder-management-actions .elder-reject-connection { border-color: #d99a95; color: #963b36; }
+.elder-managed-actions { display: grid; gap: 8px; margin-bottom: 12px; }
+
+@media (max-width: 1000px) {
+  .elder-management-summary { grid-template-columns: 1fr; }
+  .elder-connection-counts { padding: 0; border: 0; }
+}
+@media (max-width: 620px) {
+  .elder-connection-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .elder-management-nav button { flex-direction: column; gap: 4px; font-size: 12px; }
+  .elder-management-actions { justify-content: flex-start; margin-left: 0; }
+}
+
+@media (max-width: 1000px) {
+  .elder-conversation-grid { grid-template-columns: 1fr; }
+}

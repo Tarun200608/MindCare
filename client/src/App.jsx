@@ -1,0 +1,437 @@
+import Recall from "./recall/Recall";
+import VoiceNotes from "./components/VoiceNotes";
+import { useState, useRef, useEffect } from "react";
+import { API_URL } from "./api";
+import socket from "./socket";
+import CaregiverConnectPatient from "./components/CaregiverConnectPatient";
+import PatientReminderList from "./components/PatientReminderList";
+import CaregiverDashboard from "./components/CaregiverDashboard";
+import ReminderManager from "./components/ReminderManager";
+import PatientReminders from "./components/PatientReminders";
+import PatientProfile from "./components/PatientProfile";
+import CaregiverProfile from "./components/CaregiverProfile";
+import DailyCarePlan from "./components/DailyCarePlan";
+import DailyRoutineRecall from "./components/DailyRoutineRecall";
+import MindPictureActivity from "./components/MindPictureActivities";
+import MemoryGame from "./components/MemoryGame";
+import MindMediaActivity from "./components/MindMediaActivities";
+import { MindActivitiesDashboard } from "./components/MindActivityUI";
+import { syncMindSessions } from "./components/mindActivityServices";
+import MoodCheckIn from "./components/MoodCheckIn";
+import FamilyFamiliarityTraining from "./components/FamilyFamiliarityTraining";
+import ElderConnect from "./components/ElderConnect";
+import ElderMessages from "./components/ElderMessages";
+import Login from "./components/Login";
+import DashboardLanguageSelector from "./components/DashboardLanguageSelector";
+import "./App.css";
+import CaregiverRequests from "./components/CaregiverRequests";
+import PatientGuide from "./safety/PatientGuide";
+import { words } from "./safety/words";
+import WorkspaceShell, { WorkspaceIcon } from "./components/WorkspaceShell";
+import "./Workspace.css";
+import "./CaregiverTypography.css";
+import { sendWanderingNotification, sendSafetyNotice } from "./emergencyNotifications";
+import { getUIText, normalizeUILanguage } from "./uiTranslations";
+
+function App() {
+  const [autoVoice, setAutoVoice] = useState(() => localStorage.getItem("mindcare.autoVoice") !== "off");
+  const changeAutoVoice = enabled => {
+    setAutoVoice(enabled);
+    localStorage.setItem("mindcare.autoVoice", enabled ? "on" : "off");
+  };
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const homeAction=useRef(null);
+  const emergencyNotificationTimesRef = useRef(new Map());
+  const socketUserIdRef = useRef(null);
+  const elderCallControl = useRef(null);
+  const [language, setLanguage] = useState(() => normalizeUILanguage(localStorage.getItem("mindset_ner_language")));
+  const changeLanguage = (value) => { setLanguage(value); localStorage.setItem("mindset_ner_language", value); };
+  const [patientCodeCopyStatus, setPatientCodeCopyStatus] = useState("");
+  const uiT = key => getUIText(language,key);
+  const [safetyMessage,setSafetyMessage]=useState("");
+  const stopAllScreens = () => {
+    setMindActivity(null);
+    setCaregiverSection("progress");
+    setShowReminders(false);
+    setShowProfile(false);
+    setShowConnectPatient(false);
+    setShowPatientReminders(false);
+    setShowElderConnect(false);
+    setShowElderMessages(false);
+  };
+
+  const [mindActivity, setMindActivity] = useState(null);
+  const [caregiverSection, setCaregiverSection] = useState("progress");
+  const [showReminders, setShowReminders] = useState(false);
+  const [showConnectPatient, setShowConnectPatient] = useState(false);
+  const [showPatientReminders, setShowPatientReminders] = useState(false);
+  const [showElderConnect, setShowElderConnect] = useState(false);
+  const [elderSearch, setElderSearch] = useState("");
+  const [showElderMessages, setShowElderMessages] = useState(false);
+  const [messageContactId, setMessageContactId] = useState(null);
+  const [showProfile, setShowProfile] = useState(false);
+  const [emergencyContact, setEmergencyContact] = useState(null);
+
+  const [user, setUser] = useState(() => {
+    try {
+      const savedUser = JSON.parse(localStorage.getItem("mindset_ner_user"));
+      if (savedUser && !["patient", "caregiver"].includes(savedUser.role)) {
+        localStorage.removeItem("mindset_ner_user");
+        localStorage.removeItem("mindset_ner_token");
+        return null;
+      }
+      return savedUser;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    const currentUserId = user?._id || user?.id;
+    if (!currentUserId) return undefined;
+
+    const handleConnect = () => {
+      console.log("MindCare Socket connected:", socket.id);
+    };
+
+    const handleDisconnect = () => {
+      console.log("MindCare Socket disconnected");
+    };
+
+    // Keep an established connection when non-auth user details change (for
+    // example, when a patient's code is loaded after sign-in). Previously the
+    // effect cleanup disconnected the socket whenever the whole user object
+    // changed, which produced unnecessary disconnect/reconnect cycles.
+    const accountChanged =
+      socket.connected &&
+      socketUserIdRef.current &&
+      socketUserIdRef.current !== currentUserId;
+
+    if (accountChanged) {
+      socket.disconnect();
+    }
+
+    socket.auth = {
+      token: localStorage.getItem("mindset_ner_token"),
+    };
+    socketUserIdRef.current = currentUserId;
+
+    socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
+
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    return () => {
+      socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
+    };
+  }, [user?._id, user?.id]);
+  useEffect(() => {
+    if (user?.role !== "caregiver") {
+      return undefined;
+    }
+
+    const onSafety=({notices=[],eventId,journeyId})=>{
+      const text=notices.filter(k=>!["settings","recalculating"].includes(k)).map(key=>key==="assist"?words(language)("requestReceived"):words(language)(key)).join(" · ");
+      if(!text)return;
+      setSafetyMessage(text);
+      sendSafetyNotice({language,id:eventId||journeyId||"safety",text}).catch(()=>{});
+    };
+    socket.on("safety:changed",onSafety);
+    const handleWanderingAlert = ({ alert }) => {
+      if (!alert) return;
+      if (alert.status === "resolved") return;
+      const now = Date.now();
+      const lastNotificationAt = emergencyNotificationTimesRef.current.get(alert._id) || 0;
+      // Initial alert and one reminder every five minutes while the patient
+      // remains outside the safe zone. This prevents GPS updates from causing
+      // a notification every 15 seconds.
+      if (now - lastNotificationAt < 5 * 60 * 1000) return;
+      emergencyNotificationTimesRef.current.set(alert._id, now);
+      sendWanderingNotification({ patientName: getUIText(language, "yourPatient"), alert, language }).catch(
+        (error) => console.warn("Emergency notification could not be shown:", error),
+      );
+    };
+
+    socket.on("wandering:alertCreated", handleWanderingAlert);
+    socket.on("wandering:alertUpdated", handleWanderingAlert);
+    return () => {
+      socket.off("safety:changed",onSafety);
+      socket.off("wandering:alertCreated", handleWanderingAlert);
+      socket.off("wandering:alertUpdated", handleWanderingAlert);
+    };
+  }, [user?.role, language]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const loadPatientCode = async () => {
+      if (user?.role !== "patient" || !user.patientId || (user.patientCode && user.profilePhotoUpdatedAt !== undefined)) {
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem("mindset_ner_token");
+
+        if (!token) return;
+
+        const response = await fetch(
+          `${API_URL}/api/patients/${user.patientId}`,
+          {
+            signal: controller.signal,
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+
+        if (!response.ok || !data.patient?.patientCode) {
+          console.error("Patient code could not be loaded:", data);
+          return;
+        }
+
+        const updatedUser = {
+          ...user,
+          patientCode: data.patient.patientCode,
+          profilePhotoUpdatedAt: data.patient.profilePhotoUpdatedAt || null,
+        };
+
+        localStorage.setItem("mindset_ner_user", JSON.stringify(updatedUser));
+
+        setUser(updatedUser);
+      } catch (error) {
+        if (!controller.signal.aborted) console.error("Failed to load patient code:", error);
+      }
+    };
+
+    loadPatientCode();
+    return () => controller.abort();
+  }, [user]);
+
+  const handleLogin = (loggedInUser) => {
+    setUser(loggedInUser);
+  };
+
+  const emergencyPatientId = user?.role === "patient" ? user.patientId : null;
+  useEffect(() => {
+    if (!emergencyPatientId) return;
+    const sync = () => syncMindSessions(emergencyPatientId);
+    if (navigator.onLine) sync();
+    window.addEventListener("online", sync);
+    return () => window.removeEventListener("online", sync);
+  }, [emergencyPatientId]);
+  useEffect(() => {
+    if (!emergencyPatientId) return;
+    const controller = new AbortController();
+    const token = localStorage.getItem("mindset_ner_token");
+    fetch(`${API_URL}/api/patients/${emergencyPatientId}`, {
+      headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
+    }).then(async (response) => {
+      if (!response.ok) return;
+      const { patient } = await response.json();
+      if (patient && !controller.signal.aborted) {
+        setEmergencyContact({ patientId: emergencyPatientId, phone: patient.connectedCaregiverPhone || patient.caregiverPhone });
+      }
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [emergencyPatientId]);
+
+  const handleLogout = () => {
+    setSafetyMessage("");
+    setEmergencyContact(null);
+    setPatientCodeCopyStatus("");
+    if (socket.connected) {
+      socket.disconnect();
+    }
+    socketUserIdRef.current = null;
+    localStorage.removeItem("mindset_ner_token");
+    localStorage.removeItem("mindset_ner_user");
+    setUser(null);
+    stopAllScreens();
+  };
+
+  const isCaregiver = user?.role === "caregiver";
+  const isPatient = user?.role === "patient";
+  const copyPatientCode = async () => {
+    if (!user?.patientCode) return;
+    try {
+      await navigator.clipboard.writeText(user.patientCode);
+      setPatientCodeCopyStatus("patientCodeCopied");
+    } catch {
+      setPatientCodeCopyStatus("patientCodeCopyFailed");
+    }
+  };
+  const navigatePatient = (open, activity = null) => {
+    setElderSearch("");
+    setMessageContactId(null);
+    setMindActivity(activity);
+    for (const setter of [
+      setShowPatientReminders,
+      setShowElderConnect, setShowElderMessages, setShowProfile,
+    ]) setter(setter === open);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const showRoutineRecall = mindActivity === "routineRecall";
+  const inActivitiesView = !(showRoutineRecall || showPatientReminders || showElderConnect || showElderMessages || showProfile);
+  const patientItems = [
+    ["activities", "brain", "cognitiveActivities", inActivitiesView],
+    ["routine", "calendar", "dailyRoutineShort", showRoutineRecall],
+    ["reminders", "bell", "reminders", showPatientReminders, setShowPatientReminders],
+    ["elder", "people", "appElderConnect", showElderConnect, setShowElderConnect],
+    ["messages", "message", "messages", showElderMessages, setShowElderMessages],
+    ["profile", "person", "profile", showProfile, setShowProfile],
+  ].map(([id, icon, label, active, open]) => ({
+    id, icon, label: uiT(label), active, onSelect: () => navigatePatient(open, id === "routine" ? "routineRecall" : null),
+  }));
+  const navigateCaregiver = (section) => {
+    setMessageContactId(null);
+    setElderSearch("");
+    setShowConnectPatient(section === "patients");
+    setShowReminders(section === "reminders");
+    setCaregiverSection(section);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const caregiverItems = [
+    ["progress", "home", "caregiverDashboard"],
+    ["patients", "link", "connectPatientHome"],
+    ["reminders", "bell", "reminders"],
+    ["plan", "calendar", "carePlan"],
+    ["mind", "brain", "cognitiveActivities"],
+    ["safety", "shield", "patientSafety"],
+    ["history", "message", "history"],
+    ["messages", "message", "messages"],
+    ["profile", "person", "profile"],
+  ].map(([id, icon, label]) => ({
+    id, icon, label: uiT(label), active: caregiverSection === id, onSelect: () => navigateCaregiver(id),
+  }));
+
+  const workspace = (view) => (
+    <WorkspaceShell
+      key={user.id || user._id || user.email}
+      user={user}
+      items={isCaregiver ? caregiverItems : patientItems}
+      languageControl={<DashboardLanguageSelector language={language} onChange={changeLanguage} />}
+      onLogout={handleLogout}
+      logoutLabel={uiT("logout")}
+      emergency={isPatient ? {
+        phone: emergencyContact?.patientId === emergencyPatientId ? emergencyContact?.phone : null,
+        homeLabel:words(language)("takeHome"),
+        onHome:()=>homeAction.current?.(),
+        title: uiT("emergencyCallTitle"),
+        callLabel: uiT("emergencyCallHelp"),
+        confirm: words(language)("confirmCall"),
+        setupLabel: uiT("emergencyAddCaregiverPhone"),
+        onSetup: () => navigatePatient(setShowProfile),
+      } : null}
+    >
+      {isPatient ? <PatientGuide key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
+        phone={emergencyContact?.patientId===user.patientId?emergencyContact.phone:null}
+        onMessages={()=>navigatePatient(setShowElderMessages)}>{view}</PatientGuide> : <>
+        {safetyMessage && <div className="safety-toast" role="status">{safetyMessage}
+          <button onClick={()=>navigateCaregiver("safety")}>{uiT("patientSafety")}</button>
+          <button onClick={()=>setSafetyMessage("")}>{uiT("close")}</button>
+        </div>}
+        {view}
+      </>}
+      <ElderConnect visible={isPatient && showElderConnect} callControl={elderCallControl} searchQuery={elderSearch} onSearchChange={setElderSearch} onMessage={(contactId) => {
+        navigatePatient(setShowElderMessages);
+        setMessageContactId(contactId);
+      }} language={language} />
+      {isPatient && <>
+        <PatientReminders language={language} />
+        <CaregiverRequests language={language} />
+      </>}
+    </WorkspaceShell>
+  );
+
+  if (!user) {
+    return <Login onLogin={handleLogin} language={language} onLanguageChange={changeLanguage} />;
+  }
+  if (isCaregiver) {
+    if (caregiverSection === "messages") {
+      return workspace(<ElderMessages initialContactId={messageContactId} language={language} query={elderSearch} onQueryChange={setElderSearch} onCall={(person, mode) => elderCallControl.current?.start(person, mode)} />);
+    }
+    if (caregiverSection === "profile") {
+      return workspace(<CaregiverProfile language={language} onSave={(profile) => {
+        const updatedUser = { ...user, ...profile };
+        localStorage.setItem("mindset_ner_user", JSON.stringify(updatedUser));
+        setUser(updatedUser);
+      }} />);
+    }
+    if (showConnectPatient) {
+      return workspace(<CaregiverConnectPatient language={language} onBack={() => navigateCaregiver("progress")} />);
+    }
+    if (showReminders) {
+      return workspace(<ReminderManager onBack={() => navigateCaregiver("progress")} language={language} />);
+    }
+    return workspace(<CaregiverDashboard language={language} section={caregiverSection}
+      onSafety={()=>navigateCaregiver("safety")} onContact={id=>{navigateCaregiver("messages");setMessageContactId(id);}}/>);
+  }
+  if (showPatientReminders && isPatient) {
+    return workspace(
+      <PatientReminderList onBack={() => setShowPatientReminders(false)} language={language} />
+    );
+  }
+  if (showElderConnect && isPatient) {
+    return workspace(null);
+  }
+  if (showElderMessages && isPatient) {
+    return workspace(
+      <ElderMessages initialContactId={messageContactId} query={elderSearch} onQueryChange={setElderSearch} onConnect={() => navigatePatient(setShowElderConnect)} onCall={(person, mode) => elderCallControl.current?.start(person, mode)} language={language} />,
+    );
+  }
+  if (showProfile && isPatient) {
+    return workspace(
+      <PatientProfile onBack={() => setShowProfile(false)} language={language} onCaregiverPhoneUpdated={(phone) => setEmergencyContact({ patientId: emergencyPatientId, phone })} onPhotoUpdated={(profilePhotoUpdatedAt) => {
+        const updatedUser = { ...user, profilePhotoUpdatedAt };
+        localStorage.setItem("mindset_ner_user", JSON.stringify(updatedUser));
+        setUser(updatedUser);
+      }} />,
+    );
+  }
+
+  if (mindActivity && isPatient) {
+    const activityProps = { autoVoice, language, patientId: user.patientId, onBack: () => navigatePatient() };
+    if (["kitchen","objects","basket"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
+    if (mindActivity === "memory") return workspace(<MemoryGame {...activityProps} />);
+    if (mindActivity === "routineRecall") return workspace(<DailyRoutineRecall {...activityProps} />);
+    if (mindActivity === "familyFamiliarity") return workspace(<FamilyFamiliarityTraining {...activityProps} />);
+    if (["music", "memoryLane"].includes(mindActivity)) return workspace(<MindMediaActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
+    return workspace(<MindPictureActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
+  }
+
+  const today = new Intl.DateTimeFormat(language, { dateStyle: "full" }).format(new Date());
+  return workspace(
+    <main className="patient-workspace-home">
+      <header className="patient-workspace-greeting">
+        <div>
+          <h1>{uiT("patientGreeting").replace("{name}", user.name || uiT("greetingFallbackName"))}</h1>
+          <p>{uiT("welcomeBackGoodDay")}</p>
+        </div>
+        <span className="workspace-date"><WorkspaceIcon name="calendar" size={19} />{today}</span>
+      </header>
+      <div className="workspace-home-tools">
+        <section className="patient-code-card">
+          <p className="patient-code-label">{uiT("patientCodeLabel")}</p>
+          <div className="patient-code-row">
+            <span className="patient-code-value">{user.patientCode || uiT("patientCodeUnavailable")}</span>
+            {user.patientCode && <button type="button" className="workspace-outline" onClick={copyPatientCode}>{uiT("copyPatientCode")}</button>}
+          </div>
+          <p className="patient-code-help" role="status">{uiT(patientCodeCopyStatus || "patientCodeHelp")}</p>
+        </section>
+      </div>
+      <div className="patient-day">
+        <DailyCarePlan patientId={user.patientId} language={language} />
+        <MoodCheckIn language={language} />
+        <VoiceNotes onAudioBusy={setVoiceBusy} key={user.patientId} language={language}/>
+      </div>
+      <MindActivitiesDashboard patientId={user.patientId} language={language}
+        enabled={autoVoice} onVoiceChange={changeAutoVoice} voiceBusy={voiceBusy}
+        onSelect={(activity) => navigatePatient(undefined, activity)} />
+    </main>
+  );
+}
+
+export default App;
