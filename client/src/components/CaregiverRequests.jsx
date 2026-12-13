@@ -7,7 +7,6 @@ function CaregiverRequests({ onAccepted, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [processingId, setProcessingId] = useState("");
 
@@ -51,9 +50,11 @@ function CaregiverRequests({ onAccepted, language = "en-IN" }) {
     loadRequests();
 
     window.addEventListener("focus", loadRequests);
+    window.addEventListener("online", loadRequests);
 
     return () => {
       window.removeEventListener("focus", loadRequests);
+      window.removeEventListener("online", loadRequests);
     };
   }, [loadRequests]);
 
@@ -75,7 +76,6 @@ function CaregiverRequests({ onAccepted, language = "en-IN" }) {
 
     try {
       setProcessingId(connectionId);
-      setMessage("");
       setError("");
 
       const response = await fetch(
@@ -108,7 +108,7 @@ function CaregiverRequests({ onAccepted, language = "en-IN" }) {
     }
   };
 
-  if (loading || (requests.length === 0 && !error && !message)) return null;
+  if (loading || requests.length === 0) return null;
 
   return (
     <div className="caregiver-request-overlay" role="dialog" aria-modal="true" aria-label={t("connectionRequests")}>
@@ -123,7 +123,6 @@ function CaregiverRequests({ onAccepted, language = "en-IN" }) {
         </div>
 
         {error && <p className="caregiver-request-message error" role="alert">{error}</p>}
-        {message && <p className="caregiver-request-message success" role="status">{message}</p>}
 
         <div className="caregiver-request-list">
           {requests.map((request) => {

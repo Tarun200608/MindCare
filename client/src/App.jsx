@@ -72,10 +72,11 @@ function App() {
   const [showProfile, setShowProfile] = useState(false);
   const [emergencyContact, setEmergencyContact] = useState(null);
 
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [user, setUser] = useState(() => {
     try {
       const savedUser = JSON.parse(localStorage.getItem("mindset_ner_user"));
-      if (savedUser && !["patient", "caregiver"].includes(savedUser.role)) {
+      if (savedUser && (!localStorage.getItem("mindset_ner_token") || !["patient", "caregiver"].includes(savedUser.role))) {
         localStorage.removeItem("mindset_ner_user");
         localStorage.removeItem("mindset_ner_token");
         return null;
@@ -185,7 +186,7 @@ function App() {
         );
 
         const data = await response.json();
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || token !== localStorage.getItem("mindset_ner_token")) return;
 
         if (!response.ok || !data.patient?.patientCode) {
           console.error("Patient code could not be loaded:", data);
@@ -211,6 +212,7 @@ function App() {
   }, [user]);
 
   const handleLogin = (loggedInUser) => {
+    setSessionExpired(false);
     setUser(loggedInUser);
   };
 
@@ -253,15 +255,24 @@ function App() {
     setSafetyMessage("");
     setEmergencyContact(null);
     setPatientCodeCopyStatus("");
-    if (socket.connected) {
-      socket.disconnect();
-    }
+    socket.disconnect();
+    socket.auth = {};
     socketUserIdRef.current = null;
     localStorage.removeItem("mindset_ner_token");
     localStorage.removeItem("mindset_ner_user");
     setUser(null);
     stopAllScreens();
   };
+
+  useEffect(() => {
+    if (!user) return;
+    const expire = () => {
+      handleLogout();
+      setSessionExpired(true);
+    };
+    window.addEventListener("mindcare:session-expired", expire);
+    return () => window.removeEventListener("mindcare:session-expired", expire);
+  }, [user]);
 
   const isCaregiver = user?.role === "caregiver";
   const isPatient = user?.role === "patient";
@@ -308,7 +319,6 @@ function App() {
     ["progress", "home", "caregiverDashboard"],
     ["patients", "link", "connectPatientHome"],
     ["reminders", "bell", "reminders"],
-    ["plan", "calendar", "carePlan"],
     ["mind", "brain", "cognitiveActivities"],
     ["safety", "shield", "patientSafety"],
     ["history", "message", "history"],
@@ -359,7 +369,7 @@ function App() {
   );
 
   if (!user) {
-    return <Login onLogin={handleLogin} language={language} onLanguageChange={changeLanguage} />;
+    return <Login sessionExpired={sessionExpired} onLogin={handleLogin} language={language} onLanguageChange={changeLanguage} />;
   }
   if (isCaregiver) {
     if (caregiverSection === "messages") {

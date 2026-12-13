@@ -95,7 +95,7 @@ const Field = ({ label, icon, children }) => (
   </label>
 );
 
-function Login({ onLogin, language: selectedLanguage = "en-IN", onLanguageChange }) {
+function Login({ sessionExpired, onLogin, language: selectedLanguage = "en-IN", onLanguageChange }) {
   const t = (key) => getUIText(selectedLanguage, key);
   const [isRegistering, setIsRegistering] = useState(false);
   const [name, setName] = useState("");
@@ -107,7 +107,7 @@ function Login({ onLogin, language: selectedLanguage = "en-IN", onLanguageChange
   const [gender, setGender] = useState("female");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(sessionExpired ? t("sessionExpired") : "");
   const [message, setMessage] = useState("");
   const resetForm = () => {
     setName("");

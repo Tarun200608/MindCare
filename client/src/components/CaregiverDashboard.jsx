@@ -345,14 +345,13 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
 
   const heading = {
     mind: "historyGames",
-    plan: "carePlan",
     progress: "caregiverDashboard",
     safety: "patientSafety",
     history: "history",
   }[section] || "caregiverDashboard";
 
   return (
-    <main className={`dashboard-page caregiver-redesign ${section === "safety" ? "safety-page" : section === "history" ? "history-page" : section === "progress" ? "performance-page" : section === "plan" ? "care-plan-page" : section === "mind" ? "activity-admin-page" : ""}`}>
+    <main className={`dashboard-page caregiver-redesign ${section === "safety" ? "safety-page" : section === "history" ? "history-page" : section === "progress" ? "performance-page" : section === "mind" ? "activity-admin-page" : ""}`}>
       <div className="caregiver-shell">
         {onBack && <button className="caregiver-back" onClick={onBack}>
           ← <span>{t("back")}</span>
@@ -363,11 +362,9 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
             {section === "safety" && <span className="safety-icon"><WorkspaceIcon name="shield" size={44} /></span>}
             {section === "history" && <WorkspaceIcon name="calendar" size={48} />}
             {section === "progress" && <span className="perf-icon"><WorkspaceIcon name="brain" size={40}/></span>}
-            {section === "plan" && <span className="plan-icon"><WorkspaceIcon name="calendar" size={41}/></span>}
             {section === "mind" && <span className="plan-icon"><WorkspaceIcon name="brain" size={42}/></span>}
             <h1>{t(heading)}</h1>
             {section === "mind" && <p>{t("adminIntro")}</p>}
-            {section === "plan" && <p>{t("planIntro")}</p>}
             {section === "progress" && <p>{t("performanceIntro")}</p>}
             {section === "history" && <p>{t("historyIntro")}</p>}
             {section === "safety" && <p>{t("safetyIntro")}</p>}
@@ -407,7 +404,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
               </div>
             </div>
             <div className={`patient-status-pill ${overallStatus.level}`}>
-              <span>{["history", "safety", "progress", "plan", "mind"].includes(section) ? <WorkspaceIcon name="bell" size={26} /> : "●"}</span>
+              <span>{["history", "safety", "progress", "mind"].includes(section) ? <WorkspaceIcon name="bell" size={26} /> : "●"}</span>
               <div>
                 <strong>{statusLabel(overallStatus.status)}</strong>
                 <small>{t("overallStatus")}</small>
@@ -416,7 +413,14 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
           </section>
         )}
 
-        {patient && ["progress", "plan"].includes(section) && (
+        {section === "mind" && patient && <MindActivityManager key={patient._id} patientName={patient.name} sessions={sessions} patientId={patient._id} language={language} />}
+        {section === "mind" && patient && (
+          <header className="activity-plan-heading">
+            <span className="plan-icon"><WorkspaceIcon name="calendar" size={30} /></span>
+            <div><h2>{t("carePlan")}</h2><p>{t("planIntro")}</p></div>
+          </header>
+        )}
+        {patient && ["progress", "mind"].includes(section) && (
           <section className="care-mood-summary" aria-live="polite">
             <div>
               <h2>{t("latestMood")}</h2>
@@ -431,11 +435,11 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
             range={progressRange} adherence={adherence} risk={cognitiveRisk}
             statusLabel={statusLabel} />
         )}
-        {section === "plan" && patient && <DailyCarePlan key={`plan-${patient._id}`} patientId={patient._id} readOnly adherence={adherence} language={language} />}
+        {section === "mind" && patient && <DailyCarePlan key={`plan-${patient._id}`} patientId={patient._id} readOnly adherence={adherence} language={language} />}
         {section === "safety" && patient && <HomeSettings key={patient._id} id={patient._id} language={language} />}
         {section === "safety" && patient && <CaregiverEmergencyAlerts onContact={onContact}
           onZoneSaved={safeZone => setPatient(current => current?._id === patient._id ? {...current,safeZone} : current)} key={`safety-${patient._id}`} patient={patient} language={language} />}
-        {section === "plan" && patient && actionPlan && (
+        {section === "mind" && patient && actionPlan && (
           <section className="plan-panel plan-actions">
             <header>
               <span className="plan-icon"><WorkspaceIcon name="list" size={30}/></span>
@@ -470,7 +474,6 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
             )}
           </section>
         )}
-        {section === "mind" && patient && <MindActivityManager key={patient._id} patientName={patient.name} sessions={sessions} patientId={patient._id} language={language} />}
         {section === "progress" && cognitiveRisk && (
           <details className="caregiver-card cognitive-risk-card">
             <summary>{t("predictiveCognitiveAnalytics")}</summary>
