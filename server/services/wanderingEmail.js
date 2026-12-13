@@ -6,7 +6,28 @@ const WanderingAlert = require("../models/WanderingAlert");
 // A single plain mailbox, never a display name or recipient list.
 const mailbox = /^[^\s@<>,;:"()\\]+@[^\s@<>,;:"()\\]+\.[^\s@<>,;:"()\\]+$/;
 
-function createMailer(env = process.env) {
+function createMailer(env = process.env, request = globalThis.fetch) {
+  const key = env.RESEND_API_KEY?.trim();
+  if (key) {
+    const sender = env.EMAIL_FROM?.trim();
+    if (!sender || !mailbox.test(sender)) return null;
+    return {
+      async sendMail({ to, subject, text, html }) {
+        const response = await request("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({ from: "MindCare <" + sender + ">", to: [to.address], subject, text, html }),
+        });
+        if (!response.ok) {
+          const error = new Error("Resend HTTP " + response.status);
+          error.permanent = response.status < 500 && ![408, 409, 429].includes(response.status);
+          console.warn(error.message);
+          throw error;
+        }
+      },
+    };
+  }
   const port = Number(env.SMTP_PORT || 587);
   const from = (env.SMTP_FROM || env.SMTP_USER || "").trim();
   if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS || !mailbox.test(from)
@@ -71,7 +92,7 @@ async function notifyCaregivers(mailer, patient, alert, pause = wait) {
         });
         return;
       } catch (error) {
-        if (error.responseCode >= 500 || error.code === "EAUTH" || delay === 60000) throw error;
+        if (error.permanent || error.responseCode >= 500 || error.code === "EAUTH" || delay === 60000) throw error;
       }
     }
   }));

@@ -12,7 +12,7 @@ const app = express();
 const { createMailer } = require("./services/wanderingEmail");
 const wanderingMailer = createMailer();
 app.set("wanderingMailer", wanderingMailer);
-if (!wanderingMailer) console.warn("Wandering emails disabled. Configure SMTP in server/.env.");
+if (!wanderingMailer) console.warn("Wandering emails disabled. Configure Resend or SMTP in the server environment.");
 
 const PORT = process.env.PORT || 5000;
 

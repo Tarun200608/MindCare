@@ -110,3 +110,24 @@ test("temporary failure retries only the failed address while the alert remains 
   await notifyCaregivers(mailer,patient,{lastKnownLocation:{latitude:1,longitude:2,capturedAt:new Date()}},async () => {});
   assert.deepEqual(calls,["a@example.test","b@example.test","a@example.test"]);
 });
+
+test("Resend uses one recipient and handles permanent and retryable errors", async () => {
+  const env = { RESEND_API_KEY: "test", EMAIL_FROM: "sender@example.test" };
+  assert.equal(createMailer({...env, EMAIL_FROM: ""}), null);
+  let status = 200;
+  const mailer = createMailer(env, async (url, options) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    assert.equal(options.headers.Authorization, "Bearer test");
+    assert.deepEqual(JSON.parse(options.body), {
+      from: "MindCare <sender@example.test>", to: ["care@example.test"],
+      subject: "Alert", text: "test", html: "<p>test</p>",
+    });
+    return {ok: status === 200, status};
+  });
+  const send = () => mailer.sendMail({to:{address:"care@example.test"},subject:"Alert",text:"test",html:"<p>test</p>"});
+  await send();
+  status = 403;
+  await assert.rejects(send(), {permanent:true});
+  status = 429;
+  await assert.rejects(send(), {permanent:false});
+});
