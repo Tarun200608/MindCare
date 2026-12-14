@@ -10,7 +10,7 @@ import { MemoryNarration, MusicPlayer, itemPath } from "./MindMediaActivities";
 import { activities, localized } from "./mindActivityContent";
 import { mindFetch, patientPath, useMindAudio, useMindResource } from "./mindActivityServices";
 
-const icons = { basket:"grid", kitchen:"grid",objects:"layers", all:"grid", familyFamiliarity:"people", music:"notes", memoryLane:"landscape" };
+const icons = { basket:"grid", kitchen:"grid",objects:"layers", familyFamiliarity:"people", music:"notes", memoryLane:"landscape" };
 
 function Heading({ icon, title, help }) {
   return <header className="admin-heading">
@@ -21,13 +21,13 @@ function Heading({ icon, title, help }) {
 
 export default function MindActivityManager({ patientId, language }) {
   const resource = useMindResource(patientPath(patientId, "settings"));
-  const [kind, setKind] = useState("all");
+  const [kind, setKind] = useState(mindTypes[0]);
   const t = key => getUIText(language, key);
-  const title = key => key === "all" ? t("adminAll") : localized(activities[key], language);
+  const title = key => localized(activities[key], language);
   const current = resource.data?.settings;
   return <section className="activity-admin">
     <nav aria-label={t("historyGames")}>
-      {["all", ...mindTypes].map(type => <button key={type} aria-pressed={kind === type}
+      {mindTypes.map(type => <button key={type} aria-pressed={kind === type}
         onClick={() => setKind(type)}>
         <Icon name={type === "familyFamiliarity" ? "person" : icons[type]} size={26}/>{title(type)}
         {type === "familyFamiliarity" && current?.recognitionEnabled && <i aria-hidden="true"/>}
@@ -35,7 +35,7 @@ export default function MindActivityManager({ patientId, language }) {
     </nav>
     <div className="admin-bottom">
       {["kitchen","objects","basket"].includes(kind)?<RecallManager key={patientId+kind} patientId={patientId} kind={kind} language={language} difficulty={current?.difficulty}/>:
-        kind === "all" || kind === "familyFamiliarity" ?
+        kind === "familyFamiliarity" ?
         <FamiliarPeopleManager patientId={patientId} language={language}/> :
         <section className="admin-panel mind-manager">
           <Heading icon={icons[kind]} title={title(kind)}/>

@@ -312,7 +312,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
 
           </div>
           <div className="caregiver-heading-actions">
-            {patient && (section !== "safety" || connectedPatients.length > 1) && <label className="workspace-patient-picker">
+            {patient && <label className="workspace-patient-picker">
               <span>{t("patient")}</span>
               <select value={patient._id} onChange={(event) => {
                 selectedPatientId.current = event.target.value;
@@ -334,7 +334,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
           </div>
         </div>
 
-        {patient && (
+        {section === "progress" && patient && (
           <section className="patient-overview-card">
             <div className="patient-identity">
               <PatientAvatar className="patient-initial" patientId={patient._id} name={patient.name} photoUpdatedAt={patient.profilePhotoUpdatedAt} />
