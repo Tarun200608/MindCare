@@ -1,0 +1,93 @@
+.app.login-page {
+  --pine:#063e31;
+  --accent:#065b42;
+  position:relative;isolation:isolate;overflow:clip;align-items:center;
+  color:var(--pine);padding:0 clamp(14px,4vw,56px) 24px;
+  background:#e8f2de;
+}
+.app.login-page::before {
+  content:"";position:absolute;inset:-22px;z-index:-2;
+  background:var(--portrait) center 30%/cover no-repeat;filter:blur(14px);
+}
+.app.login-page::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(110deg,#eff9e9ec,#e4f0d685 65%,#b5d6af55);
+}
+.login-page .auth-header {min-height:86px;padding:10px 6px;color:var(--pine)}
+.auth-header .workspace-brand {font-size:clamp(22px,3.6vw,35px);font-weight:850;letter-spacing:-.045em}
+.auth-header .workspace-brand svg {width:1.5em;height:1.5em;color:#045d42;filter:drop-shadow(0 1px 1px white)}
+.auth-header .dashboard-language-selector>span {display:none}
+.login-page .auth-header select {min-height:42px;border:none;border-radius:14px;padding-inline:14px;color:#0d261f;background:white}
+.app.login-page .login-shell {
+  position:relative;background:none;box-shadow:none;border:0;border-radius:0;overflow:visible;
+  grid-template-columns:minmax(0,1fr) minmax(365px,42%);align-items:center;
+  height:auto;min-height:calc(100svh - 120px);gap:28px
+}
+.app.login-page .login-story {isolation:isolate;display:flex;position:relative;justify-content:center;overflow:visible;background:none;min-height:0;align-self:stretch}
+.app.login-page .login-story::before {
+  content:"";position:absolute;width:99%;aspect-ratio:1;top:50%;right:-14%;transform:translateY(-45%);z-index:-1;
+  background:var(--portrait) center/cover no-repeat;
+  mask-image:linear-gradient(transparent,black 10% 76%,transparent),linear-gradient(90deg,transparent,black 25% 83%,transparent);mask-composite:intersect;
+}
+.app.login-page .login-story::after {background:linear-gradient(90deg,#eff8e7f5 10%,#eff8e7db 32%,transparent 49%);inset:-2px;mask-image:linear-gradient(transparent,black 18% 82%,transparent)}
+.app.login-page .login-story-copy {margin:0;width:42%;padding:16px 0}
+.app.login-page .login-story h2 {color:#032e24;line-height:1.06;letter-spacing:-.04em;font-size:clamp(30px,3.05vw,50px);font-weight:850}
+.app.login-page .story-description {font-size:clamp(16px,1.5vw,21px);line-height:1.35;color:#112119}
+.app.login-page .login-form-pane {align-self:center;display:flex;flex-direction:column;gap:16px;padding:0;height:auto;overflow:visible}
+.login-page .auth-mode,.login-page .auth-form-content {
+  border:1.5px solid #ffffffec;background:linear-gradient(125deg,#f9fff7bf,#f8fff399);
+  box-shadow:0 10px 26px #1437281a;backdrop-filter:blur(18px)
+}
+.login-page .auth-mode {position:relative;z-index:2;grid-template-columns:1fr 1.13fr;border-radius:60px;padding:8px;gap:4px}
+.login-page .auth-mode button {
+  display:flex;justify-content:center;align-items:center;gap:7px;padding:7px 5px;
+  color:var(--accent);font-size:clamp(15px,1.45vw,18px);min-height:46px;border-radius:44px;line-height:1.15
+}
+.login-page .auth-mode svg {flex:none}
+.app.login-page .auth-mode button[aria-pressed=true],.app.login-page .login-submit {
+  background:linear-gradient(110deg,#006045,#04573d);color:white
+}
+.login-page .auth-form-content {position:relative;z-index:1;padding:clamp(22px,2.8vw,38px);overflow:visible;scrollbar-gutter:auto;border-radius:28px}
+.login-page .auth-form-content :is(h1,.welcome-text) {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.login-page .login-field {color:var(--pine);margin:0 0 20px}
+.login-page .login-field-label {margin:0 0 8px;gap:7px;font-size:17px}
+.login-page .login-input {height:50px;background:#ffffffcf;border:1px solid white;border-radius:13px;font-size:16px;color:#10342a}
+.login-page .login-input::placeholder {color:#626e6d}
+.login-page .input-with-icon .login-input {padding-inline:44px 46px}
+.login-page .input-with-icon>.login-icon {left:13px;right:auto;color:#667572;pointer-events:none}
+.login-page .password-toggle {place-items:center;width:44px;height:44px;right:3px;color:#244b42}
+.app.login-page .login-submit {min-height:54px;border-radius:18px;font-size:20px;margin:6px 0 0;gap:10px}
+@media(max-width:1024px){
+  .app.login-page {padding:0 max(3.5vw,12px) max(16px,env(safe-area-inset-bottom));justify-content:flex-start}
+  .app.login-page::before {background-position:center top;filter:blur(8px)}
+  .app.login-page::after {background:linear-gradient(110deg,#edf7e8ed 4%,#e1f5d990 50%,#cadc9450)}
+  .login-page .auth-header,.app.login-page .login-shell {width:min(100%,660px)}
+  .login-page .auth-header {min-height:clamp(66px,10svh,96px);padding-inline:7px}
+  .auth-header .workspace-brand {font-size:clamp(21px,5.6vw,34px);gap:6px}
+  .app.login-page .login-shell {display:flex;flex-direction:column;min-height:0;gap:0;align-items:stretch}
+  .app.login-page .login-form-pane {display:contents}
+  .login-page .auth-mode {order:-1;margin-inline:3px;padding:6px}
+  .login-page .auth-mode button {min-height:43px;font-size:clamp(14px,3.85vw,20px);letter-spacing:-.025em}
+  .app.login-page .login-story {min-height:clamp(216px,40svh,430px)}
+  .app.login-page .login-story::before {
+    inset:auto;top:50%;right:-16%;width:87%;aspect-ratio:1;transform:translateY(-39%);
+    background-size:contain;mask-image:linear-gradient(transparent,black 12% 74%,transparent 99%),linear-gradient(90deg,transparent,black 20%);mask-composite:intersect
+  }
+  .app.login-page .login-story::after {
+    inset:-10% -8% -20%;z-index:0;background:linear-gradient(90deg,#edf7e8 27%,#edf7e8ef 38%,#edf7e8ac 45%,transparent 56%);
+    mask-image:linear-gradient(transparent,black 12% 80%,transparent)
+  }
+  .app.login-page .login-story-copy {width:48%;padding:20px 0 20px 2%}
+  .app.login-page .login-story h2 {font-size:clamp(21px,5.65vw,39px);overflow-wrap:anywhere}
+  .app.login-page .story-description {font-size:clamp(14px,3.7vw,21px);margin-top:13px;line-height:1.32}
+  .login-page .auth-form-content {padding:clamp(18px,5vw,32px);border-radius:24px}
+  .login-page .login-field {margin-bottom:16px}
+  .app.login-page[data-register=true] .login-story {display:none}
+  .app.login-page[data-register=true] .auth-form-content {margin-top:16px}
+}
+@media(max-width:370px){
+  .login-page .auth-mode button {font-size:13px;gap:4px}
+  .login-page .auth-mode {padding:5px;grid-template-columns:1fr 1.25fr}
+  .login-page .login-input {font-size:15px}
+  .app.login-page .login-story-copy {width:50%}
+}

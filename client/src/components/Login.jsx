@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CapacitorHttp } from "@capacitor/core";
-import careHero from "../assets/cognitive-care-hero.jpg";
-import { WorkspaceBrand, WorkspaceIcon } from "./WorkspaceShell";
+import careHero from "../assets/mindcare-friends.png";
+import { WorkspaceBrand } from "./WorkspaceShell";
 import DashboardLanguageSelector from "./DashboardLanguageSelector";
 import { API_URL } from "../api";
 import { getUIText, normalizeUILanguage } from "../uiTranslations";
@@ -26,6 +26,7 @@ async function waitForRegistrationServer() {
 const patientLanguages = { "en-IN": "English", "te-IN": "Telugu", "hi-IN": "Hindi" };
 const Icon = ({ name, size = 22 }) => {
   const paths = {
+    addUser: <><circle cx="9" cy="7" r="4"/><path d="M15 20H2a7 7 0 0 1 12-5m5-4v8m-4-4h8"/></>,
     user: (
       <>
         <circle cx="12" cy="7" r="4" />
@@ -216,43 +217,24 @@ function Login({ sessionExpired, onLogin, language: selectedLanguage = "en-IN", 
     />
   );
   return (
-    <div className="app login-page">
+    <div className="app login-page" data-register={isRegistering} style={{"--portrait": "url("+careHero+")"}}>
       <header className="auth-header">
         <WorkspaceBrand />
         <DashboardLanguageSelector language={selectedLanguage} onChange={onLanguageChange} />
       </header>
       <main className="login-shell">
-        <aside
-          className="login-story"
-          style={{ backgroundImage: `url(${careHero})` }}
-        >
+        <aside className="login-story">
           <div className="login-story-copy">
             <h2>{t("careHeroTitle")}</h2>
             <p className="story-description">
               {t("cognitiveCompanionDescription")}
             </p>
           </div>
-          <div className="story-benefits">
-            <div><span><WorkspaceIcon name="brain" /></span>{t("cognitiveActivities")}</div>
-            <div><span><WorkspaceIcon name="calendar" /></span>{t("dailyRoutineShort")}</div>
-            <div>
-              <span>
-                <Icon name="shield" />
-              </span>
-              {t("patientSafety")}
-            </div>
-            <div>
-              <span>
-                <Icon name="users" />
-              </span>
-              {t("caregiverConnected")}
-            </div>
-          </div>
         </aside>
         <section className="login-form-pane">
           <div className="auth-mode" role="group" aria-label={t("accountAccess")}>
-            <button type="button" aria-pressed={!isRegistering} onClick={() => isRegistering && switchMode(false)}>{t("signIn")}</button>
-            <button type="button" aria-pressed={isRegistering} onClick={() => !isRegistering && switchMode(true)}>{t("createYourAccount")}</button>
+            <button type="button" aria-pressed={!isRegistering} onClick={() => isRegistering && switchMode(false)}><Icon name="lock" size={19}/>{t("signIn")}</button>
+            <button type="button" aria-pressed={isRegistering} onClick={() => !isRegistering && switchMode(true)}><Icon name="addUser" size={21}/>{t("createAccount")}</button>
           </div>
           <div className="auth-form-content" key={isRegistering ? "register" : "sign-in"}>
             <h1>{isRegistering ? t("createYourAccount") : t("welcomeBack")}</h1>
@@ -284,8 +266,8 @@ function Login({ sessionExpired, onLogin, language: selectedLanguage = "en-IN", 
                     password,
                     setPassword,
                   )}
-                  <button
-                    className="password-toggle"
+                  <Icon name="lock" />
+                  <button className="password-toggle"
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={t("showOrHidePassword")}
