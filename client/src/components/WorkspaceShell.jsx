@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import PatientAvatar from "./PatientAvatar";
 
 const icons = {
@@ -61,13 +61,59 @@ export function WorkspaceBrand() {
 
 export default function WorkspaceShell({ user, items, languageControl, onLogout, logoutLabel, emergency, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const patient = user.role === "patient";
+  const swipe = useRef(null);
+  function toggleMenu() {
+    if (!menuOpen) emergency?.onMenuOpen?.();
+    setMenuOpen(!menuOpen);
+  }
+  function startSwipe(event) {
+    swipe.current = null;
+    if (!patient || event.touches.length !== 1 || !window.matchMedia("(max-width:1024px)").matches) return;
+    if (event.target.closest('input,textarea,select,video,audio,canvas,dialog,[contenteditable],[role="slider"],[draggable="true"],.leaflet-container,.elder-call-overlay')) return;
+    for (let el = event.target; el && el !== event.currentTarget; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX)) return;
+    }
+    const touch = event.touches[0];
+    swipe.current = { x:touch.clientX, y:touch.clientY, open:menuOpen };
+  }
+  function finishSwipe(event) {
+    const start = swipe.current;
+    swipe.current = null;
+    if (!start || event.touches.length || start.open !== menuOpen) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy) && (dx > 0) === menuOpen) toggleMenu();
+  }
+  const trigger = useRef(null);
+  const close = useRef(null);
+  useEffect(() => {
+    if (!menuOpen || !patient) return;
+    const desktop = window.matchMedia("(min-width:1025px)");
+    const resize = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener("change",resize);
+    const previous = document.body.style.overflow;
+    const button = trigger.current;
+    document.body.style.overflow = "hidden";
+    close.current?.focus();
+    const dismiss = e => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", dismiss);
+    return () => {
+      window.removeEventListener("keydown", dismiss);
+      desktop.removeEventListener("change",resize);
+      document.body.style.overflow = previous;
+      button?.focus({preventScroll:true});
+    };
+  }, [menuOpen,patient]);
   const phone = emergency?.phone?.replace(/[\s().-]/g, "") || "";
   const canDial = /^\+?\d+$/.test(phone);
   const emergencyIcon = emergency && <><WorkspaceIcon name="phone" size={24} /><span><strong>{emergency.title}</strong><small>{canDial ? emergency.callLabel : emergency.setupLabel}</small></span></>;
   return (
-    <div className="workspace" data-role={user.role}>
-      <header className="workspace-header">
-        <button className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={() => { if (!menuOpen) emergency?.onMenuOpen?.(); setMenuOpen(!menuOpen); }}><WorkspaceIcon name="menu" /></button>
+    <div className="workspace" data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
+      onTouchCancel={() => { swipe.current = null; }}>
+      <header className="workspace-header" inert={patient && menuOpen}>
+        <button ref={trigger} className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={toggleMenu}><WorkspaceIcon name="menu" /></button>
         <WorkspaceBrand />
         <div className="workspace-account">
           {languageControl}
@@ -75,10 +121,14 @@ export default function WorkspaceShell({ user, items, languageControl, onLogout,
           <span className="workspace-account-name">{user.name}</span>
         </div>
       </header>
+      {patient && menuOpen && <div className="patient-scrim" onClick={()=>setMenuOpen(false)} />}
       <aside className={`workspace-sidebar${menuOpen ? " is-open" : ""}`}>
+        {patient && <div className="patient-drawer-title"><WorkspaceBrand />
+          <button ref={close} type="button" aria-label="Close menu" onClick={()=>setMenuOpen(false)}><WorkspaceIcon name="cross" size={30}/></button>
+        </div>}
         <nav id="workspace-nav" aria-label="Workspace">
           {items.map(({ id, label, icon, active, onSelect }) => (
-            <button key={id} type="button" aria-current={active ? "page" : undefined} onClick={() => { setMenuOpen(false); onSelect(); }}>
+            <button key={id} data-item={id} type="button" aria-current={active ? "page" : undefined} onClick={() => { setMenuOpen(false); onSelect(); }}>
               <WorkspaceIcon name={icon} /> <span>{label}</span>
             </button>
           ))}
@@ -93,7 +143,13 @@ export default function WorkspaceShell({ user, items, languageControl, onLogout,
           <button className="workspace-logout" onClick={onLogout}><WorkspaceIcon name="exit" /> {logoutLabel}</button>
         </div>
       </aside>
-      <div className="workspace-content">{children}</div>
+      <div className="workspace-content" inert={patient && menuOpen ? true : undefined}>{children}</div>
+      {patient && <nav inert={menuOpen} className="patient-tabs" aria-label="Main">
+        {items.filter(item=>item.id!=="elder").map(({id,icon,label,active,onSelect})=>
+          <button type="button" key={id} aria-current={active?"page":undefined} onClick={onSelect}>
+            <WorkspaceIcon name={icon} size={26}/><span>{label}</span>
+          </button>)}
+      </nav>}
     </div>
   );
 }

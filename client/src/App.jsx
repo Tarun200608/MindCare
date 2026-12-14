@@ -1,25 +1,18 @@
 import { android, watchPush, logoutPush } from "./androidPush";
-import Recall from "./recall/Recall";
 import VoiceNotes from "./components/VoiceNotes";
-import { useState, useRef, useEffect } from "react";
+import { lazy, Suspense, useState, useRef, useEffect } from "react";
 import { API_URL } from "./api";
 import socket from "./socket";
 import CaregiverConnectPatient from "./components/CaregiverConnectPatient";
 import PatientReminderList from "./components/PatientReminderList";
-import CaregiverDashboard from "./components/CaregiverDashboard";
 import ReminderManager from "./components/ReminderManager";
 import PatientReminders from "./components/PatientReminders";
 import PatientProfile from "./components/PatientProfile";
 import CaregiverProfile from "./components/CaregiverProfile";
 import DailyCarePlan from "./components/DailyCarePlan";
-import DailyRoutineRecall from "./components/DailyRoutineRecall";
-import MindPictureActivity from "./components/MindPictureActivities";
-import MemoryGame from "./components/MemoryGame";
-import MindMediaActivity from "./components/MindMediaActivities";
 import { MindActivitiesDashboard } from "./components/MindActivityUI";
 import { syncMindSessions } from "./components/mindActivityServices";
 import MoodCheckIn from "./components/MoodCheckIn";
-import FamilyFamiliarityTraining from "./components/FamilyFamiliarityTraining";
 import ElderConnect from "./components/ElderConnect";
 import ElderMessages from "./components/ElderMessages";
 import Login from "./components/Login";
@@ -33,6 +26,14 @@ import "./Workspace.css";
 import "./CaregiverTypography.css";
 import { sendWanderingNotification, sendSafetyNotice } from "./emergencyNotifications";
 import { getUIText, normalizeUILanguage } from "./uiTranslations";
+
+import Recall from "./recall/Recall";
+const CaregiverDashboard = lazy(() => import("./components/CaregiverDashboard"));
+const DailyRoutineRecall = lazy(() => import("./components/DailyRoutineRecall"));
+import MindPictureActivity from "./components/MindPictureActivities";
+const MemoryGame = lazy(() => import("./components/MemoryGame"));
+import MindMediaActivity from "./components/MindMediaActivities";
+import FamilyFamiliarityTraining from "./components/FamilyFamiliarityTraining";
 
 function App() {
   const [autoVoice, setAutoVoice] = useState(() => localStorage.getItem("mindcare.autoVoice") !== "off");
@@ -363,14 +364,14 @@ function App() {
         onSetup: () => navigatePatient(setShowProfile),
       } : null}
     >
-      {isPatient ? <PatientGuide key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
+      {isPatient ? <PatientGuide showShortcuts={!showElderMessages} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
         phone={emergencyContact?.patientId===user.patientId?emergencyContact.phone:null}
-        onMessages={()=>navigatePatient(setShowElderMessages)}>{view}</PatientGuide> : <>
+        onMessages={()=>navigatePatient(setShowElderMessages)}><Suspense fallback={<p role="status">{uiT("loading")}</p>}>{view}</Suspense></PatientGuide> : <>
         {safetyMessage && <div className="safety-toast" role="status">{safetyMessage}
           <button onClick={()=>navigateCaregiver("safety")}>{uiT("patientSafety")}</button>
           <button onClick={()=>setSafetyMessage("")}>{uiT("close")}</button>
         </div>}
-        {view}
+        <Suspense fallback={<p role="status">{uiT("loading")}</p>}>{view}</Suspense>
       </>}
       <ElderConnect visible={isPatient && showElderConnect} callControl={elderCallControl} searchQuery={elderSearch} onSearchChange={setElderSearch} onMessage={(contactId) => {
         navigatePatient(setShowElderMessages);

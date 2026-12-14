@@ -264,3 +264,60 @@
 @media (max-width: 1000px) {
   .elder-conversation-grid { grid-template-columns: 1fr; }
 }
+
+/* Modal top layer keeps the call above navigation and message dialogs. */
+body:has(.elder-call-overlay[open]) {overflow:hidden}
+dialog.elder-call-overlay {
+  width:100%;height:100dvh;max-width:none;max-height:none;
+  margin:0;border:0;color:#132922;box-sizing:border-box;
+}
+dialog.elder-call-overlay:not([open]) {display:none}
+.elder-call-overlay::backdrop {background:#062c25}
+.call-duration {display:block;font:600 24px/1.3 system-ui;font-variant-numeric:tabular-nums;margin:0 auto 14px}
+.call-portrait {display:none}
+.elder-call-dialog button.elder-end {background:#c61330;color:white;border-color:#c61330}
+.elder-end svg {transform:rotate(135deg)}
+@media(max-width:1024px), (pointer:coarse) {
+  dialog.elder-call-overlay {display:block;padding:0;background:#003c35;color:white}
+  .elder-call-overlay .elder-call-dialog {
+    box-sizing:border-box;position:relative;isolation:isolate;width:100%;height:100%;border-radius:0;
+    background:radial-gradient(ellipse at 50% 20%,#137563,#044a3f 49%,#032828);
+    padding:calc(22px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+  }
+  .elder-call-overlay .elder-call-dialog > * {flex:none}
+  .elder-call-overlay .elder-call-dialog h2 {font-size:clamp(22px,4.5vw,32px);color:#fff;overflow-wrap:anywhere}
+  .elder-call-overlay .elder-call-dialog p {color:#effff9;font-size:20px;margin:0;overflow-wrap:anywhere}
+  .call-portrait {
+    margin:auto 0 20px;display:grid;place-items:center;background:#d6f6e7;color:#00624d;
+    width:clamp(88px,20vmin,164px);aspect-ratio:1;border-radius:50%;font-size:clamp(42px,10vmin,72px);
+    font-weight:750;box-shadow:0 0 0 12px #ffffff14,0 0 0 26px #ffffff0a
+  }
+  .elder-call-overlay .elder-call-dialog>div:not(.elder-video-stage) {margin-top:auto;gap:14px;width:100%;padding-top:12px}
+  .elder-call-overlay .elder-call-dialog button {
+    min-height:58px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-size:18px;font-weight:700;border-radius:32px;padding:12px 22px;
+  }
+  .elder-call-overlay .elder-call-dialog .workspace-primary:not(.elder-end) {background:#008957;border:1px solid #57d19d}
+  .elder-call-overlay[data-phase=ended] h2 {margin-top:auto}
+  .elder-call-overlay[data-phase=ended] button {margin-bottom:auto}
+  .elder-call-overlay[data-mode=video]:is([data-phase=connected],[data-phase=connecting],[data-phase=calling]) .call-portrait {display:none}
+  .elder-call-dialog .elder-video-stage:not([hidden]) {
+    position:absolute;inset:0;margin:0;border-radius:0;z-index:-1;background:#082a27
+  }
+  .elder-video-stage::after {content:"";position:absolute;inset:0;background:linear-gradient(#001813db,transparent 32%,transparent 67%,#00140fd9);pointer-events:none}
+  .elder-video-stage .elder-remote-video {width:100%;height:100%;max-height:none;object-fit:cover}
+  .elder-video-stage .elder-local-video {
+    right:16px;bottom:calc(116px + env(safe-area-inset-bottom));width:min(28vw,155px);
+    height:min(35dvh,210px);object-fit:cover;border:2px solid #ffffffbd;border-radius:18px;z-index:1
+  }
+  .elder-call-overlay[data-phase=calling] .elder-local-video {inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:0}
+  .elder-call-overlay[data-phase=calling] .elder-video-stage::after {z-index:1}
+  .elder-call-overlay[data-mode=video] :is(h2,p,.call-duration) {text-shadow:0 1px 6px #001915}
+}
+@media(max-height:470px) {
+  .elder-call-dialog .call-portrait {display:none}
+  .elder-call-overlay .elder-call-dialog {padding-block:12px;gap:5px}
+  .elder-call-dialog .elder-video-stage .elder-local-video {bottom:12px;width:18vw}
+  .elder-call-overlay[data-phase=calling] .elder-video-stage .elder-local-video {width:100%}
+}

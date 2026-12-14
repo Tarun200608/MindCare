@@ -1,9 +1,31 @@
 const pending = new Map();
-function finish(id) {
+const ElderMessage = require("../models/ElderMessage");
+
+// Use the authenticated caller and the authorized peer, never client-supplied history.
+function participant(side, key) {
+  return key.startsWith("caregiver-")
+    ? { [side + "CaregiverId"]: key.slice("caregiver-".length) }
+    : { [side + "PatientId"]: key };
+}
+
+async function saveCall(ring, outcome) {
+  const {io, from, to, target, invite} = ring;
+  const source = invite.caller.patientId;
+  await ElderMessage.create({
+    ...participant("sender",source), ...participant("receiver",target),
+    type:"call", call:{mode:invite.mode,outcome},
+  });
+  io.to("user:"+from).emit("elder-call:history",{fromPatientId:target});
+  io.to("user:"+to).emit("elder-call:history",{fromPatientId:source});
+}
+
+function finish(id, outcome="missed") {
   const ring = pending.get(id);
   if (!ring) return;
   pending.delete(id);
   clearTimeout(ring.timer);
+  saveCall(ring,outcome).catch(error=>console.error("Could not store call history",error.name));
+  if (!ring.notify) return;
   push.send([ring.to], {kind:"cancel",id}, 35).catch(()=>{});
 }
 
@@ -158,16 +180,18 @@ const setupSocketServer = (io) => {
         const person = caregiver ? user : await Patient.findById(user.patientId).select("name");
         const caller = {name:person?.name || user.name,patientId:caregiver ? "caregiver-"+me : String(user.patientId)};
         let signal = {...payload,caller};
-        if (eventName === "elder-call-request" && !String(payload.targetPatientId).startsWith("caregiver-")) {
+        if (eventName === "elder-call-request") {
+          const target = String(payload.targetPatientId);
+          const notify = !target.startsWith("caregiver-");
           if (!socket.connected || [...pending.values()].some(r=>r.to===to || r.from===me))
             return acknowledgement?.({ok:false,message:"Call unavailable."});
           const inviteId = require("node:crypto").randomUUID();
           const expires = Date.now()+30000;
           const mode = payload.mode==="video" ? "video" : "audio";
           signal = {caller,mode,inviteId,expires};
-          pending.set(inviteId,{from:me,to,socket:socket.id,invite:signal,timer:setTimeout(()=>finish(inviteId),30000)});
-          const sent = push.send([to],{kind:"call",id:inviteId,mode,expires:String(expires)},30).catch(()=>false);
-          if (!online && (!await sent || !pending.has(inviteId))) {
+          pending.set(inviteId,{io,target,notify,from:me,to,socket:socket.id,invite:signal,timer:setTimeout(()=>finish(inviteId),30000)});
+          const sent = notify && push.send([to],{kind:"call",id:inviteId,mode,expires:String(expires)},30).catch(()=>false);
+          if (!online && !await sent) {
             finish(inviteId);
             return acknowledgement?.({ok:false,message:"The other person is offline."});
           }
@@ -177,7 +201,7 @@ const setupSocketServer = (io) => {
               (eventName==="elder-call-ended" && r.from===me && r.to===to));
             if (payload.inviteId && match?.[0]!==payload.inviteId)
               return acknowledgement?.({ok:false,message:"Call expired."});
-            if (match) finish(match[0]);
+            if (match) finish(match[0],eventName==="elder-call-accepted" ? "answered" : "missed");
           }
           if (!online) return acknowledgement?.({ok:false,message:"The other person is offline."});
         }

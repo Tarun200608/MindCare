@@ -1,5 +1,5 @@
 import { postAlert } from "../androidPush";
-import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { API_URL } from "../api";
 import { socket } from "../socket";
 import { getUIText } from "../uiTranslations";
@@ -12,6 +12,36 @@ const copy = {
   "hi-IN": { title:"वरिष्ठ संपर्क", back:"वापस", find:"किसी वरिष्ठ को खोजें", code:"रोगी कोड", search:"खोजें", send:"कनेक्शन अनुरोध भेजें", requests:"कनेक्शन अनुरोध", connections:"मेरे वरिष्ठ संपर्क", accept:"स्वीकार करें", reject:"अस्वीकार करें", noneRequests:"कोई कनेक्शन अनुरोध नहीं", noneConnections:"अभी कोई वरिष्ठ संपर्क नहीं", connected:"जुड़े हुए", call:"ऑडियो कॉल", calling:"कॉल हो रही है…", incoming:"आने वाली कॉल", acceptCall:"कॉल स्वीकार करें", rejectCall:"कॉल अस्वीकार करें", mute:"म्यूट", unmute:"अनम्यूट", end:"कॉल समाप्त करें", ended:"कॉल समाप्त हुई", failed:"कॉल कनेक्ट नहीं हो सकी।", connecting:"कनेक्ट हो रहा है…", inCall:"कनेक्टेड", offline:"ऑडियो कॉल के लिए इंटरनेट चाहिए।", close:"बंद करें", age:"आयु", language:"भाषा", remove:"हटाएं" },
   "te-IN": { title:"వృద్ధుల అనుసంధానం", back:"వెనుకకు", find:"వృద్ధుడిని కనుగొనండి", code:"రోగి కోడ్", search:"వెతకండి", send:"కనెక్షన్ అభ్యర్థన పంపండి", requests:"కనెక్షన్ అభ్యర్థనలు", connections:"నా వృద్ధుల కనెక్షన్లు", accept:"అంగీకరించండి", reject:"తిరస్కరించండి", noneRequests:"కనెక్షన్ అభ్యర్థనలు లేవు", noneConnections:"ఇంకా వృద్ధుల కనెక్షన్లు లేవు", connected:"కనెక్ట్ అయ్యారు", call:"ఆడియో కాల్", calling:"కాలింగ్…", incoming:"వచ్చే కాల్", acceptCall:"కాల్ అంగీకరించండి", rejectCall:"కాల్ తిరస్కరించండి", mute:"మ్యూట్", unmute:"అన్‌మ్యూట్", end:"కాల్ ముగించండి", ended:"కాల్ ముగిసింది", failed:"కాల్ కనెక్ట్ కాలేదు.", connecting:"కనెక్ట్ అవుతోంది…", inCall:"కనెక్ట్ అయ్యారు", offline:"ఆడియో కాల్‌కు ఇంటర్నెట్ అవసరం.", close:"మూసివేయండి", age:"వయస్సు", language:"భాష", remove:"తొలగించండి" },
 };
+
+function CallTimer({ since }) {
+  const [seconds,setSeconds] = useState(0);
+  useEffect(()=>{
+    const tick=()=>setSeconds(Math.max(0,Math.floor((Date.now()-since)/1000)));
+    tick();
+    const timer=window.setInterval(tick,500);
+    document.addEventListener("visibilitychange",tick);
+    return ()=>{
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange",tick);
+    };
+  },[since]);
+  const parts=[Math.floor(seconds/60)%60,seconds%60];
+  if(seconds>=3600) parts.unshift(Math.floor(seconds/3600));
+  return <time role="timer" className="call-duration">{parts.map(v=>String(v).padStart(2,"0")).join(":")}</time>;
+}
+
+function CallSurface({ call, children }) {
+  const surface=useRef(null);
+  useLayoutEffect(()=>{
+    const dialog=surface.current;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[]);
+  return <dialog ref={surface} className="elder-call-overlay" data-phase={call.phase}
+    data-mode={call.mode} aria-labelledby="elder-call-title" onCancel={event=>event.preventDefault()}>
+    {children}
+  </dialog>;
+}
 
 export default function ElderConnect({ visible, searchQuery, onSearchChange, onMessage, callControl, language = "en-IN" }) {
   const t = copy[language] || copy["en-IN"];
@@ -153,7 +183,7 @@ export default function ElderConnect({ visible, searchQuery, onSearchChange, onM
     };
     pc.onconnectionstatechange = () => {
       if (peer.current !== pc) return;
-      if (pc.connectionState === "connected") updateCall({ ...callRef.current, phase: "connected" });
+      if (pc.connectionState === "connected") updateCall({ ...callRef.current, phase: "connected", connectedAt:callRef.current.connectedAt ?? Date.now() });
       if (pc.connectionState === "failed") cleanup(t.failed);
     };
     return pc;
@@ -461,20 +491,24 @@ export default function ElderConnect({ visible, searchQuery, onSearchChange, onM
         </main>
       )}
       {call && (
-        <div className="elder-call-overlay" role="dialog" aria-modal="true" aria-labelledby="elder-call-title">
+        <CallSurface call={call}>
           <div className="elder-call-dialog">
+            {call.phase!=="ended" && <span className="call-portrait" aria-hidden="true">
+              {call.name?.trim()?.[0]?.toUpperCase() || <WorkspaceIcon name="person" size={60}/>}
+            </span>}
             <h2 id="elder-call-title">{call.phase === "incoming" ? t.incoming : call.phase === "calling" ? t.calling : ["preparing", "connecting"].includes(call.phase) ? t.connecting : call.phase === "connected" ? t.inCall : call.message || t.ended}</h2>
             {call.phase !== "ended" && <p>{call.name} · {ui(call.mode === "video" ? "elderVideoCall" : "elderAudioCall")}</p>}
+            {call.phase==="connected" && <CallTimer since={call.connectedAt}/>}
             {call.mode === "video" && <div className="elder-video-stage" hidden={call.phase === "incoming"}>
               <video className="elder-remote-video" ref={remoteVideo} autoPlay playsInline />
               <video className="elder-local-video" ref={localVideo} autoPlay playsInline muted />
             </div>}
             {call.phase === "incoming" && <div>
-              <button className="workspace-primary" onClick={acceptCall}>{t.acceptCall}</button>
-              <button className="workspace-outline" onClick={() => {
+              <button className="workspace-primary" onClick={acceptCall}><WorkspaceIcon name={call.mode==="video"?"video":"phone"}/>{t.acceptCall}</button>
+              <button className="workspace-outline elder-end" onClick={() => {
                 emit("elder-call-rejected", { targetPatientId: call.targetPatientId });
                 cleanup(t.ended);
-              }}>{t.rejectCall}</button>
+              }}><WorkspaceIcon name="phone"/>{t.rejectCall}</button>
             </div>}
             {["preparing", "calling", "connecting", "connected"].includes(call.phase) && <div>
               {playbackBlocked && <button className="workspace-outline" onClick={playRemoteAudio}>Play call media</button>}
@@ -483,7 +517,7 @@ export default function ElderConnect({ visible, searchQuery, onSearchChange, onM
             </div>}
             {call.phase === "ended" && <button className="workspace-outline" onClick={() => cleanup()}>{t.close}</button>}
           </div>
-        </div>
+        </CallSurface>
       )}
     </>
   );

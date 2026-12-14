@@ -13,7 +13,7 @@ const phoneNumber=value=>{
   const number=value?.replace(/[\s().-]/g,"");
   return /^\+?\d{7,15}$/.test(number)?number:null;
 };
-export default function PatientGuide({id,language,onMessages,phone,children,homeAction}){
+export default function PatientGuide({showShortcuts=true,id,language,onMessages,phone,children,homeAction}){
   const {state,reload,fault}=useSafety(id);
   const w=words(language),t=k=>getUIText(language,k);
   const audio=useMindAudio(language,id);
@@ -117,10 +117,10 @@ export default function PatientGuide({id,language,onMessages,phone,children,home
       enabled={Boolean(state?.safeZone?.enabled)}
       onFix={report} onError={reload}/>
     <div className="guide">
-      <nav className="mobile-safety" aria-label={t("patientSafety")}>
+      {showShortcuts && <nav className="mobile-safety" aria-label={t("patientSafety")}>
         <button aria-label={w("takeHome")} onClick={navigate}><Icon name="home" size={30}/></button>
         <button aria-label={w("emergency")} onClick={emergency}><Icon name="phone" size={27}/></button>
-      </nav>
+      </nav>}
       {(incident||status)&&<section ref={panel} className={"quick-home"+(incident?" guide-warning":"")} aria-labelledby="take-home-heading">
         <svg viewBox="0 0 128 128" aria-hidden="true" className="home-picture">
           <circle cx="64" cy="64" r="63" fill="#c6eedc"/>

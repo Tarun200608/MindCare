@@ -49,7 +49,7 @@ const acceptedPeer = async (owner, key) => {
 };
 const saveAudio = (file) => { fs.mkdirSync(audioDirectory, { recursive: true }); const extension = file.mimetype.includes("ogg") ? ".ogg" : file.mimetype.includes("mp4") ? ".m4a" : ".webm"; const filename = `${crypto.randomUUID()}${extension}`; fs.writeFileSync(path.join(audioDirectory, filename), file.buffer); return filename; };
 const isParticipant = (message, direction, owner) => String(message[participantField(direction, owner.role)]) === String(owner.id);
-const messageView = (message, owner) => ({ id: message._id, type: message.type, text: message.text, createdAt: message.createdAt, mine: isParticipant(message, "sender", owner), audioUrl: message.type === "audio" ? `/api/elder-messages/audio/${message._id}` : null, durationMs: message.audio?.durationMs, waveform: message.audio?.waveform });
+const messageView = (message, owner) => ({ id: message._id, type: message.type, call: message.type === "call" ? message.call : undefined, text: message.text, createdAt: message.createdAt, mine: isParticipant(message, "sender", owner), audioUrl: message.type === "audio" ? `/api/elder-messages/audio/${message._id}` : null, durationMs: message.audio?.durationMs, waveform: message.audio?.waveform });
 
 const parseWaveform = (value) => {
   if (typeof value !== "string" || value.length > 1024) return;
@@ -90,7 +90,7 @@ router.get("/connections", async (req, res) => {
       _id: { $cond: [{ $eq: [ownerSender, owner.id] },
         { patient: "$receiverPatientId", caregiver: "$receiverCaregiverId" },
         { patient: "$senderPatientId", caregiver: "$senderCaregiverId" }] },
-      latest: { $first: { type: "$type", text: "$text", createdAt: "$createdAt", durationMs: "$audio.durationMs" } },
+      latest: { $first: { type: "$type", call: "$call", text: "$text", createdAt: "$createdAt", durationMs: "$audio.durationMs" } },
     } },
   ]) : [];
   const previews = new Map(recent.map((row) => [

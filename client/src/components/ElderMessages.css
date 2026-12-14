@@ -109,3 +109,16 @@
   .elder-messages-page .elder-messages-layout > .elder-thread { height: clamp(400px, 64svh, 640px); }
   .message-list article { max-width: 90%; }
 }
+
+.chat-call-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #006449;
+  font-weight: 650;
+  white-space: normal;
+  line-height: 1.35;
+}
+.chat-call-summary svg { flex: none; }
+.chat-call-summary[data-missed=true] { color: #b0182e; }
+.message-list .chat-call-summary { padding-block: 4px; }

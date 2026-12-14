@@ -1,0 +1,191 @@
+.patient-tabs,.patient-drawer-title,.patient-scrim,.thread-return {display:none}
+@media (max-width:1024px) {
+  .workspace[data-role=patient] {
+    --workspace-header-height:64px;
+    --tabs:calc(82px + env(safe-area-inset-bottom));
+    --care-teal:#006947;
+    --care-ink:#0a1727;
+    --care-muted:#314455;
+    --care-border:#d1e0e1;
+    --lift:0 3px 9px #143c3510;
+    background:linear-gradient(125deg,#f8fbf8,#f1f8f7);
+    grid-template-columns:minmax(0,1fr);
+  }
+  .workspace[data-role=patient] .workspace-header {
+    background:linear-gradient(105deg,#00614b,#004838);
+    padding:8px clamp(8px,3vw,28px);gap:clamp(5px,2vw,18px)
+  }
+  [data-role=patient] .workspace-menu {display:flex;min-width:36px;padding:4px}
+  [data-role=patient] .workspace-header .workspace-brand {font-size:clamp(17px,4.7vw,27px);gap:5px}
+  [data-role=patient] .workspace-brand svg {width:1.48em;height:1.48em}
+  [data-role=patient] .workspace-account {gap:8px}
+  [data-role=patient] :is(.workspace-account-name,.dashboard-language-selector>span) {display:none}
+  [data-role=patient] .workspace-account select {border-radius:13px;font-size:15px;min-height:40px}
+  .workspace[data-role=patient] .workspace-content {padding-bottom:calc(var(--tabs) + 12px);min-width:0}
+  .patient-tabs {
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;
+    height:var(--tabs);background:#fffffff7;z-index:95;border-top:1px solid #dce9e6;
+    padding:5px 5px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -3px 18px #12393408
+  }
+  .patient-tabs button {
+    display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;
+    background:transparent;border:none;color:#102030;font:inherit;font-size:clamp(11px,3vw,16px);
+    line-height:1.1;border-radius:15px;padding:3px 1px;overflow-wrap:anywhere
+  }
+  .patient-tabs svg {color:#006444;flex:none}
+  .patient-tabs button[aria-current] {background:#e1f7e9;color:#005136;font-weight:750}
+  [data-role=patient] .workspace-sidebar.is-open, .patient-scrim {touch-action:pan-y pinch-zoom}
+  .patient-scrim {display:block;position:fixed;inset:0;background:#06181680;z-index:150}
+  [data-role=patient] .workspace-sidebar {display:none}
+  [data-role=patient] .workspace-sidebar.is-open {
+    display:flex;position:fixed;inset:0 auto 0 0;z-index:151;
+    width:min(78vw,660px);height:100dvh;max-height:100dvh;justify-content:flex-start;overflow:auto;background:linear-gradient(155deg,#00604d,#003e32);
+    border-radius:0 24px 24px 0;padding:clamp(14px,3vw,28px);gap:16px
+  }
+  .patient-drawer-title {display:flex;align-items:center;justify-content:space-between;margin:12px 0 24px}
+  .patient-drawer-title .workspace-brand {font-size:clamp(22px,5vw,32px)}
+  .workspace-sidebar .patient-drawer-title button {width:44px;padding:6px}
+  [data-role=patient] .workspace-sidebar nav button:not([data-item=elder]) {display:none}
+  [data-role=patient] .workspace-sidebar-actions {margin:0;gap:16px}
+  [data-role=patient] .workspace-sidebar :is(nav button,.workspace-sidebar-actions>*) {
+    font-size:clamp(18px,4vw,25px);line-height:1.15;font-weight:700;
+    min-height:68px;border:1px solid #ffffff80;border-radius:17px;padding:14px;gap:14px
+  }
+  [data-role=patient] .workspace-sidebar .workspace-emergency {background:#c30a21}
+  [data-role=patient] .workspace-sidebar .sidebar-home {background:#d5f9e3;color:#00563e}
+  [data-role=patient] .guide .mobile-safety {
+    display:flex;position:fixed;left:auto;right:10px;bottom:calc(var(--tabs) + 8px);
+    flex-direction:column;gap:6px;z-index:75
+  }
+  [data-role=patient] .guide .mobile-safety button {
+    display:grid;place-items:center;min-width:48px;min-height:48px;width:clamp(48px,8vw,64px);
+    height:clamp(48px,8vw,64px);border-radius:15px;background:#006449;color:white;
+    box-shadow:0 3px 7px #12362b36;border:2px solid white;padding:6px
+  }
+  [data-role=patient] .guide .mobile-safety button:last-child {background:#d40923}
+  .patient-workspace-home {padding:14px clamp(12px,2.5vw,24px) 110px}
+  .patient-workspace-greeting {position:relative;isolation:isolate;margin-bottom:14px}
+  .patient-workspace-greeting:after {
+    content:"";position:absolute;right:0;bottom:-14px;width:22%;height:100%;z-index:-1;
+    background: url("./assets/sprig.svg") right bottom/contain no-repeat
+  }
+  .patient-workspace-greeting h1 {color:#00543e;font-size:clamp(28px,5vw,46px);letter-spacing:-.035em}
+  .patient-workspace-greeting p {font-size:clamp(15px,2.5vw,20px);max-width:80%}
+  .patient-workspace-greeting .workspace-date {display:none}
+  .workspace-home-tools .patient-code-card {border-radius:17px;padding:12px 16px}
+  .workspace-home-tools .patient-code-row .workspace-outline {background:#e0f5eb;color:#00583e;border:0}
+  .patient-day {gap:12px}
+  .workspace .patient-day>section {min-width:0;box-shadow:var(--lift);padding:14px}
+  .patient-day>section>header h2 {font-size:clamp(19px,2.45vw,24px);letter-spacing:-.03em}
+  .patient-day .daily-care-items {gap:7px}
+  .patient-day .daily-care-items article {background:#eff8f2;border-radius:13px;min-height:52px;padding:8px}
+  .patient-workspace-home .workspace-primary {background:linear-gradient(#00805c,#006147);border-radius:12px}
+  .mind-dashboard .mind-welcome {justify-content:flex-start;background:linear-gradient(115deg,#e6f8e9,#d3f2e8);padding:14px;gap:12px}
+  .mind-welcome>svg {color:#007052;width:clamp(36px,7vw,60px)}
+  .mind-welcome>div {flex:1 1 70%}
+  .mind-welcome p {font-size:15px;margin:3px 0}
+  .mind-welcome p:first-child {font-weight:700;color:#257039}
+  .mind-welcome #mind-dashboard-title {font-size:clamp(22px,4vw,36px);line-height:1.1;letter-spacing:-.04em}
+  .mind-dashboard .mind-card-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-auto-rows:auto}
+  .mind-dashboard .mind-activity-card[data-activity] {
+    min-width:0;padding:7px;border-radius:18px;box-shadow:var(--lift);
+    background:linear-gradient(var(--pastel),white);border:1px solid color-mix(in srgb,var(--pastel),#52625d 17%)
+  }
+  .activity-story .activity-art {border-radius:13px}
+  .mind-dashboard .activity-story h3 {margin:9px 4px 5px;font-size:clamp(17px,3vw,24px);line-height:1.12}
+  .mind-dashboard .activity-story p {margin:0 4px 10px;font-size:clamp(14px,2vw,17px);line-height:1.3}
+  .mind-dashboard [data-activity] .workspace-primary {margin:3px;min-height:44px;padding:6px;font-size:17px}
+}
+@media(min-width:800px) and (max-width:1024px){
+  .patient-workspace-home :is(.patient-day,.mind-card-grid){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .patient-day>section>header {gap:7px;overflow-wrap:anywhere}
+  .patient-day .daily-care-items article {grid-template-columns:22px minmax(0,1fr)}
+  .patient-day .daily-care-items button {grid-column:2}
+  .patient-day>section>.workspace-plan-header {grid-template-columns:auto minmax(0,1fr)}
+  .patient-day .workspace-plan-progress {grid-column:1/-1}
+  .patient-day>section>header .workspace-activity-icon {width:38px;height:38px;flex-shrink:0}
+}
+@media(max-width:350px){.mind-dashboard .mind-card-grid {grid-template-columns:1fr}}
+.chat-day {align-self:center;background:#e9eff0;padding:6px 16px;border-radius:24px;font-size:14px;text-transform:capitalize}
+@media(max-width:1024px){
+  .workspace[data-role=patient] .workspace-content:has(.elder-messages-page) {padding-bottom:var(--tabs)}
+  .workspace .elder-messages-page {height:auto;padding:16px 14px 12px;gap:16px}
+  .elder-messages-page .elder-messages-heading {order:-1;padding:4px;min-height:0;background:none}
+  .elder-messages-page .elder-page-search {width:100%;border-radius:15px;min-height:48px}
+  .elder-messages-page .elder-messages-layout {display:block;overflow:visible}
+  .workspace .elder-messages-layout>.elder-contacts {
+    background:transparent;display:flex;flex-direction:column;padding:0;max-height:none;
+    height:auto;overflow:visible;gap:12px;border:none;box-shadow:none
+  }
+  .elder-contacts>.elder-panel-heading {order:1;margin:6px 0;padding:0;border:0}
+  .elder-contacts>.elder-panel-heading h2 {display:none}
+  .elder-contacts>.elder-panel-heading button {width:100%;justify-content:center;min-height:54px;font-size:19px;border-radius:14px}
+  .elder-messages-layout .elder-contacts button.elder-contact {
+    margin:0;background:white;border-radius:17px;padding:14px;display:flex;align-items:center;
+    gap:10px;min-height:98px;box-shadow:0 3px 7px #16362b0e
+  }
+  .elder-messages-layout .elder-contacts button.elder-contact.selected {background:#e2f6ed;border-color:#76bba5}
+  .elder-conversation-name {display:block}
+  .elder-conversation-name strong {font-size:20px}
+  .elder-conversation-name small span {display:none}
+  .elder-conversation-preview small {font-size:15px;line-height:1.45}
+  .elder-contact .elder-avatar {width:clamp(50px,14vw,72px);height:clamp(50px,14vw,72px)}
+  .elder-contact time {font-size:13px}
+  .elder-contact time:after {content:"\203a";display:block;text-align:right;font-size:28px;color:#14212b}
+  .elder-messages-page[data-thread=false] .elder-messages-layout>.elder-thread,
+  .workspace .elder-messages-page[data-thread=true] :is(.elder-page-search,.elder-messages-heading,.elder-contacts){display:none}
+  .workspace .elder-messages-page[data-thread=true] {padding:0;gap:0}
+  .workspace .elder-messages-page[data-thread=true] .elder-thread {
+    height:max(350px,calc(100dvh - var(--workspace-header-height) - var(--tabs,0px)));
+    border:0;background:transparent;box-shadow:none;border-radius:0
+  }
+  .elder-messages-page .elder-thread .elder-thread-header {gap:8px;padding:6px 12px 12px}
+  .elder-thread .elder-thread-header .thread-return {min-height:36px;height:36px;
+    display:block;flex:0 0 100%;text-align:left;border:none;background:none;
+    font-size:25px;line-height:34px;color:#00553e;padding:0
+  }
+  .elder-thread-header .elder-thread-contact {flex:1;min-width:58px}
+  .elder-thread-header .elder-thread-contact h2 {font-size:19px;overflow-wrap:anywhere}
+  .elder-thread-header .elder-thread-actions {margin-left:auto;align-items:center;gap:5px}
+  .elder-thread-header .elder-thread-actions button {
+    color:#0c1c24;background:white;flex-direction:column;gap:3px;font-size:13px;
+    padding:8px 6px;border:1px solid #d7e5e2;border-radius:14px;box-shadow:0 3px 6px #183d3515
+  }
+  .elder-thread-actions button svg {color:#006744;width:24px;height:24px}
+  .elder-thread-actions button:last-child {min-width:34px;font-size:22px}
+  .elder-thread .message-list {padding:14px;gap:13px}
+  .elder-thread .message-list article {border:1px solid #dce8e6;border-radius:17px;background:white;padding:12px 15px;box-shadow:0 3px 7px #0b352811}
+  .elder-thread .message-list article.mine {background:#e3f9ec}
+  .elder-thread .message-list article small {font-size:12px}
+  .elder-thread .elder-compose {background:white;border:1px solid #dae5e5;border-radius:19px;padding:8px}
+  .elder-thread .elder-compose button {border-radius:14px;min-width:48px;justify-content:center}
+  .elder-compose .elder-record:not(.active) span {display:none}
+  .elder-messages-page .elder-compose input {border-radius:14px;min-height:48px;font-size:16px}
+}
+@media(max-width:1024px) and (max-height:610px){
+  .workspace .elder-messages-page[data-thread=true] .elder-thread {height:max(270px,calc(100dvh - var(--workspace-header-height) - var(--tabs,0px)))}
+}
+
+@media(max-width:1024px){
+  .workspace[data-role=patient] .workspace-sidebar.is-open {min-height:100dvh}
+  .workspace[data-role=patient] .workspace-sidebar nav {flex:none}
+  .workspace[data-role=patient] .workspace-sidebar-actions {flex:none}
+}
+@media(min-width:1025px){.mind-welcome>svg{display:none}}
+
+.elder-thread .elder-compose button.chat-attach {background:transparent;color:#00684c;min-width:34px;padding:5px}
+.elder-thread .elder-compose input[hidden] {display:none}
+@media(max-width:1024px){
+  .elder-messages-page .elder-thread .elder-compose button.elder-record:not(.active) {background:#006846;color:white}
+  .elder-messages-page .elder-messages-layout {grid-template-columns:minmax(0,1fr)}
+  .elder-messages-page .elder-contacts .elder-panel-heading {display:flex}
+  .elder-messages-page .elder-contact-search input {font-size:16px}
+  .elder-thread .elder-thread-header .elder-avatar {width:clamp(40px,12vw,64px);height:clamp(40px,12vw,64px)}
+  .elder-thread-header .elder-thread-contact small {font-size:14px}
+  .elder-thread-header .elder-thread-actions button {min-height:46px}
+  .elder-thread-header .elder-thread-actions button:last-child {font-size:24px}
+  .elder-messages-page .elder-thread .message-list .text-message {padding:13px 15px;font-size:18px}
+  .elder-thread .elder-thread-header .elder-thread-actions {gap:6px}
+  .elder-messages-page .elder-contacts .elder-contact.selected {background:#e1f7ec}
+  .workspace[data-role=caregiver] .elder-messages-page[data-thread=true] .elder-thread {height:calc(100dvh - var(--workspace-header-height))}
+}

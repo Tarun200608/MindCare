@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
 import './index.css'
 import App from './App.jsx'
+import './PatientMobile.css'
 import { API_URL } from './api'
 import { watchSession } from './watchSession'
 

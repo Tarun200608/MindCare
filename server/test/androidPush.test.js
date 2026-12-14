@@ -19,6 +19,8 @@ test("an offline invitation can only be resumed by the intended connected patien
   t.mock.method(links,"exists",async()=>true);
   t.mock.method(User,"findOne",q=>({select:async()=>({_id:q.role==="caregiver"?caregiver:recipient})}));
   t.mock.method(require("../models/Patient"),"findById",()=>({select:async()=>({name:"Test"})}));
+  const history=[];
+  t.mock.method(require("../models/ElderMessage"),"create",async row=>history.push(row));
   const sent=[];
   t.mock.method(push,"send",async(ids,data)=>{sent.push(data);return true;});
   let connect;
@@ -37,4 +39,14 @@ test("an offline invitation can only be resumed by the intended connected patien
   await to("rejected",{inviteId,targetPatientId:"caregiver-"+caregiver});
   assert.equal((await to("resume",{inviteId})).ok,false);
   assert.equal(sent[1].kind,"cancel");
+  assert.deepEqual(history,[{senderCaregiverId:caregiver,receiverPatientId:patient,
+    type:"call",call:{mode:"video",outcome:"missed"}}]);
+  await from("request",{targetPatientId:patient,mode:"audio"});
+  await to("accepted",{targetPatientId:"caregiver-"+caregiver,inviteId:sent[2].id});
+  await from("ended",{targetPatientId:patient});
+  assert.equal(history.length,2);
+  assert.deepEqual(history[1].call,{mode:"audio",outcome:"answered"});
+  await to("request",{targetPatientId:"caregiver-"+caregiver,mode:"video"});
+  assert.deepEqual(history[2],{senderPatientId:patient,receiverCaregiverId:caregiver,
+    type:"call",call:{mode:"video",outcome:"missed"}});
 });

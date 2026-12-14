@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { API_URL } from "../api";
 import { socket } from "../socket";
@@ -23,8 +23,22 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
   const token = localStorage.getItem("mindset_ner_token");
   const headers = { Authorization: `Bearer ${token}` };
   const [connections, setConnections] = useState([]);
+  const [compact,setCompact] = useState(()=>window.matchMedia("(max-width:1024px)").matches);
+  useEffect(()=>{
+    const layout = window.matchMedia("(max-width:1024px)");
+    const change=()=>setCompact(layout.matches);
+    layout.addEventListener("change",change);
+    return ()=>layout.removeEventListener("change",change);
+  },[]);
+  const [threadOpen,setThreadOpen] = useState(Boolean(initialContactId));
+  function openChat(id) {
+    setContactId(id);
+    setThreadOpen(true);
+    window.scrollTo(0,0);
+  }
   const [contactId, setContactId] = useState(initialContactId);
-  const selected = connections.find((person) => person.id === contactId) || connections[0];
+  const selected = compact && !threadOpen ? null :
+    connections.find(person=>person.id===contactId) || (!compact && connections[0]);
   const selectedId = selected?.id;
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
@@ -44,6 +58,8 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
   const [elapsed, setElapsed] = useState(0);
   const nativeRecording = useRef(false);
   const thread = useRef(null);
+  const followLatest = useRef(true);
+  const audioPicker = useRef(null);
   const profileDialog = useRef(null);
   const newChatDialog = useRef(null);
   const mounted = useRef(false);
@@ -56,7 +72,7 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
     const data = await response.json();
     if (response.ok) {
       setConnections(data.connections || []);
-      setContactId((current) => data.connections?.some((person) => person.id === current) ? current : data.connections?.[0]?.id);
+      // Keep the requested contact stable when the list is reordered by a new message.
     } else setNotice(data.message);
   }, [token]);
 
@@ -77,6 +93,7 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
   const refreshConnections = useCallback(() => loadConnections().catch((error) => setNotice(error.message)), [loadConnections]);
   useEffect(() => { refreshConnections(); }, [refreshConnections]);
   useEffect(() => {
+    followLatest.current = true;
     activeContact.current = selectedId;
     setMessages([]);
     setText("");
@@ -95,11 +112,13 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
       if (selectedId) loadMessages(selectedId);
     };
     socket.on("elder-message:new", refresh);
+    socket.on("elder-call:history", refresh);
     socket.on("connect", reconnect);
     socket.on("caregiverRequest:accepted", refreshConnections);
     window.addEventListener("focus", reconnect);
     return () => {
       socket.off("elder-message:new", refresh);
+      socket.off("elder-call:history", refresh);
       socket.off("connect", reconnect);
       socket.off("caregiverRequest:accepted", refreshConnections);
       window.removeEventListener("focus", reconnect);
@@ -126,8 +145,8 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
   }, [releaseRecordingStream]);
 
   useLayoutEffect(() => {
-    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
-  }, [messages, selectedId]);
+    if (thread.current && followLatest.current) thread.current.scrollTop = thread.current.scrollHeight;
+  }, [messages, selectedId, threadOpen]);
 
   useEffect(() => {
     if (!recording) return;
@@ -187,6 +206,31 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
     });
   };
 
+  async function attachAudio(event) {
+    const file=event.target.files?.[0];
+    event.target.value="";
+    if(!file || !selectedId || busy) return;
+    if(!file.type.startsWith("audio/") || !file.size || file.size>10*1024*1024) {
+      setNotice(t("unableToSendVoiceMessage"));
+      return;
+    }
+    const url=URL.createObjectURL(file);
+    const audio=new Audio();
+    setFinalizing(true);
+    try {
+      await new Promise((resolve,reject)=>{
+        const timeout=setTimeout(reject,8000);
+        audio.onloadedmetadata=()=>{clearTimeout(timeout);resolve();};
+        audio.onerror=()=>{clearTimeout(timeout);reject();};
+        audio.src=url;
+      });
+      recordingDuration.current=Number.isFinite(audio.duration)?Math.round(audio.duration*1000):0;
+      recordingLevels.current=[];
+      prepareDraft(file,file.name,selectedId);
+    } catch { setNotice(t("unableToSendVoiceMessage")); }
+    finally { URL.revokeObjectURL(url);setFinalizing(false); }
+  }
+
   const sendDraft = async () => {
     if (!draft || sending || activeContact.current !== draft.recipientId) return;
     setSending(true);
@@ -202,6 +246,7 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
       if (!response.ok) throw new Error(data.message || t("unableToSendVoiceMessage"));
       if (mounted.current && activeContact.current === draft.recipientId) {
         setDraft(null);
+        followLatest.current = true;
         loadMessages(draft.recipientId);
         refreshConnections();
       }
@@ -220,7 +265,7 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
       const response = await fetch(`${API_URL}/api/elder-messages/text/${selected.id}`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
       const data = await response.json();
       if (activeContact.current !== selected.id) return;
-      if (response.ok) { setText(""); loadMessages(selected.id); refreshConnections(); }
+      if (response.ok) { followLatest.current = true; setText(""); loadMessages(selected.id); refreshConnections(); }
       else setNotice(data.message);
     } catch (error) {
       setNotice(error.message);
@@ -308,6 +353,20 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
   const visibleContacts = connections.filter((person) =>
     person.name.toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language))
   );
+  function callSummary(call) {
+    const video = call?.mode === "video";
+    const missed = call?.outcome === "missed";
+    return <span className="chat-call-summary" data-missed={missed}>
+      <WorkspaceIcon name={video ? "video" : "phone"} size={20}/>
+      <span>{t(video ? "elderVideoCall" : "elderAudioCall")} &middot; {t(missed ? "callMissed" : "callAnswered")}</span>
+    </span>;
+  }
+  const dayLabel=value=>{
+    const date=new Date(value);
+    return date.toDateString()===new Date().toDateString()
+      ? new Intl.RelativeTimeFormat(language,{numeric:"auto"}).format(0,"day")
+      : date.toLocaleDateString(language,{day:"numeric",month:"short",year:"numeric"});
+  };
   const formatTime = (value) => new Date(value).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
   const busy = recording || startingRecording || finalizing || sending || Boolean(draft);
 
@@ -317,8 +376,11 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
         {notice && <p className="message-notice" role="status">{notice}</p>}
         {selected ? <>
           <header className="elder-thread-header">
+            <button type="button" className="thread-return" aria-label={t("back")} disabled={busy} onClick={()=>{activePlayer.current?.pause();setThreadOpen(false);}}>
+              <span aria-hidden="true">&#8592;</span>
+            </button>
             <PatientAvatar className="elder-avatar" patientId={selected.id} name={selected.name} photoUpdatedAt={selected.profilePhotoUpdatedAt} />
-            <div className="elder-thread-contact"><h2>{selected.name}</h2></div>
+            <div className="elder-thread-contact"><h2>{selected.name}</h2>{selected.role==="caregiver" && <small>{t("caregiver")}</small>}</div>
             <div className="elder-thread-actions">
               {onCall && <>
                 <button type="button" className="workspace-outline" disabled={busy} onClick={() => onCall(selected, "video")}><WorkspaceIcon name="video" size={19} />{t("elderVideoCall")}</button>
@@ -332,12 +394,17 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
             <h2 id="elder-profile-name">{selected.name}</h2>
             <form method="dialog"><button type="submit" className="workspace-outline">{t("close")}</button></form>
           </dialog>
-          <div className="message-list" role="log" ref={thread}>
-            {messages.length ? messages.map((message) => (
+          <div className="message-list" role="log" ref={thread} onScroll={({currentTarget:list})=>{
+            followLatest.current = list.scrollHeight - list.clientHeight - list.scrollTop < 64;
+          }}>
+            {messages.length ? messages.map((message,index) => (
+              <Fragment key={message.id}>
+              {(!index || dayLabel(message.createdAt)!==dayLabel(messages[index-1].createdAt)) &&
+                <div className="chat-day">{dayLabel(message.createdAt)}</div>}
               <article className={`${message.mine ? "mine" : "theirs"}${message.type === "text" ? " text-message" : ""}`} key={message.id}>
-                {message.type === "text" ? <p>{message.text}</p> : <VoiceMessagePlayer message={message} language={language} onPlay={startPlayback} onError={setNotice} />}
+                {message.type === "call" ? callSummary(message.call) : message.type === "text" ? <p>{message.text}</p> : <VoiceMessagePlayer message={message} language={language} onPlay={startPlayback} onError={setNotice} />}
                 <small>{new Date(message.createdAt).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" })}</small>
-              </article>
+              </article></Fragment>
             )) : <p className="empty-message">{t("startConversation")}</p>}
           </div>
           {draft ? <div className="elder-voice-draft" role="group" aria-label={t("voiceMessagePreview")}>
@@ -348,6 +415,14 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
               <button type="button" className="workspace-primary" disabled={sending} onClick={sendDraft}><WorkspaceIcon name="send" size={18} />{t(sending ? "sendingVoiceMessage" : "send")}</button>
             </div>
           </div> : <form className="elder-compose" onSubmit={sendText}>
+            {!recording && !text.trim() && <>
+              <input ref={audioPicker} type="file" accept="audio/*" hidden onChange={attachAudio}/>
+              <button type="button" className="chat-attach" disabled={busy} aria-label={t("voiceMessageLabel")} onClick={()=>audioPicker.current.click()}>
+                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M20 11 11 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8"/>
+                </svg>
+              </button>
+            </>}
             {!recording && <input value={text} onChange={(event) => setText(event.target.value)} maxLength="1000" placeholder={t("writeMessage")} aria-label={t("writeMessage")} disabled={sending} />}
             <button type="button" disabled={startingRecording || finalizing || sending} className={recording ? "elder-record active" : "elder-record"}
               onClick={recording ? stopRecording : startRecording} aria-label={t(recording ? "stopToPreviewVoiceMessage" : finalizing ? "voiceMessagePreview" : "recordVoiceMessage")}
@@ -365,7 +440,7 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
   }
 
   return (
-    <main className="elder-messages-page">
+    <main className="elder-messages-page" data-thread={Boolean(threadOpen && selected)}>
       <label className="elder-contact-search elder-page-search">
         <WorkspaceIcon name="search" size={19} />
         <input type="search" aria-label={t("searchConversations")} placeholder={t("searchConversations")} value={query} onChange={(event) => onQueryChange(event.target.value)} />
@@ -374,6 +449,7 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
         <h1><WorkspaceIcon name="message" size={38} />{t("messages")}</h1>
         <p>{t("messagesIntro")}</p>
       </header>
+      {compact && !selected && notice && <p className="message-notice" role="status">{notice}</p>}
       <div className="elder-messages-layout">
         <aside className="elder-contacts">
           <div className="elder-panel-heading">
@@ -381,17 +457,17 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
             <button className="workspace-primary" type="button" disabled={busy} onClick={() => newChatDialog.current.showModal()}><WorkspaceIcon name="plus" size={18} />{t("newChat")}</button>
           </div>
           {visibleContacts.length ? visibleContacts.map((person) => (
-            <button key={person.id} className={selectedId === person.id ? "elder-contact selected" : "elder-contact"} type="button"
-              aria-pressed={selectedId === person.id} disabled={busy} onClick={() => setContactId(person.id)}>
+            <button key={person.id} className={(selectedId || contactId || connections[0]?.id) === person.id ? "elder-contact selected" : "elder-contact"} type="button"
+              aria-pressed={selectedId === person.id} disabled={busy} onClick={() => openChat(person.id)}>
               <PatientAvatar className="elder-avatar" patientId={person.id} name={person.name} photoUpdatedAt={person.profilePhotoUpdatedAt} />
               <span className="elder-conversation-preview">
                 <span className="elder-conversation-name">
                   <strong title={person.name}>{person.name}</strong>
                   {person.role === "caregiver" && <small><span aria-hidden="true"> · </span>{t("caregiver")}</small>}
                 </span>
-                {person.latest && <small>{person.latest.type === "audio" ? <><WorkspaceIcon name="microphone" size={14} /> {t("voiceMessageLabel")}{person.latest.durationMs ? ` (${formatVoiceTime(person.latest.durationMs)})` : ""}</> : person.latest.text}</small>}
+                {person.latest && <small>{person.latest.type === "call" ? callSummary(person.latest.call) : person.latest.type === "audio" ? <><WorkspaceIcon name="microphone" size={14} /> {t("voiceMessageLabel")}{person.latest.durationMs ? ` (${formatVoiceTime(person.latest.durationMs)})` : ""}</> : person.latest.text}</small>}
               </span>
-              {person.latest?.createdAt && <time dateTime={person.latest.createdAt}>{formatTime(person.latest.createdAt)}</time>}
+              {person.latest?.createdAt && <time dateTime={person.latest.createdAt}>{new Date(person.latest.createdAt).toDateString()===new Date().toDateString()?formatTime(person.latest.createdAt):new Date(person.latest.createdAt).toLocaleDateString(language,{day:"numeric",month:"short"})}</time>}
             </button>
           )) : <p className="elder-panel-empty">{t(query ? "elderNoMatchingConnections" : "noConnections")}</p>}
         </aside>
@@ -399,7 +475,7 @@ export default function ElderMessages({ language = "en-IN", initialContactId, qu
       </div>
       <dialog className="elder-profile-dialog elder-new-chat" ref={newChatDialog} aria-label={t("newChat")}>
         <h2>{t("newChat")}</h2>
-        {connections.map((person) => <button key={person.id} type="button" className="workspace-outline" onClick={() => { setContactId(person.id); newChatDialog.current.close(); onQueryChange(""); }}>{person.name}</button>)}
+        {connections.map((person) => <button key={person.id} type="button" className="workspace-outline" onClick={() => { openChat(person.id); newChatDialog.current.close(); onQueryChange(""); }}>{person.name}</button>)}
         {onConnect && <button className="workspace-outline" type="button" onClick={() => { newChatDialog.current.close(); onConnect(); }}>{t("elderAddConnection")}</button>}
         <form method="dialog"><button type="submit" className="workspace-outline">{t("close")}</button></form>
       </dialog>

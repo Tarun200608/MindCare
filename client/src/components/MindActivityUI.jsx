@@ -130,6 +130,7 @@ export function MindActivitiesDashboard({ language, onSelect, patientId, voiceBu
   }
   return <section className="mind-dashboard" aria-labelledby="mind-dashboard-title">
     <div className="mind-welcome">
+      <WorkspaceIcon name="brain" size={54}/>
       <div><p>{mindText("title", language)}</p><h2 id="mind-dashboard-title">{mindText("welcome", language)}</h2><p>{mindText("intro", language)}</p></div>
       <label className="activity-voice-setting">
         <input type="checkbox" role="switch" checked={enabled} onChange={event => {
