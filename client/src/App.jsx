@@ -321,7 +321,6 @@ function App() {
     ["reminders", "bell", "reminders"],
     ["mind", "brain", "cognitiveActivities"],
     ["safety", "shield", "patientSafety"],
-    ["history", "message", "history"],
     ["messages", "message", "messages"],
     ["profile", "person", "profile"],
   ].map(([id, icon, label]) => ({

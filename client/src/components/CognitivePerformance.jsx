@@ -17,7 +17,7 @@ function Heading({ icon, title, subtitle, children }) {
 const symbols = { basket:"\u{1F9FA}", kitchen:"🍲", objects:"🔑", familyFamiliarity:"👪", music:"🎵", memoryLane:"📷" };
 const colors = ["#17a457","#ffda46","#ff8280"];
 
-export default function CognitivePerformance({ sessions, language, range, adherence, risk, statusLabel }) {
+export default function CognitivePerformance({ sessions, language, range, adherence }) {
   const t = key => getUIText(language,key);
   const [all,setAll] = useState(false);
   const [open,setOpen] = useState(null);
@@ -41,12 +41,11 @@ export default function CognitivePerformance({ sessions, language, range, adhere
     ["clock","timeSpent",elapsed(records)],
     ["layers","perfCompleted",completed.length],
     ["calendar","reminderAdherence",adherence?.total ? adherence.adherenceRate + "%" : "—"],
-    ["shield","familyRisk",risk?.sufficientData ? statusLabel(risk.riskLevel) : "—"],
   ];
   return <section className="perf-view">
-    <div className="perf-metrics">{metrics.map(([icon,key,value],index) =>
+    <div className="perf-metrics">{metrics.map(([icon,key,value]) =>
       <article key={key}><span className="perf-icon"><Icon name={icon} size={35}/></span>
-        <div>{t(key)}<strong className={index === 3 ? "risk-value " + risk?.riskLevel?.toLowerCase() : ""}>{value}</strong></div>
+        <div>{t(key)}<strong>{value}</strong></div>
 
       </article>)}</div>
     <div className="perf-graphs">
