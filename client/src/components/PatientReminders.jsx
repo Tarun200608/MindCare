@@ -69,7 +69,7 @@ function PatientReminders({ language = "en-IN" }) {
       const currentReminders = data.reminders || [];
       setReminders(currentReminders);
       window.dispatchEvent(new Event("mindset-ner:reminders-refreshed"));
-      await syncReminderNotifications(currentReminders, language);
+      await syncReminderNotifications(currentReminders, language, user?.id || user?._id);
     } catch (error) {
       console.error("Failed to load patient reminders:", error);
     }

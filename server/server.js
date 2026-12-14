@@ -45,6 +45,8 @@ app.use((req, res, next) => {
 // Routes
 app.use("/api/patients", patientRoutes);
 app.use("/api/games", gameRoutes);
+console.log(require("./services/androidPush").enabled() ? "Firebase messaging credentials loaded" : "Firebase messaging disabled - check Render secret file");
+app.use("/api/push-devices", require("./routes/pushRoutes"));
 app.use("/api/auth", authRoutes);
 app.use("/api/reminders", reminderRoutes);
 app.use("/api/voice-notes", require("./routes/voiceNoteRoutes"));

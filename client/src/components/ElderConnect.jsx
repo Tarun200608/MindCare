@@ -1,3 +1,4 @@
+import { postAlert } from "../androidPush";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { API_URL } from "../api";
 import { socket } from "../socket";
@@ -161,7 +162,7 @@ export default function ElderConnect({ visible, searchQuery, onSearchChange, onM
     const isCurrentCaller = (data) => Boolean(data.caller?.patientId && data.caller.patientId === callRef.current?.targetPatientId);
     const incoming = (data) => {
       if (!data.caller?.patientId || (callRef.current && callRef.current.phase !== "ended")) return;
-      updateCall({ phase: "incoming", targetPatientId: data.caller.patientId, name: data.caller.name || "Elder", mode: data.mode === "video" ? "video" : "audio" });
+      updateCall({ phase: "incoming", inviteId:data.inviteId, expires:data.expires, targetPatientId: data.caller.patientId, name: data.caller.name || "Elder", mode: data.mode === "video" ? "video" : "audio" });
     };
     const send = async (pc, event, payload) => {
       if (peer.current !== pc) return;
@@ -264,7 +265,7 @@ export default function ElderConnect({ visible, searchQuery, onSearchChange, onM
       const pc = await makePeer(next);
       if (!pc || peer.current !== pc) return;
       updateCall({ ...next, phase });
-      const result = await emit(event, { targetPatientId: next.targetPatientId, mode: next.mode });
+      const result = await emit(event, { targetPatientId: next.targetPatientId, mode: next.mode, inviteId:next.inviteId });
       if (peer.current === pc && !result?.ok) cleanup(result?.message || t.failed);
     } catch (error) {
       if (callRef.current !== next) return;
@@ -278,7 +279,26 @@ export default function ElderConnect({ visible, searchQuery, onSearchChange, onM
     const next = { phase: "preparing", targetPatientId: String(person.id || person._id), name: person.name, mode };
     return prepareCall(next, "elder-call-request", "calling");
   };
-  useImperativeHandle(callControl, () => ({ start }));
+  useEffect(()=>{
+    if(call?.phase!=="incoming" || !call.inviteId) return;
+    postAlert({kind:"call",id:call.inviteId,mode:call.mode,expires:call.expires});
+    return ()=>postAlert({kind:"cancel",id:call.inviteId});
+  },[call?.phase,call?.inviteId]);
+  async function resume({id,choice}) {
+    const {invite}=await emit("elder-call-resume",{inviteId:id}) || {};
+    const active=callRef.current;
+    if(active && active.phase!=="ended" && (active.phase!=="incoming" || active.inviteId!==id)) return;
+    if(!invite) return cleanup(t.ended);
+    const targetPatientId=invite.caller.patientId;
+    if(choice==="decline"){
+      emit("elder-call-rejected",{targetPatientId,inviteId:id});
+      cleanup();
+      return;
+    }
+    updateCall({phase:"incoming",inviteId:id,expires:invite.expires,targetPatientId,name:invite.caller.name,mode:invite.mode});
+    if(choice==="answer") acceptCall();
+  }
+  useImperativeHandle(callControl, () => ({ start,resume }));
   const acceptCall = () => {
     if (callRef.current?.phase !== "incoming") return;
     return prepareCall({ ...callRef.current, phase: "preparing" }, "elder-call-accepted", "connecting");

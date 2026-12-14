@@ -72,3 +72,5 @@ dump/
 /package.json
 /package-lock.json
 /client/README.md
+firebase-service-account*.json
+*-firebase-adminsdk-*.json

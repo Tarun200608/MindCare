@@ -1,3 +1,4 @@
+import { android, nativePush } from "./androidPush";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { getUIText } from "./uiTranslations";
@@ -55,9 +56,20 @@ const getSchedule = (reminder) => {
   return { at, allowWhileIdle: true };
 };
 
-export const syncReminderNotifications = async (reminders, language) => {
+export const syncReminderNotifications = async (reminders, language, owner) => {
   if (!Capacitor.isNativePlatform()) return;
 
+  if (android) {
+    const legacy = Object.values(readScheduledIds()).map(id=>({id}));
+    if(legacy.length) {
+      await LocalNotifications.cancel({notifications:legacy});
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    const items=reminders.map(({_id,title,active,scheduledTime,scheduledDate,daysOfWeek,recurrence,updatedAt})=>({
+      _id,title,active,scheduledTime,scheduledDate,daysOfWeek,recurrence,version:Date.parse(updatedAt)||0
+    }));
+    return nativePush.sync({owner,items});
+  }
   const permission = await LocalNotifications.checkPermissions();
   if (permission.display !== "granted") {
     const requested = await LocalNotifications.requestPermissions();

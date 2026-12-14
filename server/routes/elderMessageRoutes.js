@@ -110,7 +110,11 @@ const sendMessage = async (req, res, content) => {
   const peer = req.messagePeer;
   const receiver = peer.role === "caregiver" ? peer.id : (await User.findOne({ role: "patient", patientId: peer.id }).select("_id"))?._id;
   const message = await ElderMessage.create({ ...directionFilter(owner, peer), ...content });
-  if (receiver) req.app.get("io")?.to(`user:${receiver}`).emit("elder-message:new", { fromPatientId: contactKey(owner.role, owner.id) });
+  if (receiver) req.app.get("io")?.to(`user:${receiver}`).emit("elder-message:new", { fromPatientId: contactKey(owner.role, owner.id), messageId:String(message._id) });
+  if (receiver && peer.role === "patient") {
+    require("../services/androidPush").send([receiver], {kind:"message",id:String(message._id),contact:contactKey(owner.role,owner.id)},86400)
+      .catch(()=>console.warn("Message notification unavailable"));
+  }
   res.status(201).json({ success: true, message: messageView(message, owner) });
 };
 

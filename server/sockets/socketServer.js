@@ -1,3 +1,13 @@
+const pending = new Map();
+function finish(id) {
+  const ring = pending.get(id);
+  if (!ring) return;
+  pending.delete(id);
+  clearTimeout(ring.timer);
+  push.send([ring.to], {kind:"cancel",id}, 35).catch(()=>{});
+}
+
+const push = require("../services/androidPush");
 const jwt = require("jsonwebtoken");
 const { isObjectIdOrHexString } = require("mongoose");
 const User = require("../models/User");
@@ -8,6 +18,8 @@ const Patient = require("../models/Patient");
 const JWT_SECRET = require("../config/jwtSecret");
 
 const emitPatientEvent = (io, patientId, eventName, payload) => {
+  if (patientId && (eventName.startsWith("wandering:") || eventName==="reminder:updated"))
+    push.patientEvent(patientId,eventName,payload).catch(()=>console.warn("Patient notification unavailable"));
   if (!io || !patientId) return;
 
   io.to(`patient:${patientId}`).emit(eventName, {
@@ -114,6 +126,22 @@ const setupSocketServer = (io) => {
         }
       }
     }
+    const me = String(socket.user._id);
+    socket.on("disconnect", () => {
+      for (const [id,r] of pending) if (r.socket === socket.id) finish(id);
+    });
+    socket.on("elder-call-resume", async (data,ack) => {
+      if (typeof ack !== "function") return;
+      const r = pending.get(data?.inviteId);
+      try {
+        if (r && r.to === me &&
+          String(await acceptedCallPeer(socket.user,r.invite.caller.patientId)) === r.from &&
+          pending.get(data.inviteId) === r && r.invite.expires > Date.now()) {
+          return ack({ok:true,invite:r.invite});
+        }
+      } catch {}
+      ack({ok:false});
+    });
     // Re-check the accepted connection for every WebRTC signal.
     const relayElderCall = (eventName) => socket.on(eventName, async (payload = {}, acknowledgement) => {
       try {
@@ -123,20 +151,37 @@ const setupSocketServer = (io) => {
           return;
         }
         const targetRoom = `user:${targetId}`;
-        if (!io.sockets.adapter.rooms.get(targetRoom)?.size) {
-          acknowledgement?.({ ok: false, message: "The other person is offline." });
-          return;
-        }
+        const to = String(targetId);
+        const online = io.sockets.adapter.rooms.get(targetRoom)?.size;
         const user = socket.user;
         const caregiver = user.role === "caregiver";
-        const caller = caregiver ? user : await Patient.findById(user.patientId).select("name");
-        io.to(targetRoom).emit(eventName, {
-          ...payload,
-          caller: {
-            name: caller?.name || user.name,
-            patientId: caregiver ? `caregiver-${user._id}` : String(user.patientId),
-          },
-        });
+        const person = caregiver ? user : await Patient.findById(user.patientId).select("name");
+        const caller = {name:person?.name || user.name,patientId:caregiver ? "caregiver-"+me : String(user.patientId)};
+        let signal = {...payload,caller};
+        if (eventName === "elder-call-request" && !String(payload.targetPatientId).startsWith("caregiver-")) {
+          if (!socket.connected || [...pending.values()].some(r=>r.to===to || r.from===me))
+            return acknowledgement?.({ok:false,message:"Call unavailable."});
+          const inviteId = require("node:crypto").randomUUID();
+          const expires = Date.now()+30000;
+          const mode = payload.mode==="video" ? "video" : "audio";
+          signal = {caller,mode,inviteId,expires};
+          pending.set(inviteId,{from:me,to,socket:socket.id,invite:signal,timer:setTimeout(()=>finish(inviteId),30000)});
+          const sent = push.send([to],{kind:"call",id:inviteId,mode,expires:String(expires)},30).catch(()=>false);
+          if (!online && (!await sent || !pending.has(inviteId))) {
+            finish(inviteId);
+            return acknowledgement?.({ok:false,message:"The other person is offline."});
+          }
+        } else {
+          if (["elder-call-ended","elder-call-accepted","elder-call-rejected"].includes(eventName)) {
+            const match = [...pending].find(([,r])=>(r.from===to && r.to===me) ||
+              (eventName==="elder-call-ended" && r.from===me && r.to===to));
+            if (payload.inviteId && match?.[0]!==payload.inviteId)
+              return acknowledgement?.({ok:false,message:"Call expired."});
+            if (match) finish(match[0]);
+          }
+          if (!online) return acknowledgement?.({ok:false,message:"The other person is offline."});
+        }
+        io.to(targetRoom).emit(eventName,signal);
         acknowledgement?.({ ok: true });
       } catch (error) {
         console.error(`Elder call ${eventName} failed:`, error.message);

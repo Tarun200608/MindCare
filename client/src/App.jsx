@@ -1,3 +1,4 @@
+import { android, watchPush, logoutPush } from "./androidPush";
 import Recall from "./recall/Recall";
 import VoiceNotes from "./components/VoiceNotes";
 import { useState, useRef, useEffect } from "react";
@@ -137,7 +138,7 @@ function App() {
       const text=notices.filter(k=>!["settings","recalculating"].includes(k)).map(key=>key==="assist"?words(language)("requestReceived"):words(language)(key)).join(" · ");
       if(!text)return;
       setSafetyMessage(text);
-      sendSafetyNotice({language,id:eventId||journeyId||"safety",text}).catch(()=>{});
+      if (!android) sendSafetyNotice({language,id:eventId||journeyId||"safety",text}).catch(()=>{});
     };
     socket.on("safety:changed",onSafety);
     const handleWanderingAlert = ({ alert }) => {
@@ -150,7 +151,7 @@ function App() {
       // a notification every 15 seconds.
       if (now - lastNotificationAt < 5 * 60 * 1000) return;
       emergencyNotificationTimesRef.current.set(alert._id, now);
-      sendWanderingNotification({ patientName: getUIText(language, "yourPatient"), alert, language }).catch(
+      if (!android) sendWanderingNotification({ patientName: getUIText(language, "yourPatient"), alert, language }).catch(
         (error) => console.warn("Emergency notification could not be shown:", error),
       );
     };
@@ -252,6 +253,7 @@ function App() {
   }, [emergencyPatientId, contactRevision]);
 
   const handleLogout = () => {
+    logoutPush();
     setSafetyMessage("");
     setEmergencyContact(null);
     setPatientCodeCopyStatus("");
@@ -295,6 +297,20 @@ function App() {
     ]) setter(setter === open);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
+  const accountId=user?._id || user?.id;
+  useEffect(()=>watchPush(accountId,user?.role,event=>{
+    if(user.role==="caregiver") {
+      if(event.kind==="wander") navigateCaregiver("safety");
+      return;
+    }
+    if(event.kind==="message") {
+      navigatePatient(setShowElderMessages);
+      setMessageContactId(event.contact);
+    }
+    if(event.kind==="reminder") navigatePatient(setShowPatientReminders);
+    if(event.kind==="call") elderCallControl.current?.resume(event);
+    if(event.kind==="wander") navigatePatient();
+  }),[accountId,user?.role]);
   const showRoutineRecall = mindActivity === "routineRecall";
   const inActivitiesView = !(showRoutineRecall || showPatientReminders || showElderConnect || showElderMessages || showProfile);
   const patientItems = [
@@ -372,7 +388,7 @@ function App() {
   }
   if (isCaregiver) {
     if (caregiverSection === "messages") {
-      return workspace(<ElderMessages initialContactId={messageContactId} language={language} query={elderSearch} onQueryChange={setElderSearch} onCall={(person, mode) => elderCallControl.current?.start(person, mode)} />);
+      return workspace(<ElderMessages key={messageContactId} initialContactId={messageContactId} language={language} query={elderSearch} onQueryChange={setElderSearch} onCall={(person, mode) => elderCallControl.current?.start(person, mode)} />);
     }
     if (caregiverSection === "profile") {
       return workspace(<CaregiverProfile language={language} onSave={(profile) => {
@@ -400,7 +416,7 @@ function App() {
   }
   if (showElderMessages && isPatient) {
     return workspace(
-      <ElderMessages initialContactId={messageContactId} query={elderSearch} onQueryChange={setElderSearch} onConnect={() => navigatePatient(setShowElderConnect)} onCall={(person, mode) => elderCallControl.current?.start(person, mode)} language={language} />,
+      <ElderMessages key={messageContactId} initialContactId={messageContactId} query={elderSearch} onQueryChange={setElderSearch} onConnect={() => navigatePatient(setShowElderConnect)} onCall={(person, mode) => elderCallControl.current?.start(person, mode)} language={language} />,
     );
   }
   if (showProfile && isPatient) {
