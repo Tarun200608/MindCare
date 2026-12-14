@@ -50,7 +50,7 @@ export function watchPush(owner,role,action) {
     if(current===session && event.owner===owner) action(event);
   })];
   register();
-  LocalNotifications.requestPermissions().catch(console.warn);
+  LocalNotifications.requestPermissions().then(()=>role==="patient" && nativePush.access?.()).catch(console.warn);
   return ()=>{
     if(current===session) current=null;
     clearTimeout(retry);

@@ -1,3 +1,4 @@
+import { fetchVoice } from "./reminderVoice";
 import { android, nativePush } from "./androidPush";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -65,10 +66,25 @@ export const syncReminderNotifications = async (reminders, language, owner) => {
       await LocalNotifications.cancel({notifications:legacy});
       localStorage.removeItem(STORAGE_KEY);
     }
-    const items=reminders.map(({_id,title,active,scheduledTime,scheduledDate,daysOfWeek,recurrence,updatedAt})=>({
-      _id,title,active,scheduledTime,scheduledDate,daysOfWeek,recurrence,version:Date.parse(updatedAt)||0
+    const items=reminders.map(({_id,title,hasVoice,active,scheduledTime,scheduledDate,daysOfWeek,recurrence,updatedAt})=>({
+      _id,title,hasVoice,language,active,scheduledTime,scheduledDate,daysOfWeek,recurrence,version:Date.parse(updatedAt)||0
     }));
-    return nativePush.sync({owner,items});
+    await nativePush.sync({owner,items});
+    for(const r of items.filter(item=>item.active && item.hasVoice)){
+      const key={owner,id:r._id,version:r.version};
+      try {
+        if((await nativePush.cacheVoice(key)).cached) continue;
+        const blob=await fetchVoice(r._id,AbortSignal.timeout(15000));
+        const audio=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result.split(",")[1]);
+          reader.onerror=reject;
+          reader.readAsDataURL(blob);
+        });
+        await nativePush.cacheVoice({...key,audio});
+      } catch { console.warn("Reminder will use spoken text"); }
+    }
+    return;
   }
   const permission = await LocalNotifications.checkPermissions();
   if (permission.display !== "granted") {

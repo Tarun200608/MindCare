@@ -23,7 +23,7 @@ async function send(ids, data, ttlSeconds = 300) {
   const devices = await Device.find({userId:{$in:ids}}).lean();
   const results = await Promise.all(devices.filter(d=>allowed(d.role,data.kind)).map(async device=>{
     try {
-      const android = {priority:["schedule","resolved","cancel"].includes(data.kind)?"normal":"high",ttl:ttlSeconds*1000};
+      const android = {priority:["resolved","cancel"].includes(data.kind)?"normal":"high",ttl:ttlSeconds*1000};
       await api.send({token:device.token,android,data:{...data,owner:String(device.userId)}});
       return true;
     } catch (e) {

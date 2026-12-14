@@ -307,7 +307,7 @@ function App() {
       navigatePatient(setShowElderMessages);
       setMessageContactId(event.contact);
     }
-    if(event.kind==="reminder") navigatePatient(setShowPatientReminders);
+    if(event.kind==="reminder" || event.kind==="schedule_notice") navigatePatient(setShowPatientReminders);
     if(event.kind==="call") elderCallControl.current?.resume(event);
     if(event.kind==="wander") navigatePatient();
   }),[accountId,user?.role]);
