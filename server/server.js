@@ -1,5 +1,8 @@
 require("dotenv").config();
 
+// Reject an unconfigured Render revision before it can accept traffic.
+if (process.env.RENDER === "true") require("./services/messageCrypto").checkDeploymentKey();
+
 const express = require("express");
 const cors = require("cors");
 const http = require("http");
@@ -60,6 +63,12 @@ app.use("/api/analytics", cognitiveAnalyticsRoutes);
 app.use("/api/caregiver-action-plan", caregiverActionPlanRoutes);
 app.use("/api/daily-care-plan", dailyCarePlanRoutes);
 app.use("/api/elder-connections", elderConnectionRoutes);
+app.get("/api/health/chat", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const ready = Boolean(app.locals.chatKeyReady && app.locals.chatMigrated &&
+    require("mongoose").connection.readyState === 1);
+  res.status(ready ? 200 : 503).json({ ready });
+});
 app.use("/api/elder-messages", elderMessageRoutes);
 app.use("/api", (req, res) => {
   res.status(404).json({ success: false, message: "API route not found" });
@@ -111,6 +120,10 @@ setupSocketServer(io);
 
 // Database
 connectDB().then(() => {
+  require("./services/messageMigration").initializeChat(app, require("mongoose").connection.db)
+    .catch(() => console.error(app.locals.chatKeyReady
+      ? "Chat migration incomplete. Check database availability and retry."
+      : "Chat disabled. Check MESSAGE_ENCRYPTION_KEY and database access."));
   startReminderScheduler(io);
   const { checkStale } = require("./services/homeSafety");
   setInterval(() => checkStale(io).catch(() => console.warn("Journey refresh failed")), 15000).unref();

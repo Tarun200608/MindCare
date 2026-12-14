@@ -1,6 +1,5 @@
-const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
+const { seal, open, textFor } = require("../services/messageCrypto");
+const { legacyAudio } = require("../services/messageMigration");
 const express = require("express");
 const multer = require("multer");
 const { isObjectIdOrHexString } = require("mongoose");
@@ -11,7 +10,6 @@ const CaregiverPatientConnection = require("../models/CaregiverPatientConnection
 const { protect } = require("../middleware/authMiddleware");
 
 const router = express.Router();
-const audioDirectory = path.join(__dirname, "..", "uploads", "elder-messages");
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, done) => done(null, /^audio\//.test(file.mimetype)) });
 
 const loadAccount = async (req, res, next) => {
@@ -47,9 +45,8 @@ const acceptedPeer = async (owner, key) => {
   });
   return connection ? { id, role } : null;
 };
-const saveAudio = (file) => { fs.mkdirSync(audioDirectory, { recursive: true }); const extension = file.mimetype.includes("ogg") ? ".ogg" : file.mimetype.includes("mp4") ? ".m4a" : ".webm"; const filename = `${crypto.randomUUID()}${extension}`; fs.writeFileSync(path.join(audioDirectory, filename), file.buffer); return filename; };
 const isParticipant = (message, direction, owner) => String(message[participantField(direction, owner.role)]) === String(owner.id);
-const messageView = (message, owner) => ({ id: message._id, type: message.type, call: message.type === "call" ? message.call : undefined, text: message.text, createdAt: message.createdAt, mine: isParticipant(message, "sender", owner), audioUrl: message.type === "audio" ? `/api/elder-messages/audio/${message._id}` : null, durationMs: message.audio?.durationMs, waveform: message.audio?.waveform });
+const messageView = (message, owner) => ({ id: message._id, type: message.type, call: message.type === "call" ? message.call : undefined, text: textFor(message), createdAt: message.createdAt, mine: isParticipant(message, "sender", owner), audioUrl: message.type === "audio" ? `/api/elder-messages/audio/${message._id}` : null, durationMs: message.audio?.durationMs, waveform: message.audio?.waveform });
 
 const parseWaveform = (value) => {
   if (typeof value !== "string" || value.length > 1024) return;
@@ -59,7 +56,13 @@ const parseWaveform = (value) => {
   } catch { /* Older clients and malformed metadata can omit the waveform. */ }
 };
 
-router.use(protect, loadAccount);
+router.use(protect, loadAccount, (req,res,next) => {
+  res.set("Cache-Control", "private, no-store");
+  if (!req.app.locals.chatKeyReady) {
+    return res.status(503).json({success:false, message:"Secure messaging is temporarily unavailable."});
+  }
+  next();
+});
 router.get("/connections", async (req, res) => {
   const owner = req.messageOwner;
   const patientFields = "name age language profilePhotoUpdatedAt";
@@ -90,11 +93,18 @@ router.get("/connections", async (req, res) => {
       _id: { $cond: [{ $eq: [ownerSender, owner.id] },
         { patient: "$receiverPatientId", caregiver: "$receiverCaregiverId" },
         { patient: "$senderPatientId", caregiver: "$senderCaregiverId" }] },
-      latest: { $first: { type: "$type", call: "$call", text: "$text", createdAt: "$createdAt", durationMs: "$audio.durationMs" } },
+      latest: { $first: {
+        _id: "$_id", type: "$type", call: "$call", text: "$text", sealedText: "$sealedText",
+        senderPatientId: "$senderPatientId", senderCaregiverId: "$senderCaregiverId",
+        receiverPatientId: "$receiverPatientId", receiverCaregiverId: "$receiverCaregiverId",
+        createdAt: "$createdAt", durationMs: "$audio.durationMs"
+      } },
     } },
   ]) : [];
   const previews = new Map(recent.map((row) => [
-    row._id.caregiver ? contactKey("caregiver", row._id.caregiver) : contactKey("patient", row._id.patient), row.latest,
+    row._id.caregiver ? contactKey("caregiver", row._id.caregiver) : contactKey("patient", row._id.patient),
+    { type: row.latest.type, call: row.latest.call, text: textFor(row.latest),
+      createdAt: row.latest.createdAt, durationMs: row.latest.durationMs },
   ]));
   const connections = [...contacts].map(([key, contact]) => ({ ...contact, id: key, latest: previews.get(key) }));
   connections.sort((a, b) => (b.latest?.createdAt?.valueOf() || 0) - (a.latest?.createdAt?.valueOf() || 0));
@@ -105,11 +115,13 @@ const requirePeer = async (req, res, next) => {
   if (!req.messagePeer) return res.status(403).json({ success: false, message: "Messaging requires an accepted connection" });
   next();
 };
-const sendMessage = async (req, res, content) => {
+const sendMessage = async (req, res, content, recording) => {
   const owner = req.messageOwner;
   const peer = req.messagePeer;
   const receiver = peer.role === "caregiver" ? peer.id : (await User.findOne({ role: "patient", patientId: peer.id }).select("_id"))?._id;
-  const message = await ElderMessage.create({ ...directionFilter(owner, peer), ...content });
+  const message = new ElderMessage({ ...directionFilter(owner, peer), ...content });
+  if (recording) message.sealedAudio = seal(message, recording);
+  await message.save();
   if (receiver) req.app.get("io")?.to(`user:${receiver}`).emit("elder-message:new", { fromPatientId: contactKey(owner.role, owner.id), messageId:String(message._id) });
   if (receiver && peer.role === "patient") {
     require("../services/androidPush").send([receiver], {kind:"message",id:String(message._id),contact:contactKey(owner.role,owner.id)},86400)
@@ -130,11 +142,11 @@ router.post("/text/:contactId", requirePeer, async (req, res) => {
 });
 router.post("/audio/:contactId", requirePeer, upload.single("audio"), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, message: "Audio recording is required" });
-  const filename = saveAudio(req.file);
+  if (!req.file.size) return res.sendStatus(400);
   const duration = Number(req.body.durationMs);
   const durationMs = Number.isFinite(duration) && duration > 0 ? duration : 0;
   const waveform = parseWaveform(req.body.waveform);
-  await sendMessage(req, res, { type: "audio", audio: { filename, mimeType: req.file.mimetype, durationMs, waveform } });
+  await sendMessage(req, res, { type: "audio", audio: { mimeType: req.file.mimetype, durationMs, waveform } }, req.file.buffer);
 });
 router.get("/audio/:messageId", async (req, res) => {
   const { messageId } = req.params;
@@ -142,18 +154,22 @@ router.get("/audio/:messageId", async (req, res) => {
   const message = isObjectIdOrHexString(messageId) && await ElderMessage.findOne({ _id: messageId, type: "audio", $or: [
     { [participantField("sender", owner.role)]: owner.id },
     { [participantField("receiver", owner.role)]: owner.id },
-  ] });
-  if (!message) return res.status(404).json({ success: false, message: "Audio message not found" });
-  if (message.senderCaregiverId || message.receiverCaregiverId) {
-    const peerRole = owner.role === "patient" ? "caregiver" : "patient";
-    const direction = isParticipant(message, "sender", owner) ? "receiver" : "sender";
-    const peerId = message[participantField(direction, peerRole)];
-    if (!(await acceptedPeer(owner, contactKey(peerRole, peerId)))) {
-      return res.status(404).json({ success: false, message: "Audio message not found" });
-    }
-  }
-  const filePath = path.join(audioDirectory, message.audio.filename);
-  if (!fs.existsSync(filePath)) return res.status(404).json({ success: false, message: "Audio file not found" });
-  res.type(message.audio.mimeType); return res.sendFile(filePath);
+  ] }).select("+sealedAudio");
+  const missing = () => res.status(404).json({success:false,message:"Audio message not found"});
+  if (!message) return missing();
+  const side = isParticipant(message, "sender", owner) ? "receiver" : "sender";
+  const role = message[side+"CaregiverId"] ? "caregiver" : "patient";
+  if (!await acceptedPeer(owner, contactKey(role,message[participantField(side,role)]))) return missing();
+  const bytes = message.sealedAudio ? open(message, message.sealedAudio) : await legacyAudio(message);
+  if (!bytes) return missing();
+  res.set("X-Content-Type-Options","nosniff");
+  res.type(message.audio.mimeType).send(bytes);
+});
+
+router.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const uploadError = error instanceof multer.MulterError;
+  res.status(uploadError ? 400 : 503).json({success:false, message:uploadError
+    ? "Invalid audio upload." : "Secure messaging is temporarily unavailable."});
 });
 module.exports = router;
