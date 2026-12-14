@@ -1,10 +1,3 @@
-.activity-plan-heading {
-  display:flex; align-items:center; gap:14px; padding-top:24px;
-  margin-top:10px; border-top:1px solid #cce4df;
-}
-.activity-plan-heading h2 { margin:0; font-size:1.55rem; color:#0b2031 }
-.activity-plan-heading p { margin:4px 0 0; color:#324655; line-height:1.4 }
-.activity-plan-heading + .care-mood-summary { margin:0 }
 .plan-today .task-add,.plan-task .task-edit {display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;min-height:44px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
 .plan-today .task-add {background:#006b50;color:white;border:1px solid #006b50}
 .plan-task .task-edit {color:#005941;background:white;border:1px solid #b2d9cd}
@@ -17,16 +10,8 @@
 .task-editor [role=alert] {color:#982320}
 .plan-task {flex-wrap:wrap}
 .plan-icon { display:grid; place-items:center; width:56px; height:56px; border-radius:16px; background:linear-gradient(135deg,#e6f8ef,#d4f3e5); color:#007549; flex:none; grid-row:span 2 }
-.activity-admin-page .caregiver-shell .plan-panel { min-width:0; border:1px solid #d4e4e6; background:white; box-shadow:0 5px 14px #103f3810; border-radius:19px; padding:16px 19px }
-.plan-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px }
-.plan-metrics article,.plan-panel > header,.people-title,.plan-task,.plan-buttons,.plan-recommendation,.plan-tag { display:flex; align-items:center; gap:14px }
-.plan-metrics article { color:#37495a }
-.plan-metrics article div { flex:1; min-width:0 }
-.plan-metrics strong { display:block; font-size:25px; font-weight:800; line-height:1.15; color:#0b2031; margin-bottom:3px }
-.plan-metrics article:last-child strong { font-size:19px }
-.plan-metrics progress { display:block; appearance:none; width:100%; height:12px; margin-top:8px; background:#e9eeed; border:none; border-radius:12px; overflow:hidden; accent-color:#007755 }
-.plan-metrics progress::-webkit-progress-bar { background:#e9eeed }
-.plan-metrics progress::-webkit-progress-value { background:#007755; border-radius:12px }
+.rm-care-plan .plan-panel { min-width:0; border:1px solid #d4e4e6; background:white; box-shadow:0 5px 14px #103f3810; border-radius:19px; padding:16px 19px }
+.plan-panel > header,.people-title,.plan-task,.plan-buttons,.plan-recommendation,.plan-tag { display:flex; align-items:center; gap:14px }
 .plan-panel > header,.people-title { margin-bottom:15px; flex-wrap:wrap }
 .plan-panel > header > div,.people-title > div { flex:1 1 220px }
 .plan-panel > header h2,.familiar-people-card .people-title h2 { font-size:clamp(21px,2.4cqi,26px); letter-spacing:-.03em; font-weight:800; color:#0b2031; margin:0 0 3px; line-height:1.22 }
@@ -76,9 +61,6 @@
 .familiar-people-card .familiar-person-row .edit-familiar-person { margin-left:auto; color:#0956a3; border-color:#bbd8ff; background:#f0f7ff }
 .familiar-people-card .familiar-person-row .edit-familiar-person + button { margin:0; color:#b6191a; border-color:#ffc0c0; background:#fff8f8 }
 @container (max-width:810px) {
-  .plan-metrics { gap:8px }
-  .plan-metrics article { flex-direction:column; align-items:start; gap:6px }
-  .plan-metrics article div { width:100% }
   .plan-recommendation { flex-wrap:wrap; padding:0 }
   .plan-buttons { width:100%; padding:0 10px 10px }
   .plan-task { gap:10px; padding:10px }
@@ -91,9 +73,7 @@
   .familiar-people-card .familiar-person-row strong { flex-basis:calc(100% - 70px); gap:6px }
 }
 @container (max-width:570px) {
-  .plan-metrics { grid-template-columns:minmax(0,1fr) }
-  .plan-metrics article { flex-direction:row; align-items:center; gap:12px }
-  .activity-admin-page .caregiver-shell .plan-panel { padding:12px }
+  .rm-care-plan .plan-panel { padding:12px }
   .plan-task { flex-wrap:wrap }
   .plan-task > div { flex-basis:calc(100% - 100px) }
   .plan-task :is(button,.plan-tag) { margin-left:auto }

@@ -7,7 +7,7 @@ import { mindTypes } from "../utils/mindSessions";
 import FamilyFamiliarityTraining from "./FamilyFamiliarityTraining";
 import MindMediaActivity from "./MindMediaActivities";
 
-export default function CaregiverDailyPlan({ patientId, language, plan, adherence, displayActivity, t, loadPlan }) {
+export default function CaregiverDailyPlan({ patientId, language, plan, displayActivity, t, loadPlan }) {
   const editor = useRef(null);
   const [draft,setDraft] = useState(null);
   const [busy,setBusy] = useState(false);
@@ -36,29 +36,12 @@ export default function CaregiverDailyPlan({ patientId, language, plan, adherenc
   }
   const dialog = useRef(null);
   const [activity, setActivity] = useState(null);
-  const { completed, total } = plan.progress;
-  const count = completed + " / " + total;
   const guidedProps = { patientId, language, guided:true, onBack:() => dialog.current.close() };
   return <>
-    <div className="plan-metrics">
-      <article className="plan-panel">
-        <span className="plan-icon"><Icon name="target" size={33}/></span>
-        <div><strong>{count}</strong>{t("tasksToday")}<progress value={completed} max={total || 1} aria-label={t("tasksToday")}/></div>
-      </article>
-      <article className="plan-panel">
-        <span className="plan-icon"><Icon name="calendar" size={34}/></span>
-        <div><strong>{adherence?.total ? adherence.adherenceRate + "%" : "—"}</strong>{t("reminderAdherence")}</div>
-      </article>
-      <article className="plan-panel">
-        <span className="plan-icon"><Icon name={plan.focus === "mood" ? "smile" : "brain"} size={34}/></span>
-        <div><strong>{displayActivity(plan.focus)}</strong>{t("todaysFocus")}</div>
-      </article>
-    </div>
     <section className="plan-panel plan-today">
       <header>
         <span className="plan-icon sunshine"><Icon name="sun" size={33}/></span>
         <div><h2>{t("todaysCarePlan")}</h2><p>{t("planDescription")}</p></div>
-        <strong className="plan-tag">{count} {t("completed")}</strong>
         <button className="task-add" onClick={()=>openEditor({type:"custom"})}><Icon name="plus"/>{add}</button>
       </header>
       <dialog className="task-editor" ref={editor} aria-labelledby="task-title" onCancel={e=>{if(busy)e.preventDefault();}} onClose={e=>{if(!e.currentTarget.open)setDraft(null);}}>

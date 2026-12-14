@@ -13,7 +13,7 @@ const patientFromStorage = () => {
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const today = () => new Intl.DateTimeFormat("en-CA").format(new Date());
 
-function DailyCarePlan({ patientId = patientFromStorage(), readOnly = false, adherence, language = "en-IN" }) {
+function DailyCarePlan({ patientId = patientFromStorage(), readOnly = false, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const displayActivity = value => value === "mood" ? t("moodCheckIn") : localized(activities[value], language) || value;
   const [plan, setPlan] = useState(null);
@@ -73,7 +73,7 @@ function DailyCarePlan({ patientId = patientFromStorage(), readOnly = false, adh
   };
   if (!patientId || error) return readOnly && error ? <p role="alert">{error}</p> : null;
   if (!plan) return <section className="daily-care-plan"><p>{t("loadingDailyCarePlan")}</p></section>;
-  if (readOnly) return <CaregiverDailyPlan {...{patientId, language, plan, adherence, displayActivity, t, loadPlan}}/>;
+  if (readOnly) return <CaregiverDailyPlan {...{patientId, language, plan, displayActivity, t, loadPlan}}/>;
   return <section className={`daily-care-plan ${readOnly ? "readonly" : ""}`}>
     <header className="workspace-plan-header">
       <span className="workspace-activity-icon"><WorkspaceIcon name="calendar" size={28} /></span>

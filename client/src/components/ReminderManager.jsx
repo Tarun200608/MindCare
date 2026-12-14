@@ -1,3 +1,4 @@
+import DailyCarePlan from "./DailyCarePlan";
 import {pick} from "../safety/words";
 import ReminderVoice from "./ReminderVoice";
 import { WorkspaceIcon as Icon } from "./WorkspaceShell";
@@ -20,14 +21,42 @@ const initialForm = {
 
 function ReminderManager({ onBack, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
+  const [patients, setPatients] = useState([]);
+  const [selected, setSelected] = useState("");
+  const [failure, setFailure] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    const token = localStorage.getItem("mindset_ner_token");
+    async function loadPatients() {
+      const response = await fetch(`${API_URL}/api/connections/my-patients`, {
+        headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || t("failedToLoadConnectedPatients"));
+      const connected = data.patients?.map(entry => entry.patient).filter(patient => patient?._id);
+      if (!connected?.length) throw new Error(t("noAcceptedPatientsConnected"));
+      setPatients(connected);
+    }
+    loadPatients().catch(err => { if (!controller.signal.aborted) setFailure(err.message); });
+    return () => controller.abort();
+  }, []);
+  const patient = patients.find(item => item._id === selected) || patients[0];
+  if (!patient) return <div className="rm-manager-page">
+    <div className="rm-manager-loading" role="status">{failure || t("loadingReminders")}</div>
+    {failure && <button type="button" onClick={onBack}>{t("backToDashboard")}</button>}
+  </div>;
+  return <PatientSchedule key={patient._id} {...{patient, patients, setSelected, onBack, language}} />;
+}
+
+function PatientSchedule({patient, patients, setSelected, onBack, language}) {
+  const t = (key) => getUIText(language, key);
+  const { _id: patientId, name: patientName } = patient;
   const [reminders, setReminders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [editingReminder, setEditingReminder] = useState(null);
   const [form, setForm] = useState(initialForm);
-  const [patientId, setPatientId] = useState(null);
-  const [patientName, setPatientName] = useState("");
   const [filter, setFilter] = useState("");
   const [voice,setVoice]=useState(undefined);
   const [recording,setRecording]=useState(false);
@@ -40,14 +69,7 @@ function ReminderManager({ onBack, language = "en-IN" }) {
     try {
       setLoading(true); setError("");
       if (!token) throw new Error(t("authenticationRequired"));
-      const connectionsResponse = await fetch(`${API_URL}/api/connections/my-patients`, { headers: { Authorization: `Bearer ${token}` } });
-      const connectionsData = await connectionsResponse.json();
-      if (!connectionsResponse.ok) throw new Error(connectionsData.message || t("failedToLoadConnectedPatients"));
-      if (!connectionsData.patients?.length) throw new Error(t("noAcceptedPatientsConnected"));
-      const connectedPatientId = connectionsData.patients[0].patient._id;
-      setPatientId(connectedPatientId);
-      setPatientName(connectionsData.patients[0].patient.name);
-      const response = await fetch(`${API_URL}/api/reminders/${connectedPatientId}`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch(`${API_URL}/api/reminders/${patientId}`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || t("failedToLoadReminders"));
       setReminders(data.reminders || []);
@@ -129,7 +151,6 @@ function ReminderManager({ onBack, language = "en-IN" }) {
   };
   const activeReminderLabel = reminders.length === 1 ? t("activeReminder") : t("activeReminders");
 
-  if (loading && !patientId) return <div className="rm-manager-page"><div className="rm-manager-loading">{t("loadingReminders")}</div></div>;
 
   return (
     <div className="schedule-page">
@@ -146,6 +167,16 @@ function ReminderManager({ onBack, language = "en-IN" }) {
 
         {message && <div className="rm-notice reminder-notice-success" role="status">{message}</div>}
         {error && <div className="rm-notice reminder-notice-error" role="alert">{error}</div>}
+
+        <div className="rm-care-plan">
+          <label className="rm-plan-patient">{t("patient")}
+            {patients.length > 1 ? <select value={patientId} disabled={recording || saving}
+              onChange={event => setSelected(event.target.value)}>
+              {patients.map(item => <option key={item._id} value={item._id}>{item.name} ? {item.patientCode}</option>)}
+            </select> : <strong>{patientName}</strong>}
+          </label>
+          <DailyCarePlan patientId={patientId} readOnly language={language} />
+        </div>
 
         <div className="rm-layout">
           <section className="rm-form-card">

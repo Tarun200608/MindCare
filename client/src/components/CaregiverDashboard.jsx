@@ -8,7 +8,6 @@ import { API_URL } from "../api";
 import { socket } from "../socket";
 import CaregiverEmergencyAlerts from "./CaregiverEmergencyAlerts";
 import MindActivityManager from "./MindActivityManager";
-import DailyCarePlan from "./DailyCarePlan";
 import PatientAvatar from "./PatientAvatar";
 import { getUIText } from "../uiTranslations";
 import CognitivePerformance from "./CognitivePerformance";
@@ -356,13 +355,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
         )}
 
         {section === "mind" && patient && <MindActivityManager key={patient._id} patientId={patient._id} language={language} />}
-        {section === "mind" && patient && (
-          <header className="activity-plan-heading">
-            <span className="plan-icon"><WorkspaceIcon name="calendar" size={30} /></span>
-            <div><h2>{t("carePlan")}</h2><p>{t("planIntro")}</p></div>
-          </header>
-        )}
-        {patient && ["progress", "mind"].includes(section) && (
+        {patient && section === "progress" && (
           <section className="care-mood-summary" aria-live="polite">
             <div>
               <h2>{t("latestMood")}</h2>
@@ -376,7 +369,6 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
           <CognitivePerformance key={patient._id} sessions={sessions} language={language}
             range={progressRange} adherence={adherence} />
         )}
-        {section === "mind" && patient && <DailyCarePlan key={`plan-${patient._id}`} patientId={patient._id} readOnly adherence={adherence} language={language} />}
         {section === "safety" && patient && <HomeSettings key={patient._id} id={patient._id} language={language} />}
         {section === "safety" && patient && <CaregiverEmergencyAlerts onContact={onContact}
           onZoneSaved={safeZone => setPatient(current => current?._id === patient._id ? {...current,safeZone} : current)} key={`safety-${patient._id}`} patient={patient} language={language} />}
