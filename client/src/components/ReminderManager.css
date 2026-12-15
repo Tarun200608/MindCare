@@ -104,3 +104,14 @@
 .rm-plan-patient { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 12px; color:#345855 }
 .rm-plan-patient strong { color:#0b3834; overflow-wrap:anywhere }
 .rm-plan-patient select { max-width:100%; min-height:44px; padding:8px; border-radius:10px; border:1px solid #aacdc3; background:white; color:#123e36; font:inherit }
+
+.rm-history { margin:20px 0; padding:clamp(14px,3cqi,26px); background:white; border:1px solid #cee3dd; border-radius:20px }
+.rm-history > p, .rm-history time { display:block; margin-top:5px; color:#496360; font-size:15px }
+.rm-counts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0 }
+.rm-counts div { padding:14px; font-weight:700; border-radius:14px; overflow-wrap:anywhere }
+.rm-counts strong { display:block; font-size:28px }
+.rm-history .completed { color:#006044; background:#e3f7ed }
+.rm-history .missed { color:#a12232; background:#fff0f1 }
+.rm-history-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 0; border-bottom:1px solid #dfebe8; overflow-wrap:anywhere }
+.rm-history-row b { padding:6px 10px; border-radius:12px; flex-shrink:0; max-width:45% }
+.rm-history button { margin-top:12px; padding:10px 16px; color:#006044; background:white; border:1px solid #80b5a6; border-radius:12px }

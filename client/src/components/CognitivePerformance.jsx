@@ -2,7 +2,7 @@ import {detail} from "../recall/words";
 import { useState, Fragment } from "react";
 import { AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { getUIText } from "../uiTranslations";
-import { elapsed, mindTypes, outcome } from "../utils/mindSessions";
+import { elapsed, reportTypes, outcome } from "../utils/mindSessions";
 import { activities, localized } from "./mindActivityContent";
 import { WorkspaceIcon as Icon } from "./WorkspaceShell";
 import "./Performance.css";
@@ -28,6 +28,7 @@ export default function CognitivePerformance({ sessions, language, range, adhere
   const percent = n => records.length ? n * 100 / records.length : 0;
   const labels = [t("completed"),t("perfPartial"),t("perfSkipped")];
   const byDay = new Map();
+  const mindTypes = reportTypes(sessions);
   const byGame = new Map(mindTypes.map(key => [key,[]]));
   for (const item of records) {
     const date = new Date(item.createdAt).setHours(0,0,0,0);

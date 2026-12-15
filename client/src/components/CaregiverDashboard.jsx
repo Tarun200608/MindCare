@@ -1,7 +1,7 @@
 import CaregiverJourney, { HomeSettings } from "../safety/CaregiverJourney";
 import "./CarePlan.css";
 import { activities, localized } from "./mindActivityContent";
-import { average, elapsed, mindSessions, mindTypes, outcome } from "../utils/mindSessions";
+import { average, elapsed, mindSessions, reportTypes, outcome } from "../utils/mindSessions";
 import { WorkspaceIcon } from "./WorkspaceShell";
 import { useEffect, useRef, useState } from "react";
 import { API_URL } from "../api";
@@ -44,7 +44,8 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
   const [connectedPatients, setConnectedPatients] = useState([]);
   const selectedPatientId = useRef(null);
   const dashboardRequest = useRef(0);
-  const [sessions, setSessions] = useState([]);
+  const [report, setReport] = useState(null);
+  const sessions = report?.patientId === patient?._id ? report?.sessions || [] : [];
   const [adherence, setAdherence] = useState(null);
   const [actionPlan, setActionPlan] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -111,9 +112,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
         }
         return response.json();
       };
-      const [games, visits, adherenceData, actionPlanData, moodData] = await Promise.all([
-        get("games/sessions/" + patientId + "?scope=mind"),
-        get("mind-activities/" + patientId + "/engagement?history=all"),
+      const [adherenceData, actionPlanData, moodData] = await Promise.all([
         get("reminders/" + patientId + "/adherence"),
         get("caregiver-action-plan/" + patientId, true),
         get("moods/" + patientId, true),
@@ -122,7 +121,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
       setConnectedPatients(patients);
       setPatient(currentPatient);
       setMoodEntries(moodData?.moods || []);
-      setSessions(mindSessions(games.sessions, visits.entries));
+
       setAdherence(adherenceData.adherence);
       setActionPlan(actionPlanData?.success ? { status: actionPlanData.status } : null);
     } catch (err) {
@@ -165,22 +164,50 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
   useEffect(() => {
     if (!patient?._id) return;
 
-    const handleActivityUpdate = (activity) => {
-      if (String(activity.patientId) !== String(patient._id)) {
-        return;
+    if (section !== "progress") return;
+    const patientId = patient._id;
+    let controller;
+    async function refresh() {
+      if (document.hidden) return;
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      const get = async path => {
+        const response = await fetch(API_URL + "/api/" + path, {
+          signal: request.signal,
+          headers: { Authorization: "Bearer " + localStorage.getItem("mindset_ner_token") },
+        });
+        if (!response.ok) throw new Error("Session request failed");
+        return response.json();
+      };
+      try {
+        const [games, visits] = await Promise.all([
+          get("games/sessions/" + patientId),
+          get("mind-activities/" + patientId + "/engagement?history=all"),
+        ]);
+        if (!request.signal.aborted) setReport({ patientId, sessions: mindSessions(games.sessions, visits.entries) });
+      } catch {
+        if (!request.signal.aborted) setReport({ patientId, failed: true });
       }
-
-      console.log("REAL-TIME ACTIVITY UPDATE:", activity);
-
-      loadDashboard();
+    }
+    const handleActivityUpdate = event => {
+      if (String(event.patientId) === String(patientId)) refresh();
     };
-
+    refresh();
     socket.on("activity:updated", handleActivityUpdate);
-
+    socket.on("connect", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    const timer = window.setInterval(refresh, 60000);
     return () => {
+      controller?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      socket.off("connect", refresh);
       socket.off("activity:updated", handleActivityUpdate);
     };
-  }, [patient?._id]);
+  }, [patient?._id, section]);
   useEffect(() => {
     if (!patient?._id) return;
 
@@ -264,7 +291,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
   const exportPatientAnalysisPdf = () => {
     if (!patient) return;
     const escapeHtml = (value) => String(value ?? "—").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-    const activityRows = mindTypes.map(type => {
+    const activityRows = reportTypes(selected).map(type => {
       const items = selected.filter(item => item.gameType === type);
       return `<tr><td>${escapeHtml(activityLabel(type))}</td><td>${items.length}</td><td>${elapsed(items)}</td><td>${average(items)}</td></tr>`;
     }).join("");
@@ -321,7 +348,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
                 {connectedPatients.map((entry) => <option key={entry._id} value={entry._id}>{entry.name}</option>)}
               </select>
             </label>}
-            {section === "progress" && <button className="export-analysis-button" type="button" onClick={exportPatientAnalysisPdf}>{section === "progress" && <WorkspaceIcon name="download"/>}{t("exportAnalysisPdf")}</button>}
+            {section === "progress" && <button disabled={report?.patientId !== patient?._id || report?.failed} className="export-analysis-button" type="button" onClick={exportPatientAnalysisPdf}>{section === "progress" && <WorkspaceIcon name="download"/>}{t("exportAnalysisPdf")}</button>}
           {section === "progress" && <label className="perf-range">
             <WorkspaceIcon name="calendar" size={20}/>
             <select aria-label={t("progressChartRange")} value={progressRange} onChange={event => setProgressRange(event.target.value)}>
@@ -366,6 +393,8 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
         )}
         {patient && section==="progress" && <CaregiverJourney key={`journey-${patient._id}`} patient={patient} language={language} compact onSafety={onSafety} onContact={onContact}/>}
         {section === "progress" && patient && (
+          report?.patientId !== patient._id ? <p role="status">{t("loading")}</p> :
+          report.failed ? <p role="alert">{t("failedToLoadDashboardAnalytics")}</p> :
           <CognitivePerformance key={patient._id} sessions={sessions} language={language}
             range={progressRange} adherence={adherence} />
         )}

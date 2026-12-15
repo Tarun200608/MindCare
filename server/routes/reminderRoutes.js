@@ -564,6 +564,12 @@ router.get(
         .sort({ scheduledFor: -1 })
         .limit(30);
 
+      // Keep the dashboard's recent adherence window separate from lifetime totals.
+      const history = req.query.history === "all"
+        ? await Promise.all(["completed", "missed"].map(status =>
+            ReminderLog.countDocuments({ patientId, status })))
+        : null;
+
       const completed = logs.filter((log) => log.status === "completed").length;
 
       const missed = logs.filter((log) => log.status === "missed").length;
@@ -575,6 +581,7 @@ router.get(
 
       res.json({
         success: true,
+        ...(history && { history: { completed: history[0], missed: history[1] } }),
         adherence: {
           total,
           completed,

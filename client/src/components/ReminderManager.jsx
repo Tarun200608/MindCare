@@ -164,6 +164,10 @@ function PatientSchedule({patient, patients, setSelected, onBack, language}) {
           <img className="rm-art" src={calendarArt} alt="" />
           <div className="rm-overview" aria-label={t("reminderOverview")}><span className="rm-overview-icon" aria-hidden="true">✓</span><div><strong>{reminders.length}</strong><span>{activeReminderLabel}</span></div></div>
         </header>
+        <button type="button" style={{ margin: "12px 0" }}
+          onClick={() => document.getElementById("history-title")?.focus()}>
+          {t("reminderHistory")} ↓
+        </button>
 
         {message && <div className="rm-notice reminder-notice-success" role="status">{message}</div>}
         {error && <div className="rm-notice reminder-notice-error" role="alert">{error}</div>}
@@ -231,9 +235,85 @@ function PatientSchedule({patient, patients, setSelected, onBack, language}) {
             </article>)}
           </section>
         </div>
+        <ReminderHistory patientId={patientId} language={language} token={token} />
       </main>
     </div>
   );
+}
+
+function ReminderHistory({ patientId, language, token }) {
+  const t = key => getUIText(language, key);
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    let controller;
+    async function refresh() {
+      if (document.hidden) return;
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      try {
+        const response = await fetch(API_URL + "/api/reminders/" + patientId + "/adherence?history=all", {
+          headers: { Authorization: "Bearer " + token }, signal: request.signal,
+        });
+        if (!response.ok) throw new Error();
+        const { history, adherence } = await response.json();
+        if (!request.signal.aborted) {
+          setData({ totals: history || adherence, logs: adherence.logs, recentOnly: !history });
+          setFailed(false);
+        }
+      } catch {
+        if (!request.signal.aborted) setFailed(true);
+      }
+    }
+    const update = event => {
+      if (String(event.patientId) === String(patientId)) refresh();
+    };
+    refresh();
+    socket.on("reminder:updated", update);
+    socket.on("connect", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    const timer = window.setInterval(refresh, 60000);
+    return () => {
+      controller?.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      socket.off("connect", refresh);
+      socket.off("reminder:updated", update);
+    };
+  }, [patientId, token]);
+
+  return <section className="rm-history" aria-labelledby="history-title">
+    <h2 id="history-title" tabIndex={-1}>{t("reminderHistory")}</h2>
+    {failed && <p role="alert">{pick(language, "Couldn’t refresh history.", "చరిత్రను నవీకరించలేకపోయాము.", "इतिहास अपडेट नहीं हुआ।")}</p>}
+    {!data && !failed && <p role="status">{t("loadingReminders")}</p>}
+    {data && <>
+      <p>{data.recentOnly ? pick(language, "Latest 30 records", "తాజా 30 రికార్డులు", "नवीनतम 30 रिकॉर्ड")
+        : pick(language, "All recorded reminders", "నమోదైన అన్ని రిమైండర్లు", "सभी दर्ज रिमाइंडर")}</p>
+      <div className="rm-counts" aria-live="polite">
+        {["completed", "missed"].map(status => <div key={status} className={status}>
+          <strong>{data.totals[status]}</strong> {t(status)}
+        </div>)}
+      </div>
+      {!data.logs.length ? <p>{t("noReminderHistory")}</p> : <>
+        <h3>{pick(language, "Recent reminders", "ఇటీవలి రిమైండర్లు", "हाल के रिमाइंडर")}</h3>
+        {(expanded ? data.logs : data.logs.slice(0, 5)).map(log =>
+          <div className="rm-history-row" key={log._id}>
+            <div><strong>{log.reminderTitle || log.reminderId?.title || t("reminders")}</strong>
+              <time dateTime={log.scheduledFor}>{new Date(log.scheduledFor).toLocaleString(language, {
+                dateStyle: "medium", timeStyle: "short",
+              })}</time>
+            </div>
+            <b className={log.status}>{t(log.status)}</b>
+          </div>)}
+        {data.logs.length > 5 && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          {expanded ? t("showLess") : pick(language, "Show recent", "ఇటీవలి వివరాలు", "हाल के रिकॉर्ड")} {!expanded && data.logs.length}
+        </button>}
+      </>}
+    </>}
+  </section>;
 }
 
 export default ReminderManager;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mindcare-v2';
+const CACHE_NAME = 'mindcare-v3';
 const APP_SHELL = ['/', '/index.html', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {
