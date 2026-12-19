@@ -19,6 +19,28 @@ async function saveTask(req,res) {
   try {
     const account = await require("../models/User").findById(req.user.userId);
     if(account?.role!=="caregiver") return res.sendStatus(403);
+    if (req.body.insightId !== undefined) {
+      const { getDailyInsights, today } = require("../services/caregiverActionPlanService");
+      const { insightId, version, dismiss = false, timeZone } = req.body;
+      if (itemKey || typeof insightId !== "string" || typeof dismiss !== "boolean" ||
+          date !== today(timeZone) || (!dismiss && !title.trim())) return res.sendStatus(400);
+      const cards = await getDailyInsights(patientId, date);
+      if (!cards) return res.sendStatus(404);
+      const insight = cards.find(card => card.date === date && card.id === insightId);
+      if (!insight || insight.status !== "suggested" || version !== insight.version) return res.sendStatus(409);
+      // One atomic slot per patient, day and suggestion, even across linked caregivers.
+      const key = "custom-insight-" + insight.id;
+      try {
+        await Task.create({ patientId, date, key, insight, dismissed:dismiss,
+          title:dismiss ? "" : title.trim(), instructions:dismiss ? "" : instructions.trim(),
+          time:dismiss ? "" : time, updatedBy:req.user.userId });
+      } catch (error) {
+        if (error.code === 11000) return res.sendStatus(409);
+        throw error;
+      }
+      emitPatientEvent(req.app.get("io"), patientId, "plan:changed", {date});
+      return res.status(201).json({success:true});
+    }
     const plan = await getDailyCarePlan(patientId,date,req.body.timeZone);
     const item = plan.items.find(i=>i.key===itemKey);
     if(itemKey && !item) return res.sendStatus(404);

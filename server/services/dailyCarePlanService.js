@@ -36,16 +36,8 @@ async function getDailyCarePlan(patientId, requestedDate, timeZone = "Asia/Kolka
   ]);
   const completionKeys = new Set(completions.map((completion) => completion.itemKey));
   const todayMoods = moods.filter((entry) => dateKey(new Date(entry.createdAt)) === planDate);
-  const available = [];
-  if (family) available.push("familyFamiliarity");
-  if (kinds.includes("music")) available.push("music");
-  if (kinds.includes("memory")) available.push("memoryLane");
+  const available = availableActivities(patient, customRecall, kinds, family);
   const day = Math.floor(Date.parse(planDate) / 86400000);
-  const enabled = id => !patient?.disabledRecall?.includes(String(id));
-  for (const [kind,count] of [["kitchen",8],["objects",24]]) {
-    if (Array.from({length:count},(_,i)=>kind+i).some(enabled) || customRecall.some(x=>x.kind===kind && enabled(x._id))) available.push(kind);
-  }
-  if(patient?.basket?.enabled!==false)available.push("basket");
   const type = available.length ? available[((day % available.length) + available.length) % available.length] : null;
   const today = item => dateKey(new Date(item.endedAt || item.createdAt)) === planDate;
   const activityDone = completionKeys.has(`activity-${type}`) ||
@@ -57,7 +49,8 @@ async function getDailyCarePlan(patientId, requestedDate, timeZone = "Asia/Kolka
     const completed = logs.some((log) => String(log.reminderId) === String(reminder._id) && log.status === "completed" && dateKey(new Date(log.scheduledFor)) === planDate);
     items.push({ key: `reminder-${reminder._id}`, type: "reminder", reminderType: reminder.type, title: reminder.title, detail: `${reminder.scheduledTime} reminder`, completed, canComplete: false, scheduledTime: reminder.scheduledTime });
   }
-  for (const {key,title,instructions,time} of changes) {
+  for (const {key,title,instructions,time,dismissed} of changes) {
+    if (dismissed) continue;
     if (key.startsWith("custom-")) {
       items.push({key,type:"custom",title,instructions,scheduledTime:time,
         canComplete:true,completed:completionKeys.has(key)});
@@ -72,4 +65,17 @@ async function getDailyCarePlan(patientId, requestedDate, timeZone = "Asia/Kolka
   return { date: planDate, focus: type || "mood", items, progress: { completed, total: items.length } };
 }
 
-module.exports = { getDailyCarePlan };
+function availableActivities(patient, customRecall, kinds, family) {
+  const available = [];
+  if (family) available.push("familyFamiliarity");
+  if (kinds.includes("music")) available.push("music");
+  if (kinds.includes("memory")) available.push("memoryLane");
+  const enabled = id => !patient?.disabledRecall?.includes(String(id));
+  for (const [kind,count] of [["kitchen",8],["objects",24]]) {
+    if (Array.from({length:count},(_,i)=>kind+i).some(enabled) || customRecall.some(x=>x.kind===kind && enabled(x._id))) available.push(kind);
+  }
+  if(patient?.basket?.enabled!==false)available.push("basket");
+  return available;
+}
+
+module.exports = { getDailyCarePlan, availableActivities };
