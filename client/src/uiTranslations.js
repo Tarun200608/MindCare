@@ -1,4 +1,3 @@
-import { insightText } from "./insightText.js";
 // Shared, UI-only text. Feature dictionaries can continue to own feature-specific copy.
 // `uiText` remains the existing public API; `getUIText` is the normalized API for new code.
 
@@ -1301,9 +1300,9 @@ Object.assign(telugu, {
 });
 
 const dictionaries = Object.freeze({
-  "en-IN": Object.freeze({ ...english, ...patientProfileEnglish, ...patientReminderListEnglish, ...patientReminderOverlayEnglish, ...reminderManagerEnglish, ...caregiverDashboardEnglish, ...caregiverDashboardTemplatesEnglish, ...caregiverDashboardStatusEnglish, ...caregiverDashboardActivityEnglish, ...caregiverReportEnglish, ...caregiverDashboardDynamicEnglish, ...insightText(0) }),
-  "hi-IN": Object.freeze({ ...english, ...patientProfileEnglish, ...patientReminderListEnglish, ...patientReminderOverlayEnglish, ...reminderManagerEnglish, ...hindi, ...patientProfileHindi, ...patientReminderListHindi, ...patientReminderOverlayHindi, ...reminderManagerHindi, ...caregiverDashboardHindi, ...caregiverDashboardTemplatesHindi, ...caregiverDashboardStatusHindi, ...caregiverDashboardActivityHindi, ...caregiverReportHindi, ...caregiverDashboardDynamicHindi, ...insightText(2) }),
-  "te-IN": Object.freeze({ ...english, ...patientProfileEnglish, ...patientReminderListEnglish, ...patientReminderOverlayEnglish, ...reminderManagerEnglish, ...telugu, ...patientProfileTelugu, ...patientReminderListTelugu, ...patientReminderOverlayTelugu, ...reminderManagerTelugu, ...caregiverDashboardTelugu, ...caregiverDashboardAdditionalTelugu, ...caregiverDashboardTemplatesTelugu, ...caregiverDashboardStatusTelugu, ...caregiverDashboardActivityTelugu, ...caregiverReportTelugu, ...caregiverDashboardDynamicTelugu, ...insightText(1) }),
+  "en-IN": Object.freeze({ ...english, ...patientProfileEnglish, ...patientReminderListEnglish, ...patientReminderOverlayEnglish, ...reminderManagerEnglish, ...caregiverDashboardEnglish, ...caregiverDashboardTemplatesEnglish, ...caregiverDashboardStatusEnglish, ...caregiverDashboardActivityEnglish, ...caregiverReportEnglish, ...caregiverDashboardDynamicEnglish }),
+  "hi-IN": Object.freeze({ ...english, ...patientProfileEnglish, ...patientReminderListEnglish, ...patientReminderOverlayEnglish, ...reminderManagerEnglish, ...hindi, ...patientProfileHindi, ...patientReminderListHindi, ...patientReminderOverlayHindi, ...reminderManagerHindi, ...caregiverDashboardHindi, ...caregiverDashboardTemplatesHindi, ...caregiverDashboardStatusHindi, ...caregiverDashboardActivityHindi, ...caregiverReportHindi, ...caregiverDashboardDynamicHindi }),
+  "te-IN": Object.freeze({ ...english, ...patientProfileEnglish, ...patientReminderListEnglish, ...patientReminderOverlayEnglish, ...reminderManagerEnglish, ...telugu, ...patientProfileTelugu, ...patientReminderListTelugu, ...patientReminderOverlayTelugu, ...reminderManagerTelugu, ...caregiverDashboardTelugu, ...caregiverDashboardAdditionalTelugu, ...caregiverDashboardTemplatesTelugu, ...caregiverDashboardStatusTelugu, ...caregiverDashboardActivityTelugu, ...caregiverReportTelugu, ...caregiverDashboardDynamicTelugu }),
 });
 
 const interpolateUIText = (value, params) => {

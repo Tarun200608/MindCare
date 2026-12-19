@@ -6,19 +6,6 @@ const router = express.Router();
 
 const requireCaregiver = (req, res, next) => req.user.role === "caregiver" ? next() : res.status(403).json({ success: false, message: "Only an authorized caregiver can access a caregiver action plan" });
 
-router.get("/:patientId/insights", protect, requireCaregiver, authorizePatient, async (req,res) => {
-  try {
-    const { getDailyInsights, today } = require("../services/caregiverActionPlanService");
-    const date = today(req.query.timeZone);
-    if (!date || !require("mongoose").isObjectIdOrHexString(req.params.patientId)) return res.sendStatus(400);
-    const insights = await getDailyInsights(req.params.patientId, date);
-    if (!insights) return res.sendStatus(404);
-    res.set("Cache-Control","no-store").json({date, insights});
-  } catch {
-    res.sendStatus(500);
-  }
-});
-
 router.get("/:patientId", protect, requireCaregiver, authorizePatient, async (req, res) => {
   try {
     const plan = await buildCaregiverActionPlan(req.params.patientId);

@@ -13,8 +13,6 @@ import { getUIText } from "../uiTranslations";
 import CognitivePerformance from "./CognitivePerformance";
 import { inPeriod } from "../utils/performancePeriod";
 
-import CareInsights from "./CareInsights";
-
 function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", section = "progress" }) {
   const t = (key) => getUIText(language, key);
   const activityLabel = key => localized(activities[key], language) || key;
@@ -62,10 +60,10 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
   };
   const [error, setError] = useState("");
 
-  const loadDashboard = async (background = false) => {
+  const loadDashboard = async () => {
     const request = ++dashboardRequest.current;
     try {
-      if (!background) setLoading(true);
+      setLoading(true);
       setError("");
 
       const token = localStorage.getItem("mindset_ner_token");
@@ -128,7 +126,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
       setActionPlan(actionPlanData?.success ? { status: actionPlanData.status } : null);
     } catch (err) {
       console.error(err);
-      if (!background && request === dashboardRequest.current) setError(err.message || t("unableToLoadPatientInformation"));
+      if (request === dashboardRequest.current) setError(err.message || t("unableToLoadPatientInformation"));
     } finally {
       if (request === dashboardRequest.current) setLoading(false);
     }
@@ -153,7 +151,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
 
       if (mood.moodEntry) setMoodEntries([mood.moodEntry]);
 
-      loadDashboard(true);
+      loadDashboard();
     };
 
     socket.on("mood:updated", handleMoodUpdate);
@@ -215,7 +213,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
 
     const handleReminderUpdate = (event) => {
       if (String(event.patientId) === String(patient._id)) {
-        loadDashboard(true);
+        loadDashboard();
       }
     };
 
@@ -393,7 +391,6 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
             <strong>{latestMood ? moodLabel(latestMood.mood, latestMood.label) : t("noMoodCheckRecorded")}</strong>
           </section>
         )}
-        {patient && section==="progress" && <CareInsights key={patient._id} patient={patient} language={language}/>}
         {patient && section==="progress" && <CaregiverJourney key={`journey-${patient._id}`} patient={patient} language={language} compact onSafety={onSafety} onContact={onContact}/>}
         {section === "progress" && patient && (
           report?.patientId !== patient._id ? <p role="status">{t("loading")}</p> :

@@ -48,7 +48,13 @@ export default function CaregiverDailyPlan({ patientId, language, plan, displayA
         {draft && <form key={draft.key || "new"} onSubmit={save}>
           <h2 id="task-title">{draft.key?t("edit")+" · "+titleOf(draft):add}</h2>
           <small>{t("todaysCarePlan")} · {draft.date}</small>
-          <TaskFields draft={draft} language={language}/>
+          {draft.type==="custom" && <label>{l("Task name","పని పేరు","कार्य का नाम")}
+            <input name="title" required pattern=".*\S.*" maxLength={100} defaultValue={draft.title}/></label>}
+          {draft.type!=="reminder" ? <label>{l("Time (optional)","సమయం (ఐచ్ఛికం)","समय (वैकल्पिक)")}
+            <input name="time" type="time" defaultValue={draft.scheduledTime}/></label> :
+            <p>{draft.scheduledTime} · {l("Change the schedule in Reminders.","సమయాన్ని రిమైండర్లలో మార్చండి.","समय रिमाइंडर में बदलें।")}</p>}
+          <label>{l("Instructions for the patient","రోగికి సూచనలు","रोगी के लिए निर्देश")}
+            <textarea name="instructions" rows={3} maxLength={500} defaultValue={draft.instructions}/></label>
           {failed && <p role="alert">{l("Unable to save. Please try again.","సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి.","सेव नहीं हुआ। फिर कोशिश करें।")}</p>}
           <div className="plan-buttons">
             <button type="button" disabled={busy} onClick={()=>editor.current.close()}>{t("cancel")}</button>
@@ -77,18 +83,5 @@ export default function CaregiverDailyPlan({ patientId, language, plan, displayA
         {activity && (activity === "familyFamiliarity" ? <FamilyFamiliarityTraining {...guidedProps}/> : ["kitchen","objects","basket"].includes(activity)? <Recall {...guidedProps} activity={activity}/> : <MindMediaActivity {...guidedProps} activity={activity}/>)}
       </dialog>
     </section>
-  </>;
-}
-
-export function TaskFields({draft, language}) {
-  const l = (...labels) => pick(language,...labels);
-  return <>
-          {draft.type==="custom" && <label>{l("Task name","పని పేరు","कार्य का नाम")}
-            <input name="title" required pattern=".*\S.*" maxLength={100} defaultValue={draft.title}/></label>}
-          {draft.type!=="reminder" ? <label>{l("Time (optional)","సమయం (ఐచ్ఛికం)","समय (वैकल्पिक)")}
-            <input name="time" type="time" defaultValue={draft.scheduledTime}/></label> :
-            <p>{draft.scheduledTime} · {l("Change the schedule in Reminders.","సమయాన్ని రిమైండర్లలో మార్చండి.","समय रिमाइंडर में बदलें।")}</p>}
-          <label>{l("Instructions for the patient","రోగికి సూచనలు","रोगी के लिए निर्देश")}
-            <textarea name="instructions" rows={3} maxLength={500} defaultValue={draft.instructions}/></label>
   </>;
 }

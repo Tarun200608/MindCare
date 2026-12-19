@@ -45,7 +45,7 @@ const authorizePatient = async (req, res, next) => {
       });
     }
 
-    if (req.user.role !== user.role || !User.isSupportedRole(user.role)) {
+    if (!User.isSupportedRole(user.role)) {
       return res.status(403).json({ success: false, message: "You are not authorized to access this patient" });
     }
 
