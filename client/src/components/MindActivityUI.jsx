@@ -1,3 +1,4 @@
+import { mindTypes as patientActivities } from "../utils/mindSessions";
 import { routineText } from "./dailyRoutineContent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WorkspaceIcon } from "./WorkspaceShell";
@@ -69,7 +70,7 @@ export function ActivityCard({ id, language, audio, start, disabledReason, recom
 
 const voiceLabel = ["Voice explanations", "స్వయంచాలక వాయిస్ వివరణలు", "अपने आप बोलकर समझाएँ"];
 
-const patientActivities = ["familyFamiliarity", "music", "memoryLane", "kitchen", "objects", "routineRecall"];
+
 
 function DashboardActivity({ id, language, start, explain, leave }) {
   const title = localized(activities[id], language);

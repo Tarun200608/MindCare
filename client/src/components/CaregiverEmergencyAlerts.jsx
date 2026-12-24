@@ -22,7 +22,7 @@ const directionsUrl = (alert) => {
   return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
 };
 
-function CaregiverEmergencyAlerts({ patient, onContact, onZoneSaved, language = "en-IN" }) {
+function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) {
   const t = (key, params) => getUIText(language, key, params);
   const alertStatusLabel = (value) => ({
     active: t("activeAlert"),

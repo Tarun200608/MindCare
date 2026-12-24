@@ -351,7 +351,6 @@ function App() {
     ["reminders", "bell", "reminders"],
     ["mind", "brain", "cognitiveActivities"],
     ["safety", "shield", "patientSafety"],
-    ["messages", "message", "messages"],
     ["profile", "person", "profile"],
   ].map(([id, icon, label]) => ({
     id, icon, label: uiT(label), active: caregiverSection === id, onSelect: () => navigateCaregiver(id),
@@ -406,10 +405,10 @@ function App() {
         </div>}
         <Suspense fallback={<p role="status">{uiT("loading")}</p>}>{view}</Suspense>
       </>}
-      <ElderConnect visible={isPatient && showElderConnect} callControl={elderCallControl} searchQuery={elderSearch} onSearchChange={setElderSearch} onMessage={(contactId) => {
+      {isPatient && <ElderConnect visible={showElderConnect} callControl={elderCallControl} searchQuery={elderSearch} onSearchChange={setElderSearch} onMessage={(contactId) => {
         navigatePatient(setShowElderMessages);
         setMessageContactId(contactId);
-      }} language={language} />
+      }} language={language} />}
       {isPatient && <>
         <PatientReminders language={language} />
         <CaregiverRequests onAccepted={refreshContact} language={language} />
@@ -421,9 +420,6 @@ function App() {
     return <Login sessionExpired={sessionExpired} onLogin={handleLogin} language={language} onLanguageChange={changeLanguage} />;
   }
   if (isCaregiver) {
-    if (caregiverSection === "messages") {
-      return workspace(<ElderMessages key={messageContactId} initialContactId={messageContactId} language={language} query={elderSearch} onQueryChange={setElderSearch} onCall={(person, mode) => elderCallControl.current?.start(person, mode)} />);
-    }
     if (caregiverSection === "profile") {
       return workspace(<CaregiverProfile language={language} onSave={(profile) => {
         const updatedUser = { ...user, ...profile };
@@ -438,7 +434,7 @@ function App() {
       return workspace(<ReminderManager onBack={() => navigateCaregiver("progress")} language={language} />);
     }
     return workspace(<CaregiverDashboard language={language} section={caregiverSection}
-      onSafety={()=>navigateCaregiver("safety")} onContact={id=>{navigateCaregiver("messages");setMessageContactId(id);}}/>);
+      onSafety={()=>navigateCaregiver("safety")}/>);
   }
   if (showPatientReminders && isPatient) {
     return workspace(

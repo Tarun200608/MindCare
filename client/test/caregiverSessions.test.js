@@ -9,6 +9,7 @@ test('caregiver sees completed games, visits and routines newest first', () => {
      { gameType: 'basket', completed: true, accuracy: 90, createdAt: 4 },
      { gameType: 'routineRecall', completed: true, createdAt: 3 }]
   );
-  assert.deepEqual(rows.map(row => row.gameType), ['basket', 'routineRecall', 'memory', 'music']);
+  assert.deepEqual(rows.map(row => row.gameType), ['routineRecall', 'music']);
+  assert.deepEqual(reportTypes(rows), ['familyFamiliarity', 'music', 'memoryLane', 'kitchen', 'objects', 'routineRecall']);
   assert.ok(rows.every(row => outcome(row) === 0 && reportTypes(rows).includes(row.gameType)));
 });

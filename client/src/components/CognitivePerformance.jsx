@@ -14,7 +14,7 @@ function Heading({ icon, title, subtitle, children }) {
     <div><h2>{title}</h2><p>{subtitle}</p></div>{children}</header>;
 }
 
-const symbols = { basket:"\u{1F9FA}", kitchen:"🍲", objects:"🔑", familyFamiliarity:"👪", music:"🎵", memoryLane:"📷" };
+const symbols = { routineRecall:"📅", kitchen:"🍲", objects:"🔑", familyFamiliarity:"👪", music:"🎵", memoryLane:"📷" };
 const colors = ["#17a457","#ffda46","#ff8280"];
 
 export default function CognitivePerformance({ sessions, language, range, adherence }) {

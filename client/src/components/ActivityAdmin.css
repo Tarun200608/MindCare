@@ -95,3 +95,10 @@
   .activity-admin nav button { flex-direction:column }
   .admin-settings label { justify-content:space-between }
 }
+
+.admin-routines {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;
+}
+.admin-routines article {border:1px solid #cde4de;border-radius:16px;background:#f4faf8;padding:16px}
+.admin-routines h3 {color:#00554b;margin:0}
+.admin-routines ol {margin:10px 0 0;padding-inline-start:24px;line-height:1.6}

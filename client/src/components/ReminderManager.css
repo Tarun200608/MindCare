@@ -100,10 +100,10 @@
   .rm-meta span + span { border:none; padding:0 }
 }
 
-.rm-care-plan { margin: 18px max(10px, 1.65%) 0; container-type: inline-size; }
-.rm-plan-patient { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 12px; color:#345855 }
-.rm-plan-patient strong { color:#0b3834; overflow-wrap:anywhere }
-.rm-plan-patient select { max-width:100%; min-height:44px; padding:8px; border-radius:10px; border:1px solid #aacdc3; background:white; color:#123e36; font:inherit }
+.rm-patient-selector { margin: 18px max(10px, 1.65%) 0; container-type: inline-size; }
+.rm-patient-label { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 12px; color:#345855 }
+.rm-patient-label strong { color:#0b3834; overflow-wrap:anywhere }
+.rm-patient-label select { max-width:100%; min-height:44px; padding:8px; border-radius:10px; border:1px solid #aacdc3; background:white; color:#123e36; font:inherit }
 
 .rm-history { margin:20px 0; padding:clamp(14px,3cqi,26px); background:white; border:1px solid #cee3dd; border-radius:20px }
 .rm-history > p, .rm-history time { display:block; margin-top:5px; color:#496360; font-size:15px }

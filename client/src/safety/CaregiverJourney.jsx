@@ -82,7 +82,7 @@ function Settings({id,initial,language,zone,reload}){
   </details>;
 }
 
-export default function CaregiverJourney({patient,language,compact=false,onContact,onSafety,onZoneLoaded}){
+export default function CaregiverJourney({patient,language,compact=false,onSafety,onZoneLoaded}){
   const {state,reload,gps,fresh,action,fault}=useSafety(patient._id);
   useEffect(()=>{
     if(state?.safeZone) onZoneLoaded?.(state.safeZone);
@@ -116,7 +116,6 @@ export default function CaregiverJourney({patient,language,compact=false,onConta
     </div>
     <div className="guide-buttons">
       {maps&&<a href={maps} target="_blank" rel="noreferrer">{l("View on map","మ్యాప్‌లో చూడండి","नक्शे पर देखें")}</a>}
-      {onContact&&<button onClick={()=>onContact(patient._id)}>{l("Contact patient","రోగితో మాట్లాడండి","रोगी से संपर्क करें")}</button>}
       {compact&&<><button onClick={()=>setMap(!map)}>{map?t("showLess"):l("View journey","ప్రయాణం చూడండి","यात्रा देखें")}</button>
       <button onClick={onSafety}>{t("patientSafety")}</button></>}
     </div>

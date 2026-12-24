@@ -1,21 +1,18 @@
-export const mindTypes = ["familyFamiliarity", "music", "memoryLane", "kitchen", "objects", "basket"];
+export const mindTypes = ["familyFamiliarity", "music", "memoryLane", "kitchen", "objects", "routineRecall"];
 
-const gamesSupported = ["memory", "attention", "pattern", "objectRecognition", "familyFamiliarity", "routineRecall", "listenAndFind", "association"];
-
-// Keep the patient activity picker separate from historical game types.
-export function reportTypes(sessions) {
-  return [...new Set([...mindTypes, ...sessions.map(item => item.gameType)])];
+export function reportTypes() {
+  return mindTypes;
 }
 
 export function mindSessions(games, engagements) {
-  const quizzes = games.filter(item => gamesSupported.includes(item.gameType))
+  const quizzes = games.filter(item => mindTypes.includes(item.gameType))
     .map(item => ({ ...item, id: item._id, scored: true }));
   const visits = engagements.filter(item => ["rememberTogether", "music", "memoryLane"].includes(item.mode))
     .map(item => ({
       ...item, gameType: item.mode === "rememberTogether" ? "familyFamiliarity" : item.mode,
       id: item._id, scored: false, completed: true,
     }));
-  const recall = engagements.filter(item=>["kitchen","objects","basket","routineRecall"].includes(item.gameType))
+  const recall = engagements.filter(item=>["kitchen","objects","routineRecall"].includes(item.gameType))
     .map(item=>({...item,id:item._id,scored:Number.isFinite(item.accuracy),score:item.accuracy,hintsUsed:item.hints}));
   return [...quizzes, ...visits, ...recall].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
 }

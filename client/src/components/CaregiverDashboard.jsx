@@ -13,33 +13,9 @@ import { getUIText } from "../uiTranslations";
 import CognitivePerformance from "./CognitivePerformance";
 import { inPeriod } from "../utils/performancePeriod";
 
-function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", section = "progress" }) {
+function CaregiverDashboard({ onBack, onSafety, language = "en-IN", section = "progress" }) {
   const t = (key) => getUIText(language, key);
   const activityLabel = key => localized(activities[key], language) || key;
-  const statusLabel = (value) => {
-    switch (String(value)) {
-      case "Needs Attention": return t("needsAttention");
-      case "Monitor": return t("monitor");
-      case "Stable": return t("stable");
-      case "Improving": return t("improving");
-      case "Declining": return t("declining");
-      case "High": case "high": return t("high");
-      case "Medium": case "medium": return t("medium");
-      case "Moderate": case "moderate": return t("moderate");
-      case "Low": case "low": return t("low");
-      case "Insufficient data": return t("insufficientData");
-      case "completed": return t("completed");
-      case "dismissed": return t("dismissed");
-      case "pending": return t("pending");
-      case "Strong Performance": return t("strongPerformance");
-      case "Needs Support": return t("needsSupport");
-      case "Needs Monitoring": return t("needsMonitoring");
-      case "Generally Improving": return t("generallyImproving");
-      case "Generally Stable": return t("generallyStable");
-      default: return value;
-    }
-  };
-  const moodLabel = (mood, fallback) => ({ happy: t("moodHappy"), okay: t("moodOkay"), neutral: t("moodNeutral"), worried: t("moodWorried"), sad: t("moodSad") }[mood] || fallback || mood);
   const [patient, setPatient] = useState(null);
   const [connectedPatients, setConnectedPatients] = useState([]);
   const selectedPatientId = useRef(null);
@@ -47,17 +23,10 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
   const [report, setReport] = useState(null);
   const sessions = report?.patientId === patient?._id ? report?.sessions || [] : [];
   const [adherence, setAdherence] = useState(null);
-  const [actionPlan, setActionPlan] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const [progressRange, setProgressRange] = useState("14");
 
-  const [moodEntries, setMoodEntries] = useState([]);
-  const latestMood = moodEntries.find(entry => String(entry.patientId) === String(patient?._id));
-  const overallStatus = {
-    status: actionPlan?.status || "Monitor",
-    level: actionPlan?.status === "Needs Attention" ? "danger" : actionPlan?.status === "Stable" ? "good" : "monitor",
-  };
   const [error, setError] = useState("");
 
   const loadDashboard = async () => {
@@ -104,26 +73,19 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
 
       const patientId = currentPatient._id;
 
-      const get = async (path, optional = false) => {
+      const get = async (path) => {
         const response = await fetch(API_URL + "/api/" + path, { headers: { Authorization: "Bearer " + token } });
         if (!response.ok || !response.headers.get("content-type")?.includes("json")) {
-          if (optional) return null;
           throw new Error(t("failedToLoadDashboardAnalytics"));
         }
         return response.json();
       };
-      const [adherenceData, actionPlanData, moodData] = await Promise.all([
-        get("reminders/" + patientId + "/adherence"),
-        get("caregiver-action-plan/" + patientId, true),
-        get("moods/" + patientId, true),
-      ]);
+      const adherenceData = await get("reminders/" + patientId + "/adherence");
       if (request !== dashboardRequest.current) return;
       setConnectedPatients(patients);
       setPatient(currentPatient);
-      setMoodEntries(moodData?.moods || []);
 
       setAdherence(adherenceData.adherence);
-      setActionPlan(actionPlanData?.success ? { status: actionPlanData.status } : null);
     } catch (err) {
       console.error(err);
       if (request === dashboardRequest.current) setError(err.message || t("unableToLoadPatientInformation"));
@@ -141,26 +103,6 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
     socket.on("caregiverRequest:accepted", handleRequestAccepted);
     return () => socket.off("caregiverRequest:accepted", handleRequestAccepted);
   }, []);
-  useEffect(() => {
-    if (!patient?._id) return;
-
-    const handleMoodUpdate = (mood) => {
-      if (String(mood.patientId) !== String(patient._id)) {
-        return;
-      }
-
-      if (mood.moodEntry) setMoodEntries([mood.moodEntry]);
-
-      loadDashboard();
-    };
-
-    socket.on("mood:updated", handleMoodUpdate);
-
-    return () => {
-      socket.off("mood:updated", handleMoodUpdate);
-    };
-  }, [patient?._id]);
-
   useEffect(() => {
     if (!patient?._id) return;
 
@@ -220,40 +162,6 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
     socket.on("reminder:updated", handleReminderUpdate);
     return () => socket.off("reminder:updated", handleReminderUpdate);
   }, [patient?._id]);
-  useEffect(() => {
-    if (!patient?._id) return undefined;
-
-    let cancelled = false;
-
-    const refreshMoods = async () => {
-      try {
-        const token = localStorage.getItem("mindset_ner_token");
-        if (!token) return;
-
-        const response = await fetch(
-          `${API_URL}/api/moods/${patient._id}`,
-          { headers: { Authorization: `Bearer ${token}` } },
-        );
-
-        if (!response.ok) return;
-
-        const data = await response.json();
-        if (!cancelled) setMoodEntries(data.moods || []);
-      } catch (error) {
-        console.error("Failed to refresh patient mood:", error);
-      }
-    };
-
-    refreshMoods();
-    const refreshTimer = window.setInterval(refreshMoods, 10000);
-    window.addEventListener("focus", refreshMoods);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(refreshTimer);
-      window.removeEventListener("focus", refreshMoods);
-    };
-  }, [patient?._id]);
 
   if (loading) {
     return (
@@ -274,17 +182,6 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
       </div>
     );
   }
-
-  const formatDateTime = (value) => {
-    if (!value) return "—";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "—";
-    const locale = { "en-IN": "en-IN", "hi-IN": "hi-IN", "te-IN": "te-IN" }[language] || "en-IN";
-    return `${date.toLocaleDateString(locale)} • ${date.toLocaleTimeString(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    })}`;
-  };
 
   const selected = sessions.filter(item => inPeriod(item.createdAt, progressRange));
   const overallProgress = selected.filter(item => item.scored && !outcome(item)).reverse();
@@ -310,7 +207,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
     })() : `<h2>${t("overallProgressGraph")}</h2><p>${t("noCompletedSessionsForGraph")}</p>`;
     const reportWindow = window.open("", "_blank");
     if (!reportWindow) { window.alert(t("allowPopupsToExportPdf")); return; }
-    reportWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(patient.name)} - ${t("patientAnalysis")}</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{color:#183a25;font:14px/1.5 Arial,sans-serif}h1{margin:0;font-size:26px}h2{margin:24px 0 8px;color:#28663d;font-size:17px;border-bottom:1px solid #d5e5d6;padding-bottom:5px}p{margin:5px 0}.muted{color:#647568}.status{display:inline-block;margin-top:12px;padding:6px 10px;border-radius:12px;background:#fff0ed;color:#b74535;font-weight:bold}.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.box{padding:11px;border:1px solid #d7e6d8;border-radius:8px;background:#f8fcf7}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #dfe9df;text-align:left}th{background:#edf7ec}ul{margin:8px 0;padding-left:20px}li{margin:8px 0}footer{margin-top:28px;color:#6b7c6e;font-size:11px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><h1>${t("patientAnalysis")}</h1><p class="muted">${t("generated")} ${escapeHtml(new Date().toLocaleString())}</p><div class="summary"><div class="box"><strong>${t("patient")}</strong><br>${escapeHtml(patient.name)}<br><span class="muted">${t("code")}: ${escapeHtml(patient.patientCode)}</span></div><div class="box"><strong>${t("overallStatus")}</strong><br><span class="status">${escapeHtml(statusLabel(overallStatus.status))}</span></div></div><h2>${t("gameSummary")}</h2><p>${t(({7:"weekRange",14:"twoWeeks",30:"monthRange",all:"anyDate"})[progressRange])}</p><table><thead><tr><th>${t("activity")}</th><th>${t("perfSessions")}</th><th>${t("timeSpent")}</th><th>${t("accuracy")}</th></tr></thead><tbody>${activityRows}</tbody></table><h2>${t("historyGames")} · ${t("accuracy")}</h2>${progressGraph}<h2>${t("dailyWellbeing")}</h2><p><strong>${t("latestMood")}:</strong> ${escapeHtml(latestMood?.mood || t("noMoodCheckRecorded"))}${latestMood?.createdAt ? ` (${escapeHtml(formatDateTime(latestMood.createdAt))})` : ""}</p><p><strong>${t("reminderAdherence")}:</strong> ${adherence ? `${escapeHtml(adherence.adherenceRate)}% (${escapeHtml(adherence.completed)} ${t("completed")}, ${escapeHtml(adherence.missed)} ${t("missed")})` : t("noReminderDataAvailable")}</p><footer>${t("reportDisclaimer")}</footer><script>window.onload=()=>window.print();</script></body></html>`);
+    reportWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(patient.name)} - ${t("patientAnalysis")}</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{color:#183a25;font:14px/1.5 Arial,sans-serif}h1{margin:0;font-size:26px}h2{margin:24px 0 8px;color:#28663d;font-size:17px;border-bottom:1px solid #d5e5d6;padding-bottom:5px}p{margin:5px 0}.muted{color:#647568}.status{display:inline-block;margin-top:12px;padding:6px 10px;border-radius:12px;background:#fff0ed;color:#b74535;font-weight:bold}.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}.box{padding:11px;border:1px solid #d7e6d8;border-radius:8px;background:#f8fcf7}table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #dfe9df;text-align:left}th{background:#edf7ec}ul{margin:8px 0;padding-left:20px}li{margin:8px 0}footer{margin-top:28px;color:#6b7c6e;font-size:11px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><h1>${t("patientAnalysis")}</h1><p class="muted">${t("generated")} ${escapeHtml(new Date().toLocaleString())}</p><div class="summary"><div class="box"><strong>${t("patient")}</strong><br>${escapeHtml(patient.name)}<br><span class="muted">${t("code")}: ${escapeHtml(patient.patientCode)}</span></div></div><h2>${t("gameSummary")}</h2><p>${t(({7:"weekRange",14:"twoWeeks",30:"monthRange",all:"anyDate"})[progressRange])}</p><table><thead><tr><th>${t("activity")}</th><th>${t("perfSessions")}</th><th>${t("timeSpent")}</th><th>${t("accuracy")}</th></tr></thead><tbody>${activityRows}</tbody></table><h2>${t("historyGames")} · ${t("accuracy")}</h2>${progressGraph}<h2>${t("dailyWellbeing")}</h2><p><strong>${t("reminderAdherence")}:</strong> ${adherence ? `${escapeHtml(adherence.adherenceRate)}% (${escapeHtml(adherence.completed)} ${t("completed")}, ${escapeHtml(adherence.missed)} ${t("missed")})` : t("noReminderDataAvailable")}</p><footer>${t("reportDisclaimer")}</footer><script>window.onload=()=>window.print();</script></body></html>`);
     reportWindow.document.close();
   };
 
@@ -371,27 +268,11 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
                 <span className="active-badge">● {t("active")}</span>
               </div>
             </div>
-            <div className={`patient-status-pill ${overallStatus.level}`}>
-              <span><WorkspaceIcon name="bell" size={26} /></span>
-              <div>
-                <strong>{statusLabel(overallStatus.status)}</strong>
-                <small>{t("overallStatus")}</small>
-              </div>
-            </div>
           </section>
         )}
 
         {section === "mind" && patient && <MindActivityManager key={patient._id} patientId={patient._id} language={language} />}
-        {patient && section === "progress" && (
-          <section className="care-mood-summary" aria-live="polite">
-            <div>
-              <h2>{t("latestMood")}</h2>
-              {latestMood && <time dateTime={latestMood.createdAt}>{formatDateTime(latestMood.createdAt)}</time>}
-            </div>
-            <strong>{latestMood ? moodLabel(latestMood.mood, latestMood.label) : t("noMoodCheckRecorded")}</strong>
-          </section>
-        )}
-        {patient && section==="progress" && <CaregiverJourney key={`journey-${patient._id}`} patient={patient} language={language} compact onSafety={onSafety} onContact={onContact}/>}
+        {patient && section==="progress" && <CaregiverJourney key={`journey-${patient._id}`} patient={patient} language={language} compact onSafety={onSafety}/>}
         {section === "progress" && patient && (
           report?.patientId !== patient._id ? <p role="status">{t("loading")}</p> :
           report.failed ? <p role="alert">{t("failedToLoadDashboardAnalytics")}</p> :
@@ -399,7 +280,7 @@ function CaregiverDashboard({ onBack, onSafety, onContact, language = "en-IN", s
             range={progressRange} adherence={adherence} />
         )}
         {section === "safety" && patient && <HomeSettings key={patient._id} id={patient._id} language={language} />}
-        {section === "safety" && patient && <CaregiverEmergencyAlerts onContact={onContact}
+        {section === "safety" && patient && <CaregiverEmergencyAlerts
           onZoneSaved={safeZone => setPatient(current => current?._id === patient._id ? {...current,safeZone} : current)} key={`safety-${patient._id}`} patient={patient} language={language} />}
       </div>
     </main>

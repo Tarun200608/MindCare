@@ -1,4 +1,3 @@
-import DailyCarePlan from "./DailyCarePlan";
 import {pick} from "../safety/words";
 import ReminderVoice from "./ReminderVoice";
 import { WorkspaceIcon as Icon } from "./WorkspaceShell";
@@ -172,14 +171,13 @@ function PatientSchedule({patient, patients, setSelected, onBack, language}) {
         {message && <div className="rm-notice reminder-notice-success" role="status">{message}</div>}
         {error && <div className="rm-notice reminder-notice-error" role="alert">{error}</div>}
 
-        <div className="rm-care-plan">
-          <label className="rm-plan-patient">{t("patient")}
+        <div className="rm-patient-selector">
+          <label className="rm-patient-label">{t("patient")}
             {patients.length > 1 ? <select value={patientId} disabled={recording || saving}
               onChange={event => setSelected(event.target.value)}>
-              {patients.map(item => <option key={item._id} value={item._id}>{item.name} ? {item.patientCode}</option>)}
+              {patients.map(item => <option key={item._id} value={item._id}>{item.name} · {item.patientCode}</option>)}
             </select> : <strong>{patientName}</strong>}
           </label>
-          <DailyCarePlan patientId={patientId} readOnly language={language} />
         </div>
 
         <div className="rm-layout">

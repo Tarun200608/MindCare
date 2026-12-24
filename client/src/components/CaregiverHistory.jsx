@@ -57,7 +57,7 @@ export default function CaregiverHistory({ patientId, sessions, adherence, langu
   const gameName = item => localized(activities[item.gameType], language) || item.gameType;
   const logs = adherence?.logs || [];
   const games = sessions;
-  const historyTypes=[...mindTypes,"routineRecall"];
+  const historyTypes=mindTypes;
   const now = new Date();
   const monthly = games.filter(item => {
     if (outcome(item)) return false;

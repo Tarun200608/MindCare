@@ -1,3 +1,4 @@
+import { makeRoutine, periods, steps } from "./dailyRoutineContent";
 import RecallManager from "../recall/Manager";
 import { WorkspaceIcon as Icon } from "./WorkspaceShell";
 import { mindTypes } from "../utils/mindSessions";
@@ -10,7 +11,7 @@ import { MemoryNarration, MusicPlayer, itemPath } from "./MindMediaActivities";
 import { activities, localized } from "./mindActivityContent";
 import { mindFetch, patientPath, useMindAudio, useMindResource } from "./mindActivityServices";
 
-const icons = { basket:"grid", kitchen:"grid",objects:"layers", familyFamiliarity:"people", music:"notes", memoryLane:"landscape" };
+const icons = { routineRecall:"calendar", kitchen:"grid",objects:"layers", familyFamiliarity:"people", music:"notes", memoryLane:"landscape" };
 
 function Heading({ icon, title, help }) {
   return <header className="admin-heading">
@@ -34,7 +35,9 @@ export default function MindActivityManager({ patientId, language }) {
       </button>)}
     </nav>
     <div className="admin-bottom">
-      {["kitchen","objects","basket"].includes(kind)?<RecallManager key={patientId+kind} patientId={patientId} kind={kind} language={language} difficulty={current?.difficulty}/>:
+      {kind === "routineRecall" ?
+        <RoutineOverview patientId={patientId} language={language} settings={resource}/> :
+        ["kitchen","objects"].includes(kind)?<RecallManager key={patientId+kind} patientId={patientId} kind={kind} language={language} difficulty={current?.difficulty}/>:
         kind === "familyFamiliarity" ?
         <FamiliarPeopleManager patientId={patientId} language={language}/> :
         <section className="admin-panel mind-manager">
@@ -168,4 +171,24 @@ function ContentManager({ kind, patientId, language }) {
         : <MemoryNarration item={preview} patientId={patientId} language={language} audio={audio} />}
     </div>}
   </>;
+}
+
+function RoutineOverview({patientId, language, settings}) {
+  const reminders = useMindResource("/api/reminders/" + patientId);
+  const pending = !settings.data ? settings : !reminders.data ? reminders : null;
+  if (pending) return <ResourceState resource={pending} language={language}/>;
+  const level = settings.data.settings?.difficulty || 1;
+  return <section className="admin-panel">
+    <Heading icon="calendar" title={localized(activities.routineRecall, language)}/>
+    <div className="admin-routines">
+      {periods.map((period, index) => (
+        <article key={index}>
+          <h3>{localized(period, language)}</h3>
+          <ol>{makeRoutine(index, level, reminders.data.reminders).sequence.map(id =>
+            <li key={id}>{localized(steps[id], language)}</li>
+          )}</ol>
+        </article>
+      ))}
+    </div>
+  </section>;
 }

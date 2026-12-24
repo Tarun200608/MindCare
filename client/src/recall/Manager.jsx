@@ -1,7 +1,6 @@
 import {useState,useRef} from "react";
 import {mindFetch,patientPath,useMindResource} from "../components/mindActivityServices";
 import {localized} from "../components/mindActivityContent";
-import {groups,pairs,settings} from "./basketCatalog";
 import {categories as objectCategories,itemsFor} from "./catalog";
 import {word} from "./words";
 import Recall,{Tile,RecallState} from "./Recall";
@@ -20,12 +19,8 @@ export default function RecallManager({patientId,language,kind,difficulty}){
   const files=useRef(new Map());
   const dialog=useRef();
   const t=k=>word(k,language),l=v=>localized(v,language);
-  const basket=kind==="basket";
-  const categories=basket?groups:objectCategories;
-  const [options,setOptions]=useState(null);
   const kitchen=kind==="kitchen";
   if(!data||resource.error)return <RecallState resource={resource} language={language}/>;
-  const config=options||data.basket||settings;
   const list=itemsFor(data,kind,true).sort((a,b)=>a.category-b.category);
   const request=async(id,options)=>{
     if(busy)return;
@@ -84,20 +79,11 @@ export default function RecallManager({patientId,language,kind,difficulty}){
   return <section className="admin-panel rec-admin">
     <h2>{t(kind)}</h2>
     {!draft?<>
-      {basket&&<fieldset className="sort-admin" disabled={busy}>
-        <label><input type="checkbox" checked={config.enabled} onChange={()=>setOptions({...config,enabled:!config.enabled})}/> {t("enabled")}</label>
-        {pairs.map((p,i)=><label key={i}><input type="checkbox" checked={config.pairs.includes(i)} onChange={e=>setOptions({...config,pairs:e.target.checked?[...config.pairs,i]:config.pairs.filter(n=>n!==i)})}/> {l(p)}</label>)}
-        <label>{t("count")}<select value={Math.min(config.count,[0,3,5,8][difficulty||data.difficulty])} onChange={e=>setOptions({...config,count:Number(e.target.value)})}>
-          <option value="0">{t("auto")}</option>
-          {Array.from({length:[0,3,5,8][difficulty||data.difficulty]},(_,i)=><option key={i}>{i+1}</option>)}
-        </select></label>
-        <button disabled={!config.pairs.length} onClick={()=>request("basket",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(config)})}>{t("save")}</button>
-        <button disabled={!config.pairs.length} onClick={()=>{show("all");dialog.current.showModal();}}>{t("preview")}</button>
-      </fieldset>}<button className="rec-primary" disabled={busy} onClick={()=>open()}>＋ {t("add")}</button>
+      <button className="rec-primary" disabled={busy} onClick={()=>open()}>＋ {t("add")}</button>
       {list.map((item,i)=>{
         const enabled=!data.disabled.includes(item.id);
         return <article key={item.id}>
-          {!kitchen&&item.category!==list[i-1]?.category&&<h3>{l(categories[item.category])}</h3>}
+          {!kitchen&&item.category!==list[i-1]?.category&&<h3>{l(objectCategories[item.category])}</h3>}
           <Tile picture={item.picture} id={item.id} patient={patientId} label={l(item.name)} language={language}/>
           <strong>{l(item.name)}</strong>
           <div className="rec-bar">
@@ -110,7 +96,7 @@ export default function RecallManager({patientId,language,kind,difficulty}){
       })}
     </>:<form onSubmit={save}>
       <p>{t("limits")}</p>
-      {!kitchen&&<label>{t("category")}<select value={draft.category} onChange={e=>edit({...draft,category:Number(e.target.value)})}>{categories.map((x,i)=><option key={i} value={i}>{l(x)}</option>)}</select></label>}
+      {!kitchen&&<label>{t("category")}<select value={draft.category} onChange={e=>edit({...draft,category:Number(e.target.value)})}>{objectCategories.map((x,i)=><option key={i} value={i}>{l(x)}</option>)}</select></label>}
       {fields(draft)}
       {draft.steps.map(fields)}
       <div className="rec-bar">
@@ -122,7 +108,7 @@ export default function RecallManager({patientId,language,kind,difficulty}){
     {error&&<p role="alert">{t("saveError")} {t("limits")}</p>}
     <dialog ref={dialog} onClose={()=>show(null)}>
       {preview&&<Recall patientId={patientId} activity={kind} selected={preview} language={language} onBack={()=>dialog.current.close()}
-        preview={{...data,difficulty:difficulty||data.difficulty,basket:config,disabled:data.disabled.filter(id=>id!==preview)}}/>}
+        preview={{...data,difficulty:difficulty||data.difficulty,disabled:data.disabled.filter(id=>id!==preview)}}/>}
     </dialog>
   </section>;
 }
