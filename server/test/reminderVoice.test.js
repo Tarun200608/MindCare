@@ -23,19 +23,38 @@ test("caregiver audio is private, replaceable and optional", async t=>{
     Object.assign(saved,update.$set);
     return {hasVoice:saved.hasVoice,patientId:saved.patientId};
   });
-  const send=(method,path="",clip)=>{
+  const send=(method,path="",clip,image)=>{
     const headers={Authorization:"Bearer "+jwt.sign({role,userId:"user"},require("../config/jwtSecret"))};
-    const details=JSON.stringify({patientId:"sample",title:"Test",scheduledTime:"14:00",type:"daily_activity",removeVoice:clip===null});
+    const details=JSON.stringify({patientId:"sample",title:"Test",scheduledTime:"14:00",type:"daily_activity",removeImage:image===null,removeVoice:clip===null});
     let body;
-    if(clip){
+    if(clip || image){
       body=new FormData();
       body.append("details",details);
-      body.append("voice",new Blob([clip],{type:"audio/wav"}),"test.wav");
+      if(image) body.append("image",new Blob([image],{type:"image/png"}),"photo.png");
+      if(clip) body.append("voice",new Blob([clip],{type:"audio/wav"}),"test.wav");
     }else if(method!=="GET"){headers["Content-Type"]="application/json";body=details;}
     return fetch("http://127.0.0.1:"+server.address().port+"/reminders"+path,{headers,method,body});
   };
   const wav="RIFF1234WAVEtest";
   assert.equal((await send("POST","","text")).status,400);
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=","base64");
+  assert.equal((await send("POST","",undefined,"fake")).status,400);
+  assert.equal((await send("POST","",undefined,png)).status,201);
+  const combined=await send("POST","",wav,png);
+  const data=await combined.json();
+  assert.equal(data.reminder.hasImage,true);
+  assert.equal(data.reminder.image,undefined);
+  assert.equal(data.reminder.hasVoice,true);
+  await send("PUT","/one");
+  const photo=await send("GET","/one/image");
+  assert.equal(photo.headers.get("content-type"),"image/png");
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()),png);
+  connected=false;
+  assert.equal((await send("GET","/one/image")).status,403);
+  connected=true;
+  await send("PUT","/one",undefined,null);
+  assert.equal((await send("GET","/one/image")).status,404);
+  assert.equal((await send("GET","/one/voice")).status,200);
   const result=await send("POST","",wav);
   assert.equal(result.status,201);
   const {reminder}=await result.json();

@@ -1,3 +1,4 @@
+import ReminderImage from "./ReminderImage";
 import {pick} from "../safety/words";
 import { voicePlayer } from "../reminderVoice";
 import { useEffect, useRef, useState } from "react";
@@ -552,6 +553,7 @@ function PatientReminders({ language = "en-IN" }) {
             <p className="eyebrow">{t("reminder")}</p>
 
             <h2>{activeReminder.title}</h2>
+              <ReminderImage item={activeReminder} language={language}/>
 
             <p className="patient-reminder-type">
               {getReminderDisplayLabel(activeReminder.type)}

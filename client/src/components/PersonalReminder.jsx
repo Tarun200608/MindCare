@@ -1,3 +1,4 @@
+import ReminderImage from "./ReminderImage";
 import {useState} from "react";
 import {WorkspaceIcon as Icon} from "./WorkspaceShell";
 import {request} from "../safety/useSafety";
@@ -5,6 +6,7 @@ import {pick} from "../safety/words";
 import "./PersonalReminder.css";
 
 export default function PersonalReminder({patientId,language,t,getLabel}){
+  const [image,setImage]=useState();
   const [open,setOpen]=useState(false);
   const [repeat,setRepeat]=useState("once");
   const [saving,setSaving]=useState(false);
@@ -15,6 +17,7 @@ export default function PersonalReminder({patientId,language,t,getLabel}){
   function toggle(){
     setNotice("");
     setRepeat("once");
+    setImage(undefined);
     setOpen(!open);
   }
   async function save(e){
@@ -30,12 +33,20 @@ export default function PersonalReminder({patientId,language,t,getLabel}){
     setSaving(true);
     setNotice("");
     try{
-      const {reminder}=await request("reminders",{
+      const details={
         patientId,type:values.type,title:values.title,description:values.description.trim(),
         scheduledTime:values.scheduledTime,recurrence:repeat,
         scheduledDate:repeat==="once"?new Date(values.scheduledDate+"T00:00:00").toISOString():null,
         daysOfWeek:repeat==="weekly"?[Number(values.weekday)]:[]
-      });
+      };
+      let body=details;
+      if(image){
+        body=new FormData();
+        body.append("details",JSON.stringify(details));
+        body.append("image",image);
+      }
+      const {reminder}=await request("reminders",body);
+      setImage(undefined);
       setOpen(false);
       setNotice(l("Reminder added.","రిమైండర్ జోడించబడింది.","रिमाइंडर जुड़ गया।"));
       window.dispatchEvent(new CustomEvent("mindset-ner:personal-reminder",{detail:reminder}));
@@ -61,6 +72,7 @@ export default function PersonalReminder({patientId,language,t,getLabel}){
           {Array.from({length:7},(_,i)=><option key={i} value={i}>{new Date(2026,0,4+i).toLocaleDateString(language,{weekday:"long"})}</option>)}
         </select></label>}
         <label>{t("description")} ({t("optional")})<input name="description" maxLength={500}/></label>
+        <ReminderImage language={language} value={image} onChange={setImage}/>
       </fieldset>
       <button type="submit" disabled={saving}><Icon name="check"/>{saving?t("saving"):t("createReminder")}</button>
       <button type="button" disabled={saving} onClick={toggle}>{t("cancel")}</button>

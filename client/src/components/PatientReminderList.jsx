@@ -1,3 +1,4 @@
+import ReminderImage from "./ReminderImage";
 import PersonalReminder from "./PersonalReminder";
 import { useEffect, useState } from "react";
 import { API_URL } from "../api";
@@ -192,6 +193,7 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
               </span>
 
               <h2>{reminder.title}</h2>
+              <ReminderImage item={reminder} language={language}/>
 
               {reminder.description && (
                 <p>{reminder.description}</p>

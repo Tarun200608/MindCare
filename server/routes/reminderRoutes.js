@@ -4,22 +4,34 @@ const ReminderLog = require("../models/ReminderLog");
 const { protect, authorizePatient } = require("../middleware/authMiddleware");
 const router = express.Router();
 const multer = require("multer");
-const receiveVoice = multer({
+const receiveAttachments = multer({
   storage: multer.memoryStorage(),
-  limits: {fileSize: 5 * 1024 * 1024, files: 1, fields: 1, fieldSize: 65536},
-}).single("voice");
+  limits: {fileSize: 5 * 1024 * 1024, files: 2, fields: 1, fieldSize: 65536},
+}).fields([{name:"voice",maxCount:1},{name:"image",maxCount:1}]);
+
+function imageFormat(bytes) {
+  const header = bytes.subarray(0,12).toString("hex");
+  if (header.startsWith("89504e470d0a1a0a")) return "image/png";
+  if (header.startsWith("ffd8ff")) return "image/jpeg";
+  if (/^52494646.{8}57454250$/.test(header)) return "image/webp";
+}
 
 const voiceFormat = require("../services/voiceFormat");
 
 function parseReminder(req,res,next) {
   if (!req.is("multipart/form-data")) return next();
-  receiveVoice(req,res,error=>{
-    if(error) return res.status(400).json({message:"Choose an audio file up to 5 MB."});
+  receiveAttachments(req,res,error=>{
+    if(error) return res.status(400).json({message:"Choose one image and one recording at most, up to 5 MB each."});
     try {
       req.body=JSON.parse(req.body.details);
       if (!req.body || typeof req.body.patientId!=="string") throw Error();
     } catch { return res.sendStatus(400); }
-    if(!req.file || !voiceFormat(req.file.buffer))
+    const image = req.files.image?.[0];
+    const voice = req.files.voice?.[0];
+    if (!image && !voice) return res.sendStatus(400);
+    if (image && !imageFormat(image.buffer))
+      return res.status(400).json({message:"Choose a JPEG, PNG or WebP image."});
+    if(voice && !voiceFormat(voice.buffer))
       return res.status(400).json({message:"Choose an MP3, WAV, M4A, WebM or Ogg recording."});
     next();
   });
@@ -29,7 +41,12 @@ function reminderFields(req) {
   const fields={};
   for(const key of ["title","description","type","scheduledTime","scheduledDate","recurrence","daysOfWeek","active"])
     if(Object.hasOwn(req.body,key)) fields[key]=req.body[key];
-  if(req.file) Object.assign(fields,{hasVoice:true,voice:req.file.buffer,voiceType:voiceFormat(req.file.buffer)});
+  const image = req.files?.image?.[0]?.buffer;
+  const voice = req.files?.voice?.[0]?.buffer;
+  if (image) Object.assign(fields,{hasImage:true,image,imageType:imageFormat(image)});
+  else if (req.body.removeImage === true)
+    Object.assign(fields,{hasImage:false,image:null,imageType:null});
+  if(voice) Object.assign(fields,{hasVoice:true,voice,voiceType:voiceFormat(voice)});
   else if(req.body.removeVoice===true)
     Object.assign(fields,{hasVoice:false,voice:null,voiceType:null});
   return fields;
@@ -122,6 +139,16 @@ const authorizeReminderPatient = async (req, res, next) => {
     });
   }
 };
+router.get("/:id/image", protect, authorizeReminderPatient, async (req,res,next)=>{
+  try {
+    const item = await Reminder.findOne({_id:req.reminder._id,active:true,hasImage:true})
+      .select("+image +imageType");
+    if (!item?.image?.length) return res.sendStatus(404);
+    res.set({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"});
+    res.type(item.imageType).send(item.image);
+  } catch (error) { next(error); }
+});
+
 router.get("/:id/voice",protect,authorizeReminderPatient,async(req,res)=>{
   const recording=await Reminder.findOne({_id:req.reminder._id,active:true,hasVoice:true}).select("+voice +voiceType");
   if(!recording?.voice?.length) return res.sendStatus(404);
@@ -162,6 +189,8 @@ router.post("/", protect, parseReminder, authorizePatient, async (req, res) => {
       createdBy: req.user.userId,
     });
     const reminder = created.toObject ? created.toObject() : {...created};
+    delete reminder.image;
+    delete reminder.imageType;
     delete reminder.voice;
     delete reminder.voiceType;
 

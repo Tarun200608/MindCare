@@ -3,10 +3,11 @@ import {API_URL} from "../api";
 import {socket} from "../socket";
 
 export async function request(path,body,method="POST"){
+  const multipart=body instanceof FormData;
   const response=await fetch(API_URL+"/api/"+path,{
     method:body?method:"GET",signal:AbortSignal.timeout(12000),cache:"no-store",
-    headers:{Authorization:"Bearer "+localStorage.getItem("mindset_ner_token"),...(body?{"Content-Type":"application/json"}:{})},
-    body:body?JSON.stringify(body):undefined,
+    headers:{Authorization:"Bearer "+localStorage.getItem("mindset_ner_token"),...(body && !multipart?{"Content-Type":"application/json"}:{})},
+    body:multipart?body:body?JSON.stringify(body):undefined,
   });
   if(!response.ok) throw Error("request");
   return response.json();

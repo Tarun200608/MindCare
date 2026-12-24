@@ -57,6 +57,9 @@ const reminderSchema = new mongoose.Schema(
       default: true,
     },
 
+    hasImage: { type: Boolean, default: false },
+    image: { type: Buffer, select: false },
+    imageType: { type: String, select: false },
     hasVoice: { type: Boolean, default: false },
     voice: { type: Buffer, select: false },
     voiceType: { type: String, select: false },

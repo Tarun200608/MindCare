@@ -1,3 +1,4 @@
+import ReminderImage from "./ReminderImage";
 import {pick} from "../safety/words";
 import ReminderVoice from "./ReminderVoice";
 import { WorkspaceIcon as Icon } from "./WorkspaceShell";
@@ -57,6 +58,7 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
   const [editingReminder, setEditingReminder] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [filter, setFilter] = useState("");
+  const [image,setImage]=useState(undefined);
   const [voice,setVoice]=useState(undefined);
   const [recording,setRecording]=useState(false);
   const [saving,setSaving]=useState(false);
@@ -104,13 +106,14 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
     try {
       setSaving(true);
       const isEditing = Boolean(editingReminder);
-      const details=JSON.stringify({patientId,...form,scheduledDate:form.scheduledDate||null,removeVoice:voice===null});
+      const details=JSON.stringify({patientId,...form,scheduledDate:form.scheduledDate||null,removeImage:image===null,removeVoice:voice===null});
       const headers={Authorization:"Bearer "+token};
       let body=details;
-      if(voice){
+      if(voice || image){
         body=new FormData();
         body.append("details",details);
-        body.append("voice",voice,voice.name||"voice.webm");
+        if(image) body.append("image",image);
+        if(voice) body.append("voice",voice,voice.name||"voice.webm");
       }else headers["Content-Type"]="application/json";
       const response = await fetch(isEditing ? `${API_URL}/api/reminders/${editingReminder._id}` : `${API_URL}/api/reminders`, {
         method: isEditing ? "PUT" : "POST",
@@ -118,7 +121,7 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || (isEditing ? t("failedToUpdateReminder") : t("failedToCreateReminder")));
-      setVoice(undefined);
+      setImage(undefined);setVoice(undefined);
       setMessage(isEditing ? t("reminderUpdatedSuccessfully") : t("reminderCreatedSuccessfully")); notifyUpdate(); setFilter(""); setEditingReminder(null); setForm(initialForm); await loadReminders();
     } catch (err) { setError(err.message); } finally {setSaving(false);}
   };
@@ -136,12 +139,12 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
   const startEditing = (reminder) => {
     formRef.current?.scrollIntoView({ block:"nearest" });
     formRef.current?.elements.namedItem("title")?.focus({preventScroll:true});
-    setVoice(undefined);setRecording(false);
+    setImage(undefined);setVoice(undefined);setRecording(false);
     setEditingReminder(reminder);
     setForm({ type: reminder.type, title: reminder.title, description: reminder.description || "", scheduledDate: reminder.scheduledDate ? new Date(reminder.scheduledDate).toISOString().split("T")[0] : "", scheduledTime: reminder.scheduledTime || "", recurrence: reminder.recurrence || "once" });
     setMessage(""); setError("");
   };
-  const cancelEditing = () => { setVoice(undefined);setRecording(false); setEditingReminder(null); setForm(initialForm); };
+  const cancelEditing = () => { setImage(undefined);setVoice(undefined);setRecording(false); setEditingReminder(null); setForm(initialForm); };
   const getIcon = (type) => ({ medicine: "💊", hydration: "💧", daily_activity: "🌿", appointment: "🏥" }[type] || "🔔");
   const recurrenceLabel = (recurrence) => {
     if (recurrence === "daily") return t("everyDay");
@@ -184,6 +187,7 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
                 <label><span className="rm-field-label">{t("time")}</span><span className="rm-time-picker"><select aria-label={t("hour")} value={form.scheduledTime.split(":")[0] || ""} onChange={(event) => setTimePart("hour", event.target.value)}><option value="" disabled>{t("hourPlaceholder")}</option>{Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, "0")}>{String(hour).padStart(2, "0")}</option>)}</select><span aria-hidden="true">:</span><select aria-label={t("minute")} value={form.scheduledTime.split(":")[1] || ""} onChange={(event) => setTimePart("minute", event.target.value)}><option value="" disabled>{t("minutePlaceholder")}</option>{Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, "0")}>{String(minute).padStart(2, "0")}</option>)}</select></span></label>
               </div>
               <label>{t("repeat")}<span className="rm-repeat"><Icon name="replay" size={21}/><select name="recurrence" value={form.recurrence} onChange={handleChange}><option value="once">{t("once")}</option><option value="daily">{t("everyDay")}</option><option value="weekly">{t("everyWeek")}</option></select></span></label>
+              <ReminderImage key={"image-"+(editingReminder?._id||"new")} item={editingReminder} value={image} onChange={setImage} language={language} disabled={saving}/>
               <ReminderVoice key={editingReminder?._id||"new"} existing={editingReminder} value={voice} onChange={setVoice} onBusy={setRecording} language={language} disabled={saving}/>
               <button className="rm-submit-button" type="submit" disabled={!patientId || loading || recording || saving}><Icon name={editingReminder ? "check" : "plus"}/>{editingReminder ? t("saveChanges") : t("createReminder")}</button>
               {editingReminder && <button type="button" className="rm-cancel-button" onClick={cancelEditing}>{t("cancelEditing")}</button>}
@@ -210,6 +214,7 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
                 <h3>{item.title}</h3>
                 <strong>{t(types[item.type] || "reminder")}</strong>
                 {item.description && <p>{item.description}</p>}
+                <ReminderImage item={item} language={language}/>
                 {item.hasVoice && <p><Icon name="microphone" size={17}/> {pick(language,"Voice attached","ఆడియో జోడించబడింది","आवाज़ जोड़ी गई")}</p>}
                 <div className="rm-meta"><span><Icon name="clock" size={20}/>{displayTime(item.scheduledTime, language)}</span>
                   <span><Icon name="replay" size={20}/>{recurrenceLabel(item.recurrence)}</span>
