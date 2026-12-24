@@ -23,7 +23,7 @@
   [data-role=patient] .workspace-account select {border-radius:13px;font-size:15px;min-height:40px}
   .workspace[data-role=patient] .workspace-content {padding-bottom:calc(var(--tabs) + 12px);min-width:0}
   .patient-tabs {
-    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;
+    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;inset:auto 0 0;
     height:var(--tabs);background:#fffffff7;z-index:95;border-top:1px solid #dce9e6;
     padding:5px 5px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -3px 18px #12393408
   }
@@ -45,7 +45,7 @@
   .patient-drawer-title {display:flex;align-items:center;justify-content:space-between;margin:12px 0 24px}
   .patient-drawer-title .workspace-brand {font-size:clamp(22px,5vw,32px)}
   .workspace-sidebar .patient-drawer-title button {width:44px;padding:6px}
-  [data-role=patient] .workspace-sidebar nav button:not([data-item=elder]) {display:none}
+  [data-role=patient] .workspace-sidebar nav {display:none}
   [data-role=patient] .workspace-sidebar-actions {margin:0;gap:16px}
   [data-role=patient] .workspace-sidebar :is(nav button,.workspace-sidebar-actions>*) {
     font-size:clamp(18px,4vw,25px);line-height:1.15;font-weight:700;
@@ -97,7 +97,7 @@
   .mind-dashboard [data-activity] .workspace-primary {margin:3px;min-height:44px;padding:6px;font-size:17px}
 }
 @media(min-width:800px) and (max-width:1024px){
-  .patient-workspace-home :is(.patient-day,.mind-card-grid){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .patient-workspace-home .mind-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .patient-day>section>header {gap:7px;overflow-wrap:anywhere}
   .patient-day .daily-care-items article {grid-template-columns:22px minmax(0,1fr)}
   .patient-day .daily-care-items button {grid-column:2}

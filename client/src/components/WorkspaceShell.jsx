@@ -145,7 +145,7 @@ export default function WorkspaceShell({ user, items, languageControl, onLogout,
       </aside>
       <div className="workspace-content" inert={patient && menuOpen ? true : undefined}>{children}</div>
       {patient && <nav inert={menuOpen} className="patient-tabs" aria-label="Main">
-        {items.filter(item=>item.id!=="elder").map(({id,icon,label,active,onSelect})=>
+        {items.map(({id,icon,label,active,onSelect})=>
           <button type="button" key={id} aria-current={active?"page":undefined} onClick={onSelect}>
             <WorkspaceIcon name={icon} size={26}/><span>{label}</span>
           </button>)}

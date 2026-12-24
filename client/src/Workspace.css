@@ -451,6 +451,7 @@
 }
 
 .patient-day { container-type: inline-size; }
+.patient-day > .vn-card { grid-column: 1 / -1; }
 .workspace .patient-day > section {
   padding: clamp(14px, 1.2vw, 22px);
   border: 1px solid var(--care-border);

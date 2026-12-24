@@ -9,10 +9,8 @@ import ReminderManager from "./components/ReminderManager";
 import PatientReminders from "./components/PatientReminders";
 import PatientProfile from "./components/PatientProfile";
 import CaregiverProfile from "./components/CaregiverProfile";
-import DailyCarePlan from "./components/DailyCarePlan";
 import { MindActivitiesDashboard } from "./components/MindActivityUI";
 import { syncMindSessions } from "./components/mindActivityServices";
-import MoodCheckIn from "./components/MoodCheckIn";
 import ElderConnect from "./components/ElderConnect";
 import ElderMessages from "./components/ElderMessages";
 import Login from "./components/Login";
@@ -318,8 +316,6 @@ function App() {
     ["activities", "brain", "cognitiveActivities", inActivitiesView],
     ["routine", "calendar", "dailyRoutineShort", showRoutineRecall],
     ["reminders", "bell", "reminders", showPatientReminders, setShowPatientReminders],
-    ["elder", "people", "appElderConnect", showElderConnect, setShowElderConnect],
-    ["messages", "message", "messages", showElderMessages, setShowElderMessages],
     ["profile", "person", "profile", showProfile, setShowProfile],
   ].map(([id, icon, label, active, open]) => ({
     id, icon, label: uiT(label), active, onSelect: () => navigatePatient(open, id === "routine" ? "routineRecall" : null),
@@ -461,8 +457,6 @@ function App() {
         </section>
       </div>
       <div className="patient-day">
-        <DailyCarePlan patientId={user.patientId} language={language} />
-        <MoodCheckIn language={language} />
         <VoiceNotes onAudioBusy={setVoiceBusy} key={user.patientId} language={language}/>
       </div>
       <MindActivitiesDashboard patientId={user.patientId} language={language}
