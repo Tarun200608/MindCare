@@ -41,15 +41,20 @@ function createMailer(env = process.env, request = globalThis.fetch) {
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms).unref());
 
-async function notifyCaregivers(mailer, patient, alert, pause = wait) {
-  if (!mailer) return;
-  const ids = await Connection.distinct("caregiverId", { patientId: patient._id, status: "accepted" });
+async function caregiverRecipients(patientId) {
+  const ids = await Connection.distinct("caregiverId", { patientId, status: "accepted" });
   const users = await User.find({ _id: { $in: ids }, role: "caregiver" }).select("email").lean();
   const recipients = new Map();
   for (const user of users) {
     const address = user.email?.trim().toLowerCase();
     if (mailbox.test(address)) recipients.set(address, user._id);
   }
+  return recipients;
+}
+
+async function notifyCaregivers(mailer, patient, alert, pause = wait) {
+  if (!mailer) return;
+  const recipients = await caregiverRecipients(patient._id);
   if (!recipients.size) {
     console.warn("Wandering alert has no eligible caregiver email recipients.");
     return;
@@ -100,4 +105,4 @@ async function notifyCaregivers(mailer, patient, alert, pause = wait) {
   if (failures) console.error("Wandering email delivery failed for %d caregiver(s).", failures);
 }
 
-module.exports = { createMailer, notifyCaregivers };
+module.exports = { createMailer, notifyCaregivers, caregiverRecipients };

@@ -1,3 +1,5 @@
+const { recordMissed } = require("../services/missedReminder");
+const { dueOccurrence } = require("../services/reminderScheduler");
 const express = require("express");
 const Reminder = require("../models/Reminder");
 const ReminderLog = require("../models/ReminderLog");
@@ -309,63 +311,14 @@ router.post(
 
       const now = new Date();
 
-      const [hours, minutes] = reminder.scheduledTime.split(":").map(Number);
-
-      if (Number.isNaN(hours) || Number.isNaN(minutes)) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid reminder time",
-        });
+      const result = await recordMissed(reminder, dueOccurrence(reminder, now), now);
+      if (!result) {
+        return res.status(400).json({ success: false, message: "No reminder is past the 5-minute response window" });
       }
-
-      const scheduledFor = getScheduledFor(reminder, now);
-
-      const ageInMinutes = (now.getTime() - scheduledFor.getTime()) / 60000;
-
-      // The patient gets 5 minutes to respond.
-      if (ageInMinutes < 5) {
-        return res.status(400).json({
-          success: false,
-          message: "Reminder is still within the 5-minute response window",
-        });
+      const { log } = result;
+      if (!result.created) {
+        return res.json({ success: true, message: "Reminder already recorded", log });
       }
-
-      // Don't overwrite a completed reminder.
-      const existingLog = await ReminderLog.findOne({
-        reminderId: reminder._id,
-        patientId: reminder.patientId,
-        scheduledFor,
-      });
-
-      if (existingLog?.status === "completed") {
-        return res.json({
-          success: true,
-          message: "Reminder was already completed",
-          log: existingLog,
-        });
-      }
-
-      const log = await ReminderLog.findOneAndUpdate(
-        {
-          reminderId: reminder._id,
-          patientId: reminder.patientId,
-          scheduledFor,
-        },
-        {
-          reminderId: reminder._id,
-          patientId: reminder.patientId,
-          reminderTitle: reminder.title,
-          scheduledTime: reminder.scheduledTime,
-          scheduledFor,
-          status: "missed",
-          completedAt: null,
-        },
-        {
-          returnDocument: "after",
-          upsert: true,
-          setDefaultsOnInsert: true,
-        },
-      );
 
       const { emitPatientEvent } = require("../sockets/socketServer");
       emitPatientEvent(req.app.get("io"), reminder.patientId, "reminder:updated", {
@@ -476,113 +429,8 @@ router.get(
 
       const now = new Date();
 
-      // Create missed logs for reminders that have passed
       for (const reminder of reminders) {
-        if (!reminder.scheduledTime) {
-          continue;
-        }
-
-        const [hours, minutes] = reminder.scheduledTime.split(":").map(Number);
-
-        if (Number.isNaN(hours) || Number.isNaN(minutes)) {
-          continue;
-        }
-
-        // DAILY REMINDER
-        if (reminder.recurrence === "daily") {
-          const scheduledFor = new Date();
-
-          scheduledFor.setHours(hours, minutes, 0, 0);
-
-          // Only process reminders whose time has passed
-          const ageInMinutes = (now.getTime() - scheduledFor.getTime()) / 60000;
-
-          if (ageInMinutes >= 5) {
-            const existingLog = await ReminderLog.findOne({
-              reminderId: reminder._id,
-              patientId,
-              scheduledFor,
-            });
-
-            if (!existingLog) {
-              await ReminderLog.create({
-                reminderId: reminder._id,
-                patientId,
-                reminderTitle: reminder.title,
-                scheduledTime: reminder.scheduledTime,
-                scheduledFor,
-                status: "missed",
-              });
-            }
-          }
-        }
-
-        // ONCE REMINDER
-        if (reminder.recurrence === "once") {
-          if (!reminder.scheduledDate) {
-            continue;
-          }
-
-          const scheduledFor = new Date(reminder.scheduledDate);
-
-          scheduledFor.setHours(hours, minutes, 0, 0);
-
-          const ageInMinutes = (now.getTime() - scheduledFor.getTime()) / 60000;
-
-          // Do not count a reminder while its five-minute response window is open.
-          if (ageInMinutes >= 5) {
-            const existingLog = await ReminderLog.findOne({
-              reminderId: reminder._id,
-              patientId,
-              scheduledFor,
-            });
-
-            if (!existingLog) {
-              await ReminderLog.create({
-                reminderId: reminder._id,
-                patientId,
-                reminderTitle: reminder.title,
-                scheduledTime: reminder.scheduledTime,
-                scheduledFor,
-                status: "missed",
-              });
-            }
-          }
-        }
-
-        // WEEKLY REMINDER
-        if (reminder.recurrence === "weekly") {
-          const scheduledFor = new Date();
-
-          scheduledFor.setHours(hours, minutes, 0, 0);
-
-          const today = scheduledFor.getDay();
-
-          const ageInMinutes = (now.getTime() - scheduledFor.getTime()) / 60000;
-
-          if (
-            ageInMinutes >= 5 &&
-            (!reminder.daysOfWeek?.length ||
-              reminder.daysOfWeek.includes(today))
-          ) {
-            const existingLog = await ReminderLog.findOne({
-              reminderId: reminder._id,
-              patientId,
-              scheduledFor,
-            });
-
-            if (!existingLog) {
-              await ReminderLog.create({
-                reminderId: reminder._id,
-                patientId,
-                reminderTitle: reminder.title,
-                scheduledTime: reminder.scheduledTime,
-                scheduledFor,
-                status: "missed",
-              });
-            }
-          }
-        }
+        await recordMissed(reminder, dueOccurrence(reminder, now), now);
       }
 
       // Get all logs after missed detection

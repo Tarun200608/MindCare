@@ -1,5 +1,5 @@
 const Reminder = require("../models/Reminder");
-const ReminderLog = require("../models/ReminderLog");
+const { recordMissed } = require("./missedReminder");
 
 const CHECK_INTERVAL = 60 * 1000; // check every 1 minute
 
@@ -48,6 +48,19 @@ const getScheduledDate = (reminder, now) => {
   return null;
 };
 
+function dueOccurrence(reminder, now) {
+  if (!reminder.scheduledTime) return null;
+  const today = getScheduledDate(reminder, now);
+  // A late-night reminder can finish its response window after midnight.
+  if (reminder.recurrence !== "once" && (!today || today > now)) {
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const previous = getScheduledDate(reminder, yesterday);
+    if (previous && now - previous <= 3600000) return previous;
+  }
+  return today;
+}
+
 const checkMissedReminders = async (io) => {
   try {
     const now = new Date();
@@ -57,49 +70,10 @@ const checkMissedReminders = async (io) => {
     });
 
     for (const reminder of reminders) {
-      const scheduledFor = getScheduledDate(reminder, now);
-
-      if (!scheduledFor) {
-        continue;
-      }
-
-      if (scheduledFor >= now) {
-        continue;
-      }
-
-      const ageInMinutes = (now.getTime() - scheduledFor.getTime()) / 60000;
-
-      // Give the patient 5 minutes to respond.
-      if (ageInMinutes < 5) {
-        continue;
-      }
-
-      // Check whether this reminder occurrence already has a log.
-      const existingLog = await ReminderLog.findOne({
-        reminderId: reminder._id,
-        patientId: reminder.patientId,
-        scheduledFor,
-      });
-
-      // Never overwrite a completed reminder.
-      if (existingLog?.status === "completed") {
-        continue;
-      }
-
-      // Already recorded as missed.
-      if (existingLog?.status === "missed") {
-        continue;
-      }
-
-      const log = await ReminderLog.create({
-        reminderId: reminder._id,
-        patientId: reminder.patientId,
-        reminderTitle: reminder.title,
-        scheduledTime: reminder.scheduledTime,
-        scheduledFor,
-        status: "missed",
-        completedAt: null,
-      });
+      const scheduledFor = dueOccurrence(reminder, now);
+      const result = await recordMissed(reminder, scheduledFor, now);
+      if (!result?.created) continue;
+      const { log } = result;
 
       // Notify only the patient and caregivers already authorized for this
       // patient room, so an open caregiver dashboard refreshes immediately.
@@ -130,6 +104,7 @@ const startReminderScheduler = (io) => {
 };
 
 module.exports = {
+  dueOccurrence,
   startReminderScheduler,
   checkMissedReminders,
 };
