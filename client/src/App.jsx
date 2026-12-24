@@ -436,16 +436,6 @@ function App() {
     );
   }
 
-  if (mindActivity && isPatient) {
-    const activityProps = { autoVoice, language, patientId: user.patientId, onBack: () => navigatePatient() };
-    if (["kitchen","objects","basket"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
-    if (mindActivity === "memory") return workspace(<MemoryGame {...activityProps} />);
-    if (mindActivity === "routineRecall") return workspace(<DailyRoutineRecall {...activityProps} />);
-    if (mindActivity === "familyFamiliarity") return workspace(<FamilyFamiliarityTraining {...activityProps} />);
-    if (["music", "memoryLane"].includes(mindActivity)) return workspace(<MindMediaActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
-    return workspace(<MindPictureActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
-  }
-
   const today = new Intl.DateTimeFormat(language, { dateStyle: "full" }).format(new Date());
   const summary = <div className="activity-summary">
     <div className="activity-greeting">
@@ -459,6 +449,16 @@ function App() {
     </div>
     <span className="workspace-date"><WorkspaceIcon name="calendar" size={19}/>{today}</span>
   </div>;
+  if (mindActivity && isPatient) {
+    const activityProps = { autoVoice, language, patientId: user.patientId, onBack: () => navigatePatient() };
+    if (["kitchen","objects","basket"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
+    if (mindActivity === "memory") return workspace(<MemoryGame {...activityProps} />);
+    if (mindActivity === "routineRecall") return workspace(<DailyRoutineRecall {...activityProps} />, summary);
+    if (mindActivity === "familyFamiliarity") return workspace(<FamilyFamiliarityTraining {...activityProps} />);
+    if (["music", "memoryLane"].includes(mindActivity)) return workspace(<MindMediaActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
+    return workspace(<MindPictureActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
+  }
+
   return workspace(
     <main className="patient-workspace-home">
       <MindActivitiesDashboard patientId={user.patientId} language={language}

@@ -98,7 +98,7 @@ export default function DailyRoutineRecall({patientId,language,onBack}){
     setGame(null);setCount(0);setHint(0);
   }
   const picture=(id,label)=><Tile picture={"routine:"+id} label={label} language={language}/>;
-  return <main className="routine-sequence" lang={language}>
+  return <main className="routine-sequence" data-picker={!game || undefined} lang={language}>
     <header>
       <button disabled={saving} onClick={back}>← {getUIText(language,"back")}</button>
       <h1 tabIndex={-1} ref={heading}>{l(activities.routineRecall)}</h1>
@@ -110,7 +110,11 @@ export default function DailyRoutineRecall({patientId,language,onBack}){
       <h2>{t("choose")}</h2>
       <div className="routine-periods">
         {periods.map((period,i)=><article key={i}>
-          <button onClick={()=>begin(i)}>{picture(covers[i],l(period))}<strong>{l(period)}</strong></button>
+          <button className="period-choice" onClick={()=>begin(i)}>
+            {picture(covers[i],l(period))}
+            <strong>{l(period)}</strong>
+            <span className="period-start"><Icon name="play"/>{getUIText(language,"start")}</span>
+          </button>
           <button aria-label={t("repeat")+" "+l(period)} onClick={()=>audio.speak(l(period))}><Icon name="speaker" size={28}/></button>
         </article>)}
       </div>

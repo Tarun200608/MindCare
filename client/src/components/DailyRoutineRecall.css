@@ -12,13 +12,55 @@
 }
 .routine-sequence button:focus-visible {outline:4px solid #ad5900;outline-offset:3px}
 .routine-sequence button:disabled {cursor:wait;opacity:.65}
-.routine-periods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px auto;max-width:800px}
-.routine-periods article,.routine-finish {
-  background:white;border:1px solid #c1ded6;border-radius:22px;box-shadow:0 6px 16px #0c574610;padding:12px;
+.routine-finish {background:white;border:1px solid #c1ded6;border-radius:22px;box-shadow:0 6px 16px #0c574610}
+.routine-sequence[data-picker] {
+  width:100%; padding:0 1.25vw 24px; color:var(--care-ink); text-align:left;
 }
-.routine-periods article {display:flex;align-items:center;gap:6px}
-.routine-periods button:first-child {border:none;flex:1;min-width:0;flex-direction:column;padding:0}
-.routine-periods .rec-picture {max-width:170px}
+.routine-sequence header {
+  background:#d3f1e6; padding:10px clamp(14px,1.9vw,34px); border-radius:18px;
+}
+.routine-sequence header h1 {
+  order:-1; margin-right:auto; font-size:clamp(28px,2.3vw,43px); line-height:1.15; letter-spacing:-.035em;
+}
+.routine-sequence header button {
+  font-size:clamp(16px,1.3vw,23px); min-height:50px; border:1px solid var(--care-border);
+  color:var(--care-ink); padding:8px 16px; border-radius:14px;
+}
+.routine-sequence[data-picker] h2 {
+  margin:18px 6px; font-size:clamp(17px,1.3vw,23px); font-weight:400;
+}
+.routine-periods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.3vw,24px);margin:0 .42vw}
+.routine-periods article {
+  position:relative; overflow:hidden; background:#fff2e8; border:1px solid #cbddd7;
+  border-radius:clamp(15px,1.4vw,26px);
+}
+.routine-periods article:nth-child(2) {background:#fff6d9}
+.routine-periods article:nth-child(3) {background:#e9f6e8}
+.routine-periods article:nth-child(4) {background:#f4eefc}
+.routine-periods article:hover,.routine-periods article:focus-within {border-color:#398a78;box-shadow:0 6px 18px #145e5024}
+.routine-periods .period-choice {
+  width:100%; display:grid; grid-template-columns:44% minmax(0,1fr);grid-template-rows:1fr auto;
+  background:transparent; border:none; padding:0; gap:0; color:var(--care-ink);
+}
+.routine-periods .period-choice:focus-visible {outline-offset:-5px}
+.routine-periods .rec-picture {grid-row:1/3;max-width:none;border-radius:0}
+.period-choice strong {font-size:clamp(20px,1.75vw,34px);line-height:1.12;letter-spacing:-.03em;padding:12px}
+.routine-periods article>button:last-child {
+  position:absolute; top:10px;left:10px; padding:8px; min-width:44px;min-height:44px;
+  border:1px solid #bed8d2;border-radius:12px;color:#005548;
+}
+.period-start {
+  display:flex;justify-content:center;align-items:center;gap:10px;background:#005548;color:white;
+  font-size:clamp(18px,1.5vw,28px);font-weight:800;min-height:clamp(44px,3vw,60px);
+  margin:0 1.3vw 1.3vw;border-radius:12px;
+}
+@media(max-width:1024px){
+  .routine-sequence[data-picker] {padding:12px 14px 125px}
+  .routine-periods {margin-right:calc(clamp(48px,8vw,64px) + 6px)}
+  .routine-periods .period-choice {grid-template-columns:1fr}
+  .routine-periods .rec-picture {grid-row:auto;max-width:240px;border-radius:14px}
+  .routine-periods .period-start {margin:0 12px 12px}
+}
 .routine-instruction {background:#def5ec;padding:4px 12px 12px;margin:16px 0;border-radius:20px}
 .routine-instruction p {margin:6px auto}
 .routine-instruction div {font-weight:700;color:#005846}
@@ -45,8 +87,11 @@
  .routine-sequence header {justify-content:center;gap:8px}
  .routine-sequence h1 {order:-1;width:100%}
  .routine-periods {grid-template-columns:1fr;gap:12px}
- .routine-periods button:first-child {flex-direction:row;justify-content:start;text-align:left}
- .routine-periods .rec-picture {width:34%;max-width:115px;flex:none;margin:0}
+ .routine-periods .period-choice {grid-template-columns:42% minmax(0,1fr);padding:0}
+ .routine-periods strong {font-size:clamp(16px,4.4vw,20px);padding:8px 4px}
+ .routine-periods .rec-picture {grid-row:1/3;border-radius:0}
+ .routine-sequence header h1 {margin:0;text-align:center;font-size:24px}
+ .routine-periods article>button:last-child {top:4px;left:4px}
  .routine-sequence li button {grid-template-columns:32px min(25vw,112px) minmax(0,1fr) 26px;padding:8px 5px;gap:7px}
  .routine-sequence li b,.routine-sequence li button>span:last-child {font-size:23px}
  .routine-sequence button {padding:8px}
