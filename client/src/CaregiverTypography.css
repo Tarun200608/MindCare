@@ -1,44 +1,69 @@
-/* Shared heading scale for the caregiver workspace, including shared views. */
+/* Shared type scale for caregiver web and Android views. */
 .workspace[data-role="caregiver"] {
-  --cg-title: 2rem;
-  --cg-section: 1.375rem;
-  --cg-subheading: 1.125rem;
-  --cg-heading-weight: 700;
+  --cg-title: clamp(1.75rem, 1.35rem + 1vw, 2.25rem);
+  --cg-section: clamp(1.25rem, 1.1rem + .4vw, 1.5rem);
+  --cg-card: clamp(1.125rem, 1rem + .3vw, 1.25rem);
+  --cg-body: 1rem;
+  --cg-small: .875rem;
+  --cg-heading-weight: 600;
+  font-size: var(--cg-body);
+  line-height: 1.45;
 }
 
-@media (max-width: 640px) {
-  .workspace[data-role="caregiver"] {
-    --cg-title: 1.625rem;
-    --cg-section: 1.25rem;
-    --cg-subheading: 1.0625rem;
-  }
-}
-
-/* Keep the type scale independent of page-specific card and header selectors. */
-.workspace[data-role="caregiver"] > .workspace-content :is(h1, h2, h3, h4, .cognitive-risk-card > summary) {
+/* Keep shared typography independent of lazy-loaded page styles. */
+.workspace[data-role="caregiver"] .workspace-content :is(h1,h2,h3,h4) {
   font-family: inherit !important;
   font-weight: var(--cg-heading-weight) !important;
-  line-height: 1.25 !important;
-  letter-spacing: -.02em !important;
+  font-size: var(--cg-card) !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.015em !important;
   overflow-wrap: anywhere;
 }
-
-.workspace[data-role="caregiver"] > .workspace-content h1 {
-  --cg-heading-weight: 600;
+.workspace[data-admin] .workspace-content .manage-title h1 {
   font-size: var(--cg-title) !important;
+  letter-spacing: -.025em !important;
 }
-
-.workspace[data-role="caregiver"] > .workspace-content :is(h2, .cognitive-risk-card > summary) {
+.workspace[data-admin] .workspace-content :is(.admin-heading,.patient-identity) h2 {
   font-size: var(--cg-section) !important;
 }
-
-.workspace[data-role="caregiver"] > .workspace-content :is(h3, h4) {
-  font-size: var(--cg-subheading) !important;
+.workspace[data-admin] .workspace-content .manage-title p {
+  font-size: clamp(1rem, .95rem + .2vw, 1.125rem);
+  line-height: 1.45;
 }
-
-.workspace[data-role="caregiver"] > .workspace-content :is(.eyebrow, .connect-eyebrow, .rm-eyebrow) {
-  font-size: .8125rem;
-  font-weight: var(--cg-heading-weight);
-  letter-spacing: .1em;
-  text-transform: uppercase;
+.workspace[data-admin] :is(.admin-crumb,.admin-profile,.workspace-sidebar button,#admin-selection select) {
+  font-size: var(--cg-body);
+  font-weight: 600;
+}
+.workspace[data-admin] .workspace-sidebar .workspace-brand {
+  font-size: clamp(1.375rem, 1.6vw, 1.75rem);
+  font-weight: 700;
+}
+.workspace[data-admin] .workspace-sidebar button {line-height:1.3}
+.workspace[data-admin] .workspace-account select {font-size:var(--cg-body);font-weight:400}
+.workspace[data-admin] .workspace-content :is(button,input,textarea,select,label,legend,summary) {
+  font-size: var(--cg-control, var(--cg-body)) !important;
+  font-weight: var(--cg-control-weight, 600) !important;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+.workspace[data-admin] .workspace-content :is(input,textarea,select) {--cg-control-weight:400}
+.workspace[data-admin] .activity-admin nav button:not([aria-pressed=true]) {--cg-control-weight:500}
+.workspace[data-admin] .workspace-content :is(th,strong,b,.patient-initial,.connect-step,.schedule-actions span) {font-weight:600}
+.workspace[data-admin] .workspace-content p {
+  font-size:var(--cg-body);
+  font-weight:400;
+  line-height:1.45;
+}
+.workspace[data-admin] .workspace-content .manage-box :is(.familiar-person-row,li,article)>strong,
+.workspace[data-admin] .workspace-content .connect-empty-card strong {font-size:1.125rem}
+.workspace[data-admin] .workspace-content :is(.connect-security-note,.connect-security-note strong,.connect-step,.schedule-actions span) {font-size:var(--cg-body)}
+.workspace[data-admin] .workspace-content :is(.perf-table,.perf-summary,.perf-bars,.rm-voice,.rm-heading,.connect-card-heading,.safety-panel header,.perf-view header,.familiar-person-row) :is(p,small,td,th),
+.workspace[data-admin] .workspace-content :is(.rm-meta,.connect-help,.perf-bars strong,.perf-summary span,.perf-metrics article p) {
+  font-size:var(--cg-small);
+  line-height:1.45;
+}
+.workspace[data-admin] .perf-metrics article strong {font-size:clamp(1.5rem,1.65vw,1.875rem)}
+@media(max-width:640px) {
+  .workspace[data-admin] .activity-admin nav {--cg-control:var(--cg-small)}
+  .workspace[data-admin] .workspace-account select {font-size:var(--cg-small)}
 }

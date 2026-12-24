@@ -38,12 +38,6 @@
 }
 [data-admin] .activity-admin-page {background:white;padding:clamp(16px,1.85vw,36px);max-width:none;width:100%}
 [data-admin] .activity-admin-page .caregiver-shell {display:block;max-width:none;padding:0;margin:0}
-.workspace[data-role=caregiver][data-admin] {
-  --cg-title:clamp(32px,2.85vw,52px);
-  --cg-section:clamp(25px,2vw,36px);
-  --cg-subheading:clamp(21px,1.5vw,27px);
-  --cg-heading-weight:800
-}
 .manage-title h1 {color:var(--ink);margin:0}
 .manage-title p {font-size:clamp(17px,1.34vw,24px);margin:3px 0 0;color:#213647}
 [data-admin] .activity-admin {margin-top:30px;gap:0;color:var(--ink);font-size:17px}
@@ -194,7 +188,7 @@
 [data-admin] .workspace-content :is(.connect-card-heading,.rm-heading,.safety-panel>header,.caregiver-profile-form>h2,.perf-graphs>article>header,.perf-bottom>article>header,.rm-history>h2) {
   margin:calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad)) 18px;
   padding:14px var(--panel-pad);border:0;border-radius:14px 14px 0 0;
-  background:var(--mint);color:var(--ink);--cg-section:var(--cg-subheading);width:auto
+  background:var(--mint);color:var(--ink);width:auto
 }
 [data-admin] :is(.rm-heading,.connect-card-heading,.safety-panel header,.perf-view header) :is(h2,h3,p) {margin:0;color:inherit}
 [data-admin] :is(.rm-heading,.connect-card-heading,.safety-panel header,.perf-view header) p {font-size:16px;font-weight:400;line-height:1.35}
@@ -202,14 +196,13 @@
   background:none;color:var(--green);width:36px;height:36px;border:none;box-shadow:none
 }
 [data-admin] .workspace-content :is(.export-analysis-button,.connect-request-button,.connect-search-row button,.caregiver-profile .workspace-primary,.rm-form-card button[type=submit],.safety-fields button[type=submit]) {
-  color:white;background:var(--green);border:0;min-height:48px;font-size:17px;font-weight:700;border-radius:11px;box-shadow:none
+  color:white;background:var(--green);border:0;min-height:48px;border-radius:11px;box-shadow:none
 }
 [data-admin] .caregiver-profile .caregiver-profile-form {max-width:760px;margin:0;display:block}
 [data-admin] .caregiver-profile-form fieldset {padding:0;margin:0;border:0;min-width:0;display:grid;gap:18px}
 [data-admin] .caregiver-profile-form label {display:grid;gap:6px;font-weight:650;font-size:17px}
 [data-admin] .caregiver-profile-form input {border:1px solid var(--line);border-radius:11px;min-height:48px;padding:10px 14px;width:100%;font-size:17px}
 @media(max-width:760px) {
-  .workspace[data-role=caregiver][data-admin] {--cg-section:23px;--cg-subheading:20px}
   [data-admin] .manage-title {align-items:flex-start}
   [data-admin] .manage-title .caregiver-heading-actions {width:100%;justify-content:flex-start}
   [data-admin] .workspace-content :is(.rm-layout,.perf-graphs,.perf-bottom,.connect-workspace) {grid-template-columns:minmax(0,1fr)}
