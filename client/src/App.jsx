@@ -312,16 +312,14 @@ function App() {
     if(event.kind==="call") elderCallControl.current?.resume(event);
     if(event.kind==="wander") navigatePatient();
   }),[accountId,user?.role]);
-  const showRoutineRecall = mindActivity === "routineRecall";
-  const inActivitiesView = !(showVoiceNotes || showRoutineRecall || showPatientReminders || showElderConnect || showElderMessages || showProfile);
+  const inActivitiesView = !(showVoiceNotes || showPatientReminders || showElderConnect || showElderMessages || showProfile);
   const patientItems = [
     ["activities", "brain", "cognitiveActivities", inActivitiesView],
-    ["routine", "calendar", "dailyRoutineShort", showRoutineRecall],
     ["reminders", "bell", "reminders", showPatientReminders, setShowPatientReminders],
     ["notes", "microphone", "voiceNotes", showVoiceNotes, setShowVoiceNotes],
     ["profile", "person", "profile", showProfile, setShowProfile],
   ].map(([id, icon, label, active, open]) => ({
-    id, icon, label: id === "notes" ? pick(language,"Voice Notes","వాయిస్ నోట్స్","वॉइस नोट्स") : uiT(label), active, onSelect: () => navigatePatient(open, id === "routine" ? "routineRecall" : null),
+    id, icon, label: id === "notes" ? pick(language,"Voice Notes","వాయిస్ నోట్స్","वॉइस नोट्स") : uiT(label), active, onSelect: () => navigatePatient(open),
   }));
   const navigateCaregiver = (section) => {
     setMessageContactId(null);
@@ -453,7 +451,7 @@ function App() {
 
   if (mindActivity && isPatient) {
     const activityProps = { autoVoice, language, patientId: user.patientId, onBack: () => navigatePatient() };
-    if (["kitchen","objects","basket"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
+    if (["kitchen","objects"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
     if (mindActivity === "memory") return workspace(<MemoryGame {...activityProps} />);
     if (mindActivity === "routineRecall") return workspace(<DailyRoutineRecall {...activityProps} />);
     if (mindActivity === "familyFamiliarity") return workspace(<FamilyFamiliarityTraining {...activityProps} />);

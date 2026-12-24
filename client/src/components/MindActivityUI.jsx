@@ -1,11 +1,9 @@
-import {word} from "../recall/words";
-
-import { mindTypes } from "../utils/mindSessions";
+import { routineText } from "./dailyRoutineContent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WorkspaceIcon } from "./WorkspaceShell";
 import { getUIText } from "../uiTranslations";
 import { activityExplanations, activities, imageFor, instructions, localized, mindText } from "./mindActivityContent";
-import { patientPath, useMindResource, useMindAsset, useMindAudio } from "./mindActivityServices";
+import { useMindAsset, useMindAudio } from "./mindActivityServices";
 import "./MindActivities.css";
 
 export function Picture({ name, photoPath, label, language }) {
@@ -71,11 +69,13 @@ export function ActivityCard({ id, language, audio, start, disabledReason, recom
 
 const voiceLabel = ["Voice explanations", "స్వయంచాలక వాయిస్ వివరణలు", "अपने आप बोलकर समझाएँ"];
 
-function DashboardActivity({ id, language, start, disabledReason, explain, leave }) {
+const patientActivities = ["familyFamiliarity", "music", "memoryLane", "kitchen", "objects", "routineRecall"];
+
+function DashboardActivity({ id, language, start, explain, leave }) {
   const title = localized(activities[id], language);
   const description = id === "familyFamiliarity" && language === "en-IN"
     ? "Look at your loved ones and recognize familiar faces."
-    : localized(activityExplanations[id], language);
+    : localized(id === "routineRecall" ? routineText.choose : activityExplanations[id], language);
   const touch = useRef(false);
   return <article className="mind-activity-card" data-activity={id}
     onPointerDown={event => { touch.current = event.pointerType !== "mouse"; }}
@@ -93,10 +93,9 @@ function DashboardActivity({ id, language, start, disabledReason, explain, leave
       <div className="activity-art" aria-hidden="true" />
       <h3>{title}</h3>
       <p>{description}</p>
-      {disabledReason && <p>{disabledReason}</p>}
     </div>
     <button type="button" className="workspace-primary" onClick={start}
-      aria-label={getUIText(language, "start") + " · " + title} disabled={Boolean(disabledReason)}>
+      aria-label={getUIText(language, "start") + " · " + title}>
       <WorkspaceIcon name="play" />{getUIText(language, "start")}
     </button>
   </article>;
@@ -104,7 +103,6 @@ function DashboardActivity({ id, language, start, disabledReason, explain, leave
 
 export function MindActivitiesDashboard({ language, onSelect, patientId, voiceBusy, enabled = true, onVoiceChange }) {
   const { announce, stop, unavailable } = useMindAudio(language, patientId);
-  const preferences = useMindResource(patientId && patientPath(patientId,"settings"));
   const current = useRef(null);
   const cancel = useCallback(() => {
     clearTimeout(current.current?.timer);
@@ -123,7 +121,9 @@ export function MindActivitiesDashboard({ language, onSelect, patientId, voiceBu
   function explain(id, immediate = false) {
     if (!enabled || voiceBusy || (!immediate && current.current?.id === id)) return;
     cancel();
-    const read = () => announce(localized(activities[id], language) + ". " + localized(activityExplanations[id], language));
+    const read = () => announce(id === "routineRecall"
+      ? localized(routineText.choose, language)
+      : localized(activities[id], language) + ". " + localized(activityExplanations[id], language));
     current.current = { id, timer: immediate ? null : setTimeout(read, 500) };
     if (immediate) read();
   }
@@ -143,9 +143,8 @@ export function MindActivitiesDashboard({ language, onSelect, patientId, voiceBu
     </div>
     {unavailable && <p className="mind-notice" role="status">{mindText("audioUnavailable", language)}</p>}
     <div className="mind-card-grid">
-      {mindTypes.map(id => <DashboardActivity key={id} id={id} language={language}
+      {patientActivities.map(id => <DashboardActivity key={id} id={id} language={language}
         explain={explain} leave={leave}
-        disabledReason={id==="basket" && preferences.data?.basketEnabled===false ? word("off",language) : null}
         start={() => { cancel(); onSelect(id); }} />)}
     </div>
   </section>;

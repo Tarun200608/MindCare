@@ -26,6 +26,12 @@
 .patient-workspace-home [data-activity="familyFamiliarity"] {--focus:24%}
 .patient-workspace-home [data-activity="music"] {--focus:65%}
 .patient-workspace-home [data-activity="kitchen"] {--focus:63%}
+.patient-workspace-home [data-activity="routineRecall"] {--pastel:#ffedf0}
+.patient-workspace-home [data-activity="routineRecall"] .activity-art {
+  background: url("./assets/routine/wake.jpg") left center / 50% auto no-repeat,
+              url("./assets/routine/sleep.jpg") right center / 50% auto no-repeat;
+}
+.patient-workspace-home [data-activity="routineRecall"] .activity-art::before {content:none}
 .patient-workspace-home .activity-story h3 { font-size:clamp(19px,1.75vw,34px); letter-spacing:-.03em; margin:7px var(--inset) 3px; line-height:1.12 }
 .patient-workspace-home .activity-story p { color:#102e30; font-size:clamp(15px,1.12vw,22px); margin:0 var(--inset) 12px; line-height:1.22 }
 .patient-workspace-home .mind-dashboard [data-activity] .workspace-primary {
