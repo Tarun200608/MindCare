@@ -138,7 +138,7 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
 
   if (loading) {
     return (
-      <div className="dashboard-page">
+      <div className="dashboard-page patient-reminder-page">
         <button className="back-button" onClick={onBack}>
           ← {t("back")}
         </button>
@@ -151,26 +151,13 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
   }
 
   return (
-    <div className="dashboard-page">
-      <button className="back-button" onClick={onBack}>
-        ← {t("back")}
-      </button>
-
-      <div className="reminders-page-header patient-reminders-hero">
-        <p className="eyebrow">{t("patientReminders")}</p>
-
+    <div className="dashboard-page patient-reminder-page">
+      <header className="patient-section-bar">
         <h1>{t("myReminders")}</h1>
-
-        <p>
-          {t("reminderPageDescription")}
-        </p>
-
-        <div className="reminder-total-card" aria-label={`${activeReminders.length} ${activeReminderLabel}`}>
-          <span>{t("todaysRoutine")}</span>
-          <strong>{activeReminders.length}</strong>
-          <small>{activeReminderLabel}</small>
-        </div>
-      </div>
+        <span className="patient-count">{activeReminders.length} {activeReminderLabel}</span>
+        <button type="button" onClick={onBack}>← {t("back")}</button>
+      </header>
+      <p className="patient-intro">{t("reminderPageDescription")}</p>
 
       <PersonalReminder patientId={patientId} language={language} t={t} getLabel={getLabel}/>
       {error && (

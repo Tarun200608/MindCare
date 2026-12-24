@@ -171,10 +171,11 @@ export default function VoiceNotes({language,onAudioBusy}){
     finally{setPhase("");}
   }
   return <section className="vn-card" aria-label={title}>
-    <header>
-      <span className="workspace-activity-icon"><Icon name="microphone" size={29}/></span>
-      <div><h2>{title}</h2><p>{l("Record important tasks, thoughts or reminders.","ముఖ్యమైన పనులు, ఆలోచనలు లేదా జ్ఞాపకాలు రికార్డ్ చేయండి.","ज़रूरी काम, विचार या रिमाइंडर रिकॉर्ड करें।")}</p></div>
+    <header className="patient-section-bar">
+      <h2>{title}</h2>
+      <Icon name="microphone" size={30}/>
     </header>
+    <p className="patient-intro">{l("Record important tasks, thoughts or reminders.","ముఖ్యమైన పనులు, ఆలోచనలు లేదా జ్ఞాపకాలు రికార్డ్ చేయండి.","ज़रूरी काम, विचार या रिमाइंडर रिकॉर्ड करें।")}</p>
     {draft||edit?<form onSubmit={save}>
       {draft && <audio ref={preview} controls src={draft.url}/>}
       <label>{t("title")} {draft && "("+t("optional")+")"}

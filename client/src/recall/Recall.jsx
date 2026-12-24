@@ -1,5 +1,5 @@
 import {useState,useEffect,useRef} from "react";
-import {localized} from "../components/mindActivityContent";
+import {activities,localized} from "../components/mindActivityContent";
 import {mindFetch,patientPath,useMindAudio,useMindAsset,useMindResource} from "../components/mindActivityServices";
 import {itemsFor,questions,categories} from "./catalog";
 import {word} from "./words";
@@ -149,6 +149,7 @@ function Game({autoVoice=true,language,patientId,activity,data,onBack,preview,se
   const learnMode=activity+"Learn",quizMode=kitchen?"kitchenRecall":"objectsFind";
   return <section className="rec" lang={language}>
     <div className="rec-bar">
+      <strong>{localized(activities[activity],language)}</strong>
       <button disabled={saving} onClick={()=>failure?(()=>{session.current=null;onBack();})():save(false)}>← {t("exit")}</button>
       <button aria-pressed={voice} onClick={()=>toggle(!voice)}>{voice?"🔊":"🔇"} {t("voice")}</button>
       <button onClick={listen}>🔊 {t("repeat")}</button>

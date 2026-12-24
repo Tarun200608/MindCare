@@ -86,3 +86,80 @@
   .patient-workspace-home .mind-welcome {padding-block:6px;margin-bottom:12px}
   .patient-workspace-home .activity-story p {margin-bottom:9px}
 }
+
+/* Shared patient page layout. Scope these rules away from caregiver tools and dialogs. */
+.workspace[data-activities] {
+  --page-heading:clamp(28px,2.3vw,43px);
+  --page-copy:clamp(16px,1.12vw,22px);
+  --page-radius:clamp(15px,1.4vw,26px);
+}
+.workspace[data-activities] :is(.patient-reminder-page,.dashboard-container,.notes-page,.mind-page,.rec) {
+  width:100%; max-width:none; margin:0 auto; min-height:0; padding:0 1.25vw 32px;
+  background:transparent; color:var(--care-ink); overflow-wrap:anywhere;
+}
+.workspace[data-activities] .notes-page > .vn-card {
+  display:block; padding:0; border:0; background:transparent; box-shadow:none;
+}
+.workspace[data-activities] :is(.patient-section-bar,.mind-page>.mind-toolbar,.rec>.rec-bar:first-child) {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-start; gap:12px;
+  background:#d3f1e6; color:var(--care-ink); border:none; border-radius:18px;
+  padding:10px clamp(14px,1.9vw,34px); min-height:72px; margin:0 0 18px;
+}
+.workspace[data-activities] :is(.patient-section-bar,.mind-toolbar,.rec>.rec-bar:first-child)>:is(h1,h2,strong) {
+  order:-1; margin:0 auto 0 0; text-align:left; font:inherit; font-weight:750;
+  color:var(--care-ink); font-size:var(--page-heading); letter-spacing:-.035em; line-height:1.15;
+}
+.workspace[data-activities] :is(.patient-section-bar,.mind-toolbar,.rec>.rec-bar:first-child) button,
+.workspace[data-activities] .patient-count {
+  background:white; color:var(--care-ink); border:1px solid var(--care-border);
+  border-radius:14px; padding:10px 16px; min-height:46px; cursor:pointer;
+  font-size:clamp(16px,1.25vw,22px); font-weight:700; line-height:1.3;
+}
+.workspace[data-activities] .patient-count {cursor:default;color:#005548}
+.workspace[data-activities] .rec>.rec-bar button[aria-pressed=true] {background:var(--care-teal);color:white}
+.workspace[data-activities] .patient-intro {margin:0 4px 18px; font-size:clamp(17px,1.3vw,23px);color:var(--care-ink)}
+.workspace[data-activities] :is(.profile-hero-card,.profile-info-card,.profile-caregiver-card,.profile-status-card,.profile-edit-card,.patient-reminder-list-card,.empty-reminders-card,.vn-list article,.mind-notice) {
+  border:1px solid var(--care-border); border-radius:var(--page-radius); box-shadow:none;
+  background:white; color:var(--care-ink); font-size:var(--page-copy); min-width:0;
+}
+.workspace[data-activities] :is(.profile-info-card,.patient-reminder-list-card,.vn-list article,.sort-pairs>article,.rec-grid>article,.rec-pair>button,.mind-mode-grid>article):nth-child(4n+1) {background:#fff2e8}
+.workspace[data-activities] :is(.profile-info-card,.patient-reminder-list-card,.vn-list article,.sort-pairs>article,.rec-grid>article,.rec-pair>button,.mind-mode-grid>article):nth-child(4n+2) {background:#f4eefc}
+.workspace[data-activities] :is(.profile-info-card,.patient-reminder-list-card,.vn-list article,.sort-pairs>article,.rec-grid>article,.rec-pair>button,.mind-mode-grid>article):nth-child(4n+3) {background:#eaf5fc}
+.workspace[data-activities] :is(.profile-info-card,.patient-reminder-list-card,.vn-list article,.sort-pairs>article,.rec-grid>article,.rec-pair>button,.mind-mode-grid>article):nth-child(4n) {background:#e9f6e8}
+.workspace[data-activities] :is(.profile-hero-card h2,.profile-info-card h2,.vn-heading h3,.patient-reminder-list-content h2,.rec>h2) {
+  color:var(--care-ink); font-size:clamp(21px,1.7vw,32px); letter-spacing:-.03em; line-height:1.2;
+}
+.workspace[data-activities] :is(.dashboard-container .start-button,.personal-reminder>button,.personal-reminder button[type=submit],.vn-card .vn-primary,.rec .rec-primary,.mind-page .workspace-primary) {
+  background:var(--care-teal); color:white; border-radius:12px; font-size:clamp(17px,1.3vw,24px); font-weight:750; min-height:48px;
+}
+.workspace[data-activities] .vn-card .vn-record {margin:0 0 20px}
+.workspace[data-activities] .vn-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.workspace[data-activities] .vn-list article {padding:16px}
+.workspace[data-activities] .patient-reminder-list-content {min-width:0}
+.workspace[data-activities] .patient-reminders-list {display:grid;gap:16px}
+.workspace[data-activities] .patient-reminder-list-card {display:flex;align-items:center;gap:16px}
+.workspace[data-activities] .patient-reminder-active-status {margin-left:auto}
+.workspace[data-activities] .patient-reminder-list-content h2 {margin-block:5px}
+.workspace[data-activities] .patient-reminder-list-details {flex-wrap:wrap}
+.workspace[data-activities] .patient-reminder-active-status {background:#daf4e9;color:#005548;padding:6px 12px;border-radius:14px}
+@media(max-width:1024px) {
+  .workspace[data-activities] :is(.patient-reminder-page,.dashboard-container,.notes-page,.mind-page,.rec) {padding:12px 14px 132px}
+  .workspace[data-activities] :is(.patient-section-bar,.mind-toolbar,.rec>.rec-bar:first-child)>:is(h1,h2,strong) {font-size:24px}
+  .workspace[data-activities] :is(.patient-section-bar,.mind-page>.mind-toolbar,.rec>.rec-bar:first-child) {gap:8px;padding:12px}
+  .workspace[data-activities] :is(.patient-section-bar,.mind-toolbar,.rec>.rec-bar:first-child) button {font-size:16px;padding:8px 10px}
+  .workspace[data-activities] .patient-reminder-list-card {flex-wrap:wrap}
+}
+@media(max-width:600px) {
+  .workspace[data-activities] .patient-reminder-page .patient-section-bar h1 {flex-basis:100%}
+  .workspace[data-activities] .patient-count {font-size:15px;padding:10px}
+  .workspace[data-activities] .profile-grid {grid-template-columns:1fr}
+  .workspace[data-activities] .vn-list article {padding:10px}
+}
+
+.workspace[data-activities] :is(.sort-pairs>article,.rec-grid>article,.rec-pair>button,.mind-mode-grid>article) {
+  border:1px solid var(--care-border); border-radius:var(--page-radius); overflow:hidden; box-shadow:none;
+}
+.workspace[data-activities] :is(.sort-pairs,.rec-grid)>article>button:first-child {
+  background:transparent; color:var(--care-ink); font-size:clamp(19px,1.6vw,31px); letter-spacing:-.025em;
+}
+.workspace[data-activities] .sort-action {background:var(--care-teal);border-radius:12px;color:white}

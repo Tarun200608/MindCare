@@ -343,7 +343,22 @@ function App() {
     id, icon, label: uiT(label), active: caregiverSection === id, onSelect: () => navigateCaregiver(id),
   }));
 
-  const workspace = (view, summary) => (
+  const today = new Intl.DateTimeFormat(language, { dateStyle: "full" }).format(new Date());
+  const summary = isPatient && <div className="activity-summary">
+    <div className="activity-greeting">
+      <h1>{uiT("patientGreeting").replace("{name}", user.name || uiT("greetingFallbackName"))}</h1>
+      <p>{showProfile || showPatientReminders || showVoiceNotes || showElderMessages || showElderConnect
+        ? pick(language,"Welcome back!","మళ్లీ స్వాగతం!","फिर से स्वागत है!") : pick(language,"Choose an activity you enjoy.","మీకు నచ్చిన కార్యకలాపాన్ని ఎంచుకోండి.","अपनी पसंद की गतिविधि चुनें।")}</p>
+    </div>
+    <div className="activity-code">
+      <div><span>{uiT("patientCode")}</span><strong>{user.patientCode || uiT("patientCodeUnavailable")}</strong></div>
+      {user.patientCode && <button type="button" className="workspace-outline" onClick={copyPatientCode}>{uiT("copyPatientCode")}</button>}
+      {patientCodeCopyStatus && <small role="status">{uiT(patientCodeCopyStatus)}</small>}
+    </div>
+    <span className="workspace-date"><WorkspaceIcon name="calendar" size={19}/>{today}</span>
+  </div>;
+
+  const workspace = (view) => (
     <WorkspaceShell
       key={user.id || user._id || user.email}
       user={user}
@@ -436,24 +451,11 @@ function App() {
     );
   }
 
-  const today = new Intl.DateTimeFormat(language, { dateStyle: "full" }).format(new Date());
-  const summary = <div className="activity-summary">
-    <div className="activity-greeting">
-      <h1>{uiT("patientGreeting").replace("{name}", user.name || uiT("greetingFallbackName"))}</h1>
-      <p>{pick(language,"Choose an activity you enjoy.","మీకు నచ్చిన కార్యకలాపాన్ని ఎంచుకోండి.","अपनी पसंद की गतिविधि चुनें।")}</p>
-    </div>
-    <div className="activity-code">
-      <div><span>{uiT("patientCode")}</span><strong>{user.patientCode || uiT("patientCodeUnavailable")}</strong></div>
-      {user.patientCode && <button type="button" className="workspace-outline" onClick={copyPatientCode}>{uiT("copyPatientCode")}</button>}
-      {patientCodeCopyStatus && <small role="status">{uiT(patientCodeCopyStatus)}</small>}
-    </div>
-    <span className="workspace-date"><WorkspaceIcon name="calendar" size={19}/>{today}</span>
-  </div>;
   if (mindActivity && isPatient) {
     const activityProps = { autoVoice, language, patientId: user.patientId, onBack: () => navigatePatient() };
     if (["kitchen","objects","basket"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
     if (mindActivity === "memory") return workspace(<MemoryGame {...activityProps} />);
-    if (mindActivity === "routineRecall") return workspace(<DailyRoutineRecall {...activityProps} />, summary);
+    if (mindActivity === "routineRecall") return workspace(<DailyRoutineRecall {...activityProps} />);
     if (mindActivity === "familyFamiliarity") return workspace(<FamilyFamiliarityTraining {...activityProps} />);
     if (["music", "memoryLane"].includes(mindActivity)) return workspace(<MindMediaActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
     return workspace(<MindPictureActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
@@ -464,7 +466,7 @@ function App() {
       <MindActivitiesDashboard patientId={user.patientId} language={language}
         enabled={autoVoice} onVoiceChange={changeAutoVoice} voiceBusy={voiceBusy}
         onSelect={(activity) => navigatePatient(undefined, activity)} />
-    </main>, summary
+    </main>
   );
 }
 

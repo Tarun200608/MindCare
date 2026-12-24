@@ -194,24 +194,11 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
 
   return (
     <div className="dashboard-container">
-      <div className="dashboard-header">
-        <div>
-          <p className="eyebrow">{t("patientAccount")}</p>
-
-          <h1>{t("profile")}</h1>
-
-          <p>
-            {t("viewProfile")}
-          </p>
-        </div>
-
-        <button
-          className="reminder-back-button"
-          onClick={onBack}
-        >
-          ← {t("back")}
-        </button>
-      </div>
+      <header className="patient-section-bar">
+        <h1>{t("profile")}</h1>
+        <button type="button" onClick={onBack}>← {t("back")}</button>
+      </header>
+      <p className="patient-intro">{t("viewProfile")}</p>
 
       {message && (
         <div className="success-message" role="status">
