@@ -430,10 +430,10 @@ function App() {
       }} />);
     }
     if (showConnectPatient) {
-      return workspace(<CaregiverConnectPatient language={language} onBack={() => navigateCaregiver("progress")} />);
+      return workspace(<CaregiverConnectPatient language={language} />);
     }
     if (showReminders) {
-      return workspace(<ReminderManager onBack={() => navigateCaregiver("progress")} language={language} />);
+      return workspace(<ReminderManager pickerSlot={pickerSlot} onBack={() => navigateCaregiver("progress")} language={language} />);
     }
     return workspace(<CaregiverDashboard pickerSlot={pickerSlot} language={language} section={caregiverSection}
       onSafety={()=>navigateCaregiver("safety")}/>);

@@ -3,7 +3,7 @@ import { WorkspaceIcon as Icon } from "./WorkspaceShell";
 import { API_URL } from "../api";
 import { getUIText } from "../uiTranslations";
 
-function CaregiverConnectPatient({ onBack, language = "en-IN" }) {
+function CaregiverConnectPatient({ language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const [patientId, setPatientId] = useState("");
   const [patient, setPatient] = useState(null);
@@ -85,15 +85,10 @@ function CaregiverConnectPatient({ onBack, language = "en-IN" }) {
   return (
     <div className="connect-patient-page">
       <main className="connect-patient-shell">
-        <section className="connect-patient-hero">
-        <button className="connect-back-button" onClick={onBack}>
-          <span aria-hidden="true">←</span> {t("back")}
-        </button>
-
-          <p className="connect-eyebrow">{t("caregiverTools").toUpperCase()}</p>
-          <h1>{t("connectPatient")}</h1>
+        <section className="manage-title"><div>
+          <h1>{t("connectPatientHome")}</h1>
           <p>{t("connectPatientHelp")}</p>
-        </section>
+        </div></section>
 
         <div className="connect-body">
         <section className="connect-workspace" aria-label={t("connection")}>

@@ -9,7 +9,7 @@ function displayTime(time, language) {
   return new Date(2000, 0, 1, hour, minute).toLocaleTimeString(language, {hour:"2-digit", minute:"2-digit", hour12:true}).toUpperCase();
 }
 import { useEffect, useRef, useState } from "react";
-import calendarArt from "../assets/reminder-calendar.svg";
+import CaregiverPicker from "./CaregiverPicker";
 import { API_URL } from "../api";
 import { socket } from "../socket";
 import { getUIText } from "../uiTranslations";
@@ -18,7 +18,7 @@ const initialForm = {
   type: "medicine", title: "", description: "", scheduledDate: "", scheduledTime: "", recurrence: "once",
 };
 
-function ReminderManager({ onBack, language = "en-IN" }) {
+function ReminderManager({ pickerSlot, onBack, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const [patients, setPatients] = useState([]);
   const [selected, setSelected] = useState("");
@@ -44,10 +44,10 @@ function ReminderManager({ onBack, language = "en-IN" }) {
     <div className="rm-manager-loading" role="status">{failure || t("loadingReminders")}</div>
     {failure && <button type="button" onClick={onBack}>{t("backToDashboard")}</button>}
   </div>;
-  return <PatientSchedule key={patient._id} {...{patient, patients, setSelected, onBack, language}} />;
+  return <PatientSchedule key={patient._id} {...{patient, patients, setSelected, pickerSlot, language}} />;
 }
 
-function PatientSchedule({patient, patients, setSelected, onBack, language}) {
+function PatientSchedule({patient, patients, setSelected, pickerSlot, language}) {
   const t = (key) => getUIText(language, key);
   const { _id: patientId, name: patientName } = patient;
   const [reminders, setReminders] = useState([]);
@@ -154,31 +154,21 @@ function PatientSchedule({patient, patients, setSelected, onBack, language}) {
   return (
     <div className="schedule-page">
       <main className="rm-manager-shell">
-        <header className="rm-manager-header">
-          <button className="rm-back-button" onClick={onBack}><span aria-hidden="true">←</span> {t("backToDashboard")}</button>
-          <div className="rm-manager-intro">
-            <div className="rm-header-icon" aria-hidden="true">🔔</div>
-            <div><p className="rm-eyebrow">{t("caregiverTools")}</p><h1>{t("patientReminders")}</h1><p>{t("reminderManagerDescription")}</p></div>
+        <header className="manage-title">
+          <div><h1>{t("patientReminders")}</h1><p>{t("reminderManagerDescription")}</p></div>
+          <div className="schedule-actions">
+            <span><strong>{reminders.length}</strong> {activeReminderLabel}</span>
+            <button type="button" className="workspace-outline"
+              onClick={() => document.getElementById("history-title")?.focus()}>
+              {t("reminderHistory")} ↓
+            </button>
           </div>
-          <img className="rm-art" src={calendarArt} alt="" />
-          <div className="rm-overview" aria-label={t("reminderOverview")}><span className="rm-overview-icon" aria-hidden="true">✓</span><div><strong>{reminders.length}</strong><span>{activeReminderLabel}</span></div></div>
         </header>
-        <button type="button" style={{ margin: "12px 0" }}
-          onClick={() => document.getElementById("history-title")?.focus()}>
-          {t("reminderHistory")} ↓
-        </button>
+        <CaregiverPicker slot={pickerSlot} patient={patient} patients={patients} language={language}
+          disabled={recording || saving} onChange={setSelected}/>
 
         {message && <div className="rm-notice reminder-notice-success" role="status">{message}</div>}
         {error && <div className="rm-notice reminder-notice-error" role="alert">{error}</div>}
-
-        <div className="rm-patient-selector">
-          <label className="rm-patient-label">{t("patient")}
-            {patients.length > 1 ? <select value={patientId} disabled={recording || saving}
-              onChange={event => setSelected(event.target.value)}>
-              {patients.map(item => <option key={item._id} value={item._id}>{item.name} · {item.patientCode}</option>)}
-            </select> : <strong>{patientName}</strong>}
-          </label>
-        </div>
 
         <div className="rm-layout">
           <section className="rm-form-card">

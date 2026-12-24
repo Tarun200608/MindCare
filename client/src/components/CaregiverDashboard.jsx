@@ -1,4 +1,4 @@
-import { createPortal } from "react-dom";
+import CaregiverPicker from "./CaregiverPicker";
 import CaregiverJourney, { HomeSettings } from "../safety/CaregiverJourney";
 import "./CarePlan.css";
 import { activities, localized } from "./mindActivityContent";
@@ -218,16 +218,6 @@ function CaregiverDashboard({ pickerSlot, onBack, onSafety, language = "en-IN", 
     safety: "patientSafety",
   }[section] || "caregiverDashboard";
 
-  const picker = patient && <label className="workspace-patient-picker">
-              {pickerSlot && <PatientAvatar className="admin-portrait" patientId={patient._id} name={patient.name} photoUpdatedAt={patient.profilePhotoUpdatedAt}/>}
-              <span>{pickerSlot && language === "en-IN" ? "Managing patient" : t("patient")}</span>
-              <select value={patient._id} onChange={(event) => {
-                selectedPatientId.current = event.target.value;
-                loadDashboard();
-              }}>
-                {connectedPatients.map((entry) => <option key={entry._id} value={entry._id}>{entry.name}</option>)}
-              </select>
-            </label>;
   return (
     <main className={`dashboard-page caregiver-redesign ${section === "safety" ? "safety-page" : section === "progress" ? "performance-page" : section === "mind" ? "activity-admin-page" : ""}`}>
       <div className="caregiver-shell">
@@ -235,10 +225,8 @@ function CaregiverDashboard({ pickerSlot, onBack, onSafety, language = "en-IN", 
           ← <span>{t("back")}</span>
         </button>}
 
-        <div className={section === "mind" ? "manage-title" : "caregiver-heading-row"}>
+        <div className="manage-title">
           <div>
-            {section === "safety" && <span className="safety-icon"><WorkspaceIcon name="shield" size={44} /></span>}
-            {section === "progress" && <span className="perf-icon"><WorkspaceIcon name="brain" size={40}/></span>}
             <h1>{t(heading)}</h1>
             {section === "mind" && <p>{language === "en-IN" ? "Personalize activities for your patient." : t("adminIntro")}</p>}
             {section === "progress" && <p>{t("performanceIntro")}</p>}
@@ -246,7 +234,11 @@ function CaregiverDashboard({ pickerSlot, onBack, onSafety, language = "en-IN", 
 
           </div>
           <div className="caregiver-heading-actions">
-            {patient && (pickerSlot ? createPortal(picker, pickerSlot) : picker)}
+            {patient && <CaregiverPicker slot={pickerSlot} patient={patient} patients={connectedPatients}
+              language={language} onChange={id => {
+                selectedPatientId.current = id;
+                loadDashboard();
+              }}/>}
             {section === "progress" && <button disabled={report?.patientId !== patient?._id || report?.failed} className="export-analysis-button" type="button" onClick={exportPatientAnalysisPdf}>{section === "progress" && <WorkspaceIcon name="download"/>}{t("exportAnalysisPdf")}</button>}
           {section === "progress" && <label className="perf-range">
             <WorkspaceIcon name="calendar" size={20}/>

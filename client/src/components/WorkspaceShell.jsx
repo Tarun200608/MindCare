@@ -63,7 +63,7 @@ export function WorkspaceBrand() {
 
 export default function WorkspaceShell({ pickerRef, mobilePage, homeLabel, onHome, user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const admin = user.role === "caregiver" && items.find(item => item.id === "mind" && item.active);
+  const admin = user.role === "caregiver" && items.find(item => item.active);
   const patient = user.role === "patient";
   const swipe = useRef(null);
   function toggleMenu() {
@@ -115,7 +115,7 @@ export default function WorkspaceShell({ pickerRef, mobilePage, homeLabel, onHom
   const home = {id:"home", icon:"home", label:homeLabel, active:!profile?.active, onSelect:onHome};
   const emergencyIcon = emergency && <><WorkspaceIcon name="phone" size={24} /><span><strong>{summary && canDial ? emergency.shortTitle : emergency.title}</strong><small hidden={Boolean(summary && canDial)}>{canDial ? emergency.callLabel : emergency.setupLabel}</small></span></>;
   return (
-    <div className="workspace" data-admin={admin ? "activities" : undefined} data-mobile={mobilePage} data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
+    <div className="workspace" data-admin={admin?.id} data-mobile={mobilePage} data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
       onTouchCancel={() => { swipe.current = null; }}>
       <header className="workspace-header" inert={patient && menuOpen}>
         {mobilePage === "grid" ? <button className="grid-back" onClick={onHome}>

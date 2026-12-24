@@ -58,14 +58,14 @@ export default function CaregiverProfile({ language, onSave }) {
 
   return (
     <section className="caregiver-profile">
-      <header>
-        <p className="eyebrow">{t("caregiverProfileAccount")}</p>
+      <header className="manage-title">
         <h1>{t("profile")}</h1>
       </header>
       {error && <p role="alert">{t(error)}</p>}
       {!profile && !error && <p role="status">{t("loadingProfile")}</p>}
       {profile && (
         <form className="caregiver-profile-form" onSubmit={save}>
+          <h2>{t("caregiverProfileAccount")}</h2>
           <fieldset disabled={saving}>
             {[
               ["name", "fullName", "text", "name"],
