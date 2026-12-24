@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import PatientAvatar from "./PatientAvatar";
 
 const icons = {
+  globe: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
   link: "M10 13a4.5 4.5 0 0 0 6.5 0l4-4a4.5 4.5 0 0 0-6.4-6.4L12 4.8M14 11a4.5 4.5 0 0 0-6.5 0l-4 4a4.5 4.5 0 0 0 6.4 6.4l2.1-2.2",
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.2",
   notes: "M9 18V6l12-3v13M9 10l12-3M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0m12-2a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
@@ -60,8 +61,9 @@ export function WorkspaceBrand() {
   return <span className="workspace-brand"><WorkspaceIcon name="brain" size={32} /> MindCare</span>;
 }
 
-export default function WorkspaceShell({ mobilePage, homeLabel, onHome, user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
+export default function WorkspaceShell({ pickerRef, mobilePage, homeLabel, onHome, user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const admin = user.role === "caregiver" && items.find(item => item.id === "mind" && item.active);
   const patient = user.role === "patient";
   const swipe = useRef(null);
   function toggleMenu() {
@@ -113,24 +115,35 @@ export default function WorkspaceShell({ mobilePage, homeLabel, onHome, user, it
   const home = {id:"home", icon:"home", label:homeLabel, active:!profile?.active, onSelect:onHome};
   const emergencyIcon = emergency && <><WorkspaceIcon name="phone" size={24} /><span><strong>{summary && canDial ? emergency.shortTitle : emergency.title}</strong><small hidden={Boolean(summary && canDial)}>{canDial ? emergency.callLabel : emergency.setupLabel}</small></span></>;
   return (
-    <div className="workspace" data-mobile={mobilePage} data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
+    <div className="workspace" data-admin={admin ? "activities" : undefined} data-mobile={mobilePage} data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
       onTouchCancel={() => { swipe.current = null; }}>
       <header className="workspace-header" inert={patient && menuOpen}>
         {mobilePage === "grid" ? <button className="grid-back" onClick={onHome}>
           <span aria-hidden="true">←</span> {items.find(item => item.id === "activities").label}
         </button> : <>
         <button ref={trigger} className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={toggleMenu}><WorkspaceIcon name="menu" /></button>
-        <WorkspaceBrand />
+        {admin ? <>
+          <div className="admin-crumb">
+            <button aria-label={items[0].label} onClick={items[0].onSelect}><WorkspaceIcon name="home"/></button>
+            <span aria-hidden="true">›</span>{admin.label}
+          </div>
+          <div id="admin-selection" ref={pickerRef} />
+        </> : <WorkspaceBrand />}
         {summary}
         <div className="workspace-account">
+          {admin && <WorkspaceIcon name="globe"/>}
           {languageControl}
+          {admin ? <button className="admin-profile" onClick={profile.onSelect} aria-label={profile.label}>
+            <b>{user.name?.[0]}</b><span>{user.name}</span>⌄
+          </button> : <>
           <PatientAvatar className="workspace-avatar" patientId={user.patientId} name={user.name} photoUpdatedAt={user.profilePhotoUpdatedAt} />
-          <span className="workspace-account-name">{user.name}</span>
+          <span className="workspace-account-name">{user.name}</span></>}
         </div>
         </>}
       </header>
       {patient && menuOpen && <div className="patient-scrim" onClick={()=>setMenuOpen(false)} />}
       <aside className={`workspace-sidebar${menuOpen ? " is-open" : ""}`}>
+        {admin && <WorkspaceBrand/>}
         {patient && <div className="patient-drawer-title"><WorkspaceBrand />
           <button ref={close} type="button" aria-label="Close menu" onClick={()=>setMenuOpen(false)}><WorkspaceIcon name="cross" size={30}/></button>
         </div>}

@@ -1,3 +1,4 @@
+import { pick } from "../safety/words";
 import { makeRoutine, periods, steps } from "./dailyRoutineContent";
 import RecallManager from "../recall/Manager";
 import { WorkspaceIcon as Icon } from "./WorkspaceShell";
@@ -26,22 +27,29 @@ export default function MindActivityManager({ patientId, language }) {
   const t = key => getUIText(language, key);
   const title = key => localized(activities[key], language);
   const current = resource.data?.settings;
+  const help = {
+    familyFamiliarity: language === "en-IN" ? "Manage familiar people for recognition activities." : t("peopleHelp"),
+    music: pick(language,"Manage songs and favourite music.","పాటలను నిర్వహించండి.","गीत प्रबंधित करें।"),
+    memoryLane: pick(language,"Manage photographs and family stories.","ఫోటోలు, కథలను నిర్వహించండి.","तस्वीरें और कहानियाँ प्रबंधित करें।"),
+    kitchen: pick(language,"Manage recipes and their preparation steps.","వంటకాలు, దశలను నిర్వహించండి.","व्यंजन और उनके चरण प्रबंधित करें।"),
+    objects: pick(language,"Manage familiar objects and their uses.","వస్తువులు, వాటి ఉపయోగాలను నిర్వహించండి.","वस्तुएँ और उनके उपयोग प्रबंधित करें।"),
+    routineRecall: pick(language,"Review daily steps based on reminders and activity settings.","రోజువారీ దశలను చూడండి.","दैनिक चरण देखें।")
+  };
   return <section className="activity-admin">
     <nav aria-label={t("historyGames")}>
       {mindTypes.map(type => <button key={type} aria-pressed={kind === type}
         onClick={() => setKind(type)}>
         <Icon name={type === "familyFamiliarity" ? "person" : icons[type]} size={26}/>{title(type)}
-        {type === "familyFamiliarity" && current?.recognitionEnabled && <i aria-hidden="true"/>}
       </button>)}
     </nav>
+    <Heading icon={icons[kind]} title={title(kind)} help={help[kind]}/>
     <div className="admin-bottom">
       {kind === "routineRecall" ?
         <RoutineOverview patientId={patientId} language={language} settings={resource}/> :
         ["kitchen","objects"].includes(kind)?<RecallManager key={patientId+kind} patientId={patientId} kind={kind} language={language} difficulty={current?.difficulty}/>:
         kind === "familyFamiliarity" ?
         <FamiliarPeopleManager patientId={patientId} language={language}/> :
-        <section className="admin-panel mind-manager">
-          <Heading icon={icons[kind]} title={title(kind)}/>
+        <section className="manage-columns">
           <ContentManager key={kind} kind={kind === "music" ? "music" : "memory"} patientId={patientId} language={language}/>
         </section>}
     </div>
@@ -51,7 +59,7 @@ export default function MindActivityManager({ patientId, language }) {
 function ContentManager({ kind, patientId, language }) {
   const collection = patientPath(patientId, "content");
   const resource = useMindResource(`${collection}?kind=${kind}`);
-  const [edit, setEdit] = useState(undefined);
+  const [edit, setEdit] = useState(null);
   const [preview, setPreview] = useState(null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -70,7 +78,15 @@ function ContentManager({ kind, patientId, language }) {
       session?.stream.getTracks().forEach((track) => track.stop());
     };
   }, []);
-  const beginEdit = (item) => { audio.stop(); setPreview(null); setEdit(item); setRecorded(null); setNotice(""); };
+  const editor = useRef(null);
+  const beginEdit = (item) => {
+    audio.stop();
+    setPreview(null);
+    setEdit(item);
+    setRecorded(null);
+    setNotice("");
+    if (item) editor.current?.scrollIntoView({block:"nearest"});
+  };
 
   const record = async () => {
     if (capture.current) {
@@ -120,7 +136,8 @@ function ContentManager({ kind, patientId, language }) {
     if (recorded) body.set("audio", recorded);
     try {
       await mindFetch(edit ? itemPath(patientId, edit._id) : collection, { method: edit ? "PUT" : "POST", body });
-      setEdit(undefined);
+      event.target.reset();
+      setEdit(null);
       setRecorded(null);
       resource.reload();
       setNotice(t("savedSuccessfully"));
@@ -134,10 +151,12 @@ function ContentManager({ kind, patientId, language }) {
     try { await mindFetch(itemPath(patientId, item._id), { method: "DELETE" }); resource.reload(); }
     catch (error) { setNotice(error.message); }
   };
+  const music = kind === "music";
+  const add = music ? pick(language,"Add song","పాట జోడించండి","गीत जोड़ें") : pick(language,"Add memory","జ్ఞాపకం జోడించండి","याद जोड़ें");
   return <>
+    <section ref={editor} className="manage-box"><h3>{edit ? t("edit") : add}</h3>
     {notice && <p role="status">{notice}</p>}
-    {edit === undefined ? <button className="workspace-primary" type="button" onClick={() => beginEdit(null)}>{kind === "music" ? "Add song" : "Add memory"}</button>
-      : <form className="mind-manager-form" onSubmit={save} key={edit?._id || "new"}>
+    <form className="mind-manager-form" onSubmit={save} key={edit?._id || "new"}>
         <label>{kind === "music" ? "Song title" : "Memory title"}<input name="title" defaultValue={edit?.title} maxLength={120} required={kind === "music"} /></label>
         {kind === "memory" && <>
           <label>Description<textarea name="description" defaultValue={edit?.description} maxLength={600} /></label>
@@ -148,10 +167,13 @@ function ContentManager({ kind, patientId, language }) {
         {kind === "music" ? <><p>Upload music you have permission to share. Audio can be up to 8 MB and photos up to 4 MB.</p><label><input type="checkbox" name="favorite" defaultChecked={edit?.favorite} /> Favourite song</label></>
           : <div className="mind-actions"><button className="workspace-outline" type="button" onClick={record} disabled={busy}>{recording ? "Stop recording" : "Record voice"}</button><span role="status">{recorded ? "Recording ready" : ""}</span></div>}
         <div className="mind-actions">
-          <button className="workspace-primary" type="submit" disabled={busy || recording}>{t("saveChanges")}</button>
-          <button className="workspace-outline" type="button" disabled={busy || recording} onClick={() => beginEdit(undefined)}>{t("cancel")}</button>
+          <button className="workspace-primary" type="submit" disabled={busy || recording}>{edit ? t("saveChanges") : add}</button>
+          {edit && <button className="workspace-outline" type="button" disabled={busy || recording} onClick={() => beginEdit(null)}>{t("cancel")}</button>}
         </div>
-      </form>}
+      </form>
+    </section>
+    <section className="manage-box">
+    <h3>{music ? pick(language,"Saved songs","పాటలు","गीत") : pick(language,"Saved memories","జ్ఞాపకాలు","यादें")} ({resource.data?.items?.length ?? 0})</h3>
     {!resource.data ? <ResourceState resource={resource} language={language} />
       : <ul className="mind-managed-list">
         {resource.data.items.map((item) => <li key={item._id}>
@@ -163,6 +185,7 @@ function ContentManager({ kind, patientId, language }) {
           </div>
         </li>)}
       </ul>}
+    </section>
     {preview && <div className="mind-passive" key={preview._id}>
       {preview.hasPhoto && <Picture photoPath={itemPath(patientId, preview._id, "photo")} language={language} />}
       <h3>{preview.title}</h3>
@@ -179,10 +202,9 @@ function RoutineOverview({patientId, language, settings}) {
   if (pending) return <ResourceState resource={pending} language={language}/>;
   const level = settings.data.settings?.difficulty || 1;
   return <section className="admin-panel">
-    <Heading icon="calendar" title={localized(activities.routineRecall, language)}/>
     <div className="admin-routines">
       {periods.map((period, index) => (
-        <article key={index}>
+        <article className="manage-box" key={index}>
           <h3>{localized(period, language)}</h3>
           <ol>{makeRoutine(index, level, reminders.data.reminders).sequence.map(id =>
             <li key={id}>{localized(steps[id], language)}</li>

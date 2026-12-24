@@ -12,14 +12,18 @@ export default function RecallManager({patientId,language,kind,difficulty}){
   const base=patientPath(patientId,"recall");
   const resource=useMindResource(base);
   const {data}=resource;
-  const [draft,edit]=useState(null);
+  const kitchen=kind==="kitchen";
+  const blank=()=>({...part(),id:uid(),kind,category:0,purpose:["","",""],steps:kitchen?[part(),part()]:[]});
+  const [draft,setDraft]=useState(blank);
+  const [dirty,setDirty]=useState(false);
+  const edit=value=>{setDraft(value || blank());setDirty(Boolean(value));};
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState(false);
   const [preview,show]=useState(null);
   const files=useRef(new Map());
   const dialog=useRef();
+  const editor=useRef();
   const t=k=>word(k,language),l=v=>localized(v,language);
-  const kitchen=kind==="kitchen";
   if(!data||resource.error)return <RecallState resource={resource} language={language}/>;
   const list=itemsFor(data,kind,true).sort((a,b)=>a.category-b.category);
   const request=async(id,options)=>{
@@ -41,9 +45,9 @@ export default function RecallManager({patientId,language,kind,difficulty}){
     request(draft.id,{method:"POST",body:form});
   }
   function open(item){
+    editor.current?.scrollIntoView({block:"start"});
     files.current.clear();setError(false);
-    edit(item?{...item,steps:item.steps.map(x=>({...x,key:uid()}))}:
-      {...part(),id:uid(),kind,category:0,purpose:["","",""],steps:kitchen?[part(),part()]:[]});
+    edit({...item,steps:item.steps.map(x=>({...x,key:uid()}))});
   }
   function fields(p,index){
     const change=patch=>edit(index==null?{...draft,...patch}:{...draft,steps:draft.steps.map((x,i)=>i===index?{...p,...patch}:x)});
@@ -77,24 +81,9 @@ export default function RecallManager({patientId,language,kind,difficulty}){
     </fieldset>;
   }
   return <section className="admin-panel rec-admin">
-    <h2>{t(kind)}</h2>
-    {!draft?<>
-      <button className="rec-primary" disabled={busy} onClick={()=>open()}>＋ {t("add")}</button>
-      {list.map((item,i)=>{
-        const enabled=!data.disabled.includes(item.id);
-        return <article key={item.id}>
-          {!kitchen&&item.category!==list[i-1]?.category&&<h3>{l(objectCategories[item.category])}</h3>}
-          <Tile picture={item.picture} id={item.id} patient={patientId} label={l(item.name)} language={language}/>
-          <strong>{l(item.name)}</strong>
-          <div className="rec-bar">
-            <label><input type="checkbox" disabled={busy} checked={enabled} onChange={()=>request(item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:!enabled})})}/> {t("enabled")}</label>
-            <button onClick={()=>{show(item.id);dialog.current.showModal();}}>{t("preview")}</button>
-            {item._id&&<><button disabled={busy} onClick={()=>open(item)}>{t("edit")}</button>
-            <button disabled={busy} onClick={()=>window.confirm(t("remove")+" "+l(item.name))&&request(item.id,{method:"DELETE"})}>{t("remove")}</button></>}
-          </div>
-        </article>;
-      })}
-    </>:<form onSubmit={save}>
+    <div className="manage-columns">
+    <section ref={editor} className="manage-box"><h3>{draft?._id ? t("edit") : t("add")} · {t(kind)}</h3>
+    <form onSubmit={save}>
       <p>{t("limits")}</p>
       {!kitchen&&<label>{t("category")}<select value={draft.category} onChange={e=>edit({...draft,category:Number(e.target.value)})}>{objectCategories.map((x,i)=><option key={i} value={i}>{l(x)}</option>)}</select></label>}
       {fields(draft)}
@@ -102,10 +91,28 @@ export default function RecallManager({patientId,language,kind,difficulty}){
       <div className="rec-bar">
         {kitchen&&draft.steps.length<10&&<button disabled={busy} type="button" onClick={()=>edit({...draft,steps:[...draft.steps,part()]})}>＋ {t("step")}</button>}
         <button type="submit" disabled={busy} className="rec-primary">{busy?t("loading"):t("save")}</button>
-        <button type="button" disabled={busy} onClick={()=>edit(null)}>{t("exit")}</button>
+        <button type="button" disabled={busy} onClick={()=>{files.current.clear();edit(null);setError(false);}}>{t("exit")}</button>
       </div>
-    </form>}
+    </form>
     {error&&<p role="alert">{t("saveError")} {t("limits")}</p>}
+    </section>
+    <section className="manage-box"><h3>{t(kind)} ({list.length})</h3>
+    <div className="rec-library">
+      {list.map((item,i)=>{
+        const enabled=!data.disabled.includes(item.id);
+        return <article key={item.id}>
+          {!kitchen&&item.category!==list[i-1]?.category&&<h3>{l(objectCategories[item.category])}</h3>}
+          <Tile picture={item.picture} id={item.id} patient={patientId} label={l(item.name)} language={language}/>
+          <strong>{l(item.name)}</strong>
+          <div className="rec-bar">
+            <label><input type="checkbox" disabled={busy || dirty} checked={enabled} onChange={()=>request(item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:!enabled})})}/> {t("enabled")}</label>
+            <button onClick={()=>{show(item.id);dialog.current.showModal();}}>{t("preview")}</button>
+            {item._id&&<><button disabled={busy || dirty} onClick={()=>open(item)}>{t("edit")}</button>
+            <button disabled={busy || dirty} onClick={()=>window.confirm(t("remove")+" "+l(item.name))&&request(item.id,{method:"DELETE"})}>{t("remove")}</button></>}
+          </div>
+        </article>;
+      })}
+    </div></section></div>
     <dialog ref={dialog} onClose={()=>show(null)}>
       {preview&&<Recall patientId={patientId} activity={kind} selected={preview} language={language} onBack={()=>dialog.current.close()}
         preview={{...data,difficulty:difficulty||data.difficulty,disabled:data.disabled.filter(id=>id!==preview)}}/>}

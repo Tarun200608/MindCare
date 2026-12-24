@@ -71,6 +71,7 @@ function App() {
     return () => query.removeEventListener("change", update);
   }, []);
   const [mindActivity, setMindActivity] = useState(null);
+  const [pickerSlot, setPickerSlot] = useState(null);
   const [caregiverSection, setCaregiverSection] = useState("progress");
   const [showReminders, setShowReminders] = useState(false);
   const [showConnectPatient, setShowConnectPatient] = useState(false);
@@ -376,6 +377,7 @@ function App() {
       key={user.id || user._id || user.email}
       user={user}
       summary={summary}
+      pickerRef={setPickerSlot}
       mobilePage={mobilePage}
       homeLabel={pick(language,"Home","హోమ్","होम")}
       onHome={() => navigatePatient()}
@@ -433,7 +435,7 @@ function App() {
     if (showReminders) {
       return workspace(<ReminderManager onBack={() => navigateCaregiver("progress")} language={language} />);
     }
-    return workspace(<CaregiverDashboard language={language} section={caregiverSection}
+    return workspace(<CaregiverDashboard pickerSlot={pickerSlot} language={language} section={caregiverSection}
       onSafety={()=>navigateCaregiver("safety")}/>);
   }
   if (showPatientReminders && isPatient) {

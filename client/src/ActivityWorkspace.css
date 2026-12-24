@@ -1,0 +1,163 @@
+/* Caregiver activity workspace */
+.workspace[data-admin] {
+  --ink:#091b2b;--line:#ced9df;--mint:#def7ee;--green:#006d50;
+  color:var(--ink);background:white
+}
+[data-admin] .workspace-header {
+  background:white;color:var(--ink);border-bottom:1px solid var(--line);gap:18px;
+  padding-inline:2vw;box-shadow:none
+}
+[data-admin] .workspace-account {margin:0;gap:12px}
+[data-admin] .workspace-menu {color:var(--ink)}
+[data-admin] .dashboard-language-selector>span {display:none}
+[data-admin] .workspace-account select {border:1px solid var(--line);font-size:17px;border-radius:10px}
+.admin-crumb,.admin-profile,.admin-crumb button {display:flex;align-items:center;gap:16px;font-size:19px;font-weight:700}
+.admin-crumb button,.admin-profile {background:none;border:none;color:inherit;cursor:pointer;padding:4px}
+.admin-crumb span {font-size:30px;font-weight:400}
+.admin-profile b,.admin-portrait {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mint);color:var(--green);object-fit:cover}
+.admin-profile span {max-width:10vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#admin-selection {margin-left:auto;border-right:1px solid #9aaeb5;padding-right:20px}
+#admin-selection .workspace-patient-picker {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;border:1px solid #bbcbd3;
+  padding:5px 12px;border-radius:12px;width:clamp(204px,16vw,280px);align-items:center
+}
+#admin-selection .admin-portrait {grid-row:1/3}
+#admin-selection span:not(.admin-portrait) {font-size:14px;font-weight:400}
+#admin-selection select {width:100%;border:0;background:white;color:inherit;font:inherit;font-size:19px;font-weight:750;min-height:0;height:auto;padding:0}
+[data-admin] .workspace-sidebar>.workspace-brand {display:none}
+@media(min-width:1100px){
+  .workspace[data-admin] {grid-template-columns:clamp(216px,15.2vw,300px) minmax(0,1fr);--workspace-header-height:clamp(74px,5.2vw,90px)}
+  [data-admin] .workspace-header {grid-column:2;grid-row:1}
+  [data-admin] .workspace-sidebar {grid-column:1;grid-row:1/3;position:sticky;top:0;height:100dvh;max-height:none;display:flex;flex-direction:column;justify-content:flex-start;background:#004b48;padding:0 11px 28px;gap:16px;overflow:auto}
+  [data-admin] .workspace-sidebar>.workspace-brand {display:flex;justify-content:center;min-height:var(--workspace-header-height);border-bottom:1px solid #ffffff24;font-size:clamp(23px,1.85vw,34px)}
+  [data-admin] .workspace-brand svg {width:42px;height:42px}
+  [data-admin] .workspace-sidebar-actions {margin-top:auto}
+  [data-admin] .workspace-sidebar button {font-size:clamp(16px,1.17vw,21px);padding:11px 16px;gap:15px;min-height:54px;border-radius:12px}
+  [data-admin] .workspace-sidebar button svg {width:27px;height:27px}
+  [data-admin] .workspace-sidebar nav {gap:10px}
+}
+[data-admin] .activity-admin-page {background:white;padding:clamp(16px,1.85vw,36px);max-width:none;width:100%}
+[data-admin] .activity-admin-page .caregiver-shell {display:block;max-width:none;padding:0;margin:0}
+[data-admin] .activity-admin-page {
+  --cg-title:clamp(32px,2.85vw,52px);
+  --cg-section:clamp(25px,2vw,36px);
+  --cg-subheading:clamp(21px,1.5vw,27px);
+  --cg-heading-weight:800
+}
+.manage-title h1 {color:var(--ink);margin:0}
+.manage-title p {font-size:clamp(17px,1.34vw,24px);margin:3px 0 0;color:#213647}
+[data-admin] .activity-admin {margin-top:30px;gap:0;color:var(--ink);font-size:17px}
+[data-admin] .activity-admin nav {display:flex;justify-content:space-between;gap:0;border-bottom:1px solid #b8c9d0;overflow-x:auto}
+[data-admin] .activity-admin nav button {
+  flex:1 0 auto;gap:10px;padding:12px 10px;min-height:64px;border:0;border-bottom:5px solid transparent;
+  border-radius:12px 12px 0 0;background:white;box-shadow:none;font-size:clamp(15px,1.18vw,21px);color:inherit;font-weight:550;white-space:nowrap
+}
+[data-admin] .activity-admin nav button svg {color:inherit}
+[data-admin] .activity-admin nav button[aria-pressed=true] {background:#ecfbf4;color:var(--green);font-weight:750}
+[data-admin] .activity-admin>.admin-heading {display:flex;align-items:center;gap:18px;margin:clamp(22px,2.45vw,44px) 5px 28px}
+[data-admin] .admin-heading .plan-icon {display:grid;place-items:center;width:68px;height:68px;border-radius:17px;background:var(--mint);color:var(--green);flex:none}
+[data-admin] .admin-heading .plan-icon svg {width:40px;height:40px}
+[data-admin] .admin-heading h2 {font-size:clamp(25px,2vw,36px);line-height:1.15;letter-spacing:-.03em;margin:0}
+[data-admin] .admin-heading p {font-size:clamp(16px,1.17vw,21px);margin:4px 0 0;color:inherit}
+[data-admin] .admin-bottom {grid-template-columns:minmax(0,1fr);padding-inline:8px}
+[data-admin] .admin-bottom>.admin-panel {border:0;box-shadow:none;padding:0;display:block}
+.manage-columns,[data-admin] .admin-routines {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.21fr);gap:20px;align-items:stretch}
+[data-admin] .manage-box {border:1px solid var(--line);background:white;border-radius:15px;padding:0;min-width:0;overflow-wrap:anywhere}
+[data-admin] .manage-box>h3 {background:var(--mint);border-radius:14px 14px 0 0;padding:12px 21px;margin:0;color:var(--ink);font-size:clamp(21px,1.5vw,27px);letter-spacing:-.03em;text-align:left}
+[data-admin] .manage-box> :not(h3) {margin:16px}
+[data-admin] .manage-box>.familiar-person-form {display:grid;grid-template-columns:30% minmax(0,1fr);gap:16px 19px;margin:21px;padding:0;background:none;border:none}
+[data-admin] .familiar-person-form>label {display:flex;align-items:center;height:auto;min-height:54px;gap:6px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--green);grid-column:2}
+[data-admin] .familiar-person-form>label svg {flex:none}
+[data-admin] .familiar-person-form>label input {min-width:0;width:100%;border:0;font-size:17px;background:none}
+[data-admin] .familiar-person-form>label.photo-slot {grid-area:1/1/3/2;flex-direction:column;justify-content:center;background:#f0fcf7;border:1.5px dashed var(--green);padding:5px;text-align:center;font-size:16px;cursor:pointer}
+.photo-slot img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-admin] .photo-slot input[type=file] {position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+[data-admin] .loved-audio {grid-column:1/-1;background:#e8f9f3;padding:12px 17px;border-radius:12px;border:0;min-width:0}
+[data-admin] .loved-audio summary {display:flex;gap:12px;align-items:center;color:var(--ink);font-size:18px;font-weight:750;cursor:pointer}
+[data-admin] .loved-audio .rm-voice {padding:0;margin:10px 0 0;border:none;background:none;min-width:0}
+[data-admin] .loved-audio .rm-voice legend {display:none}
+[data-admin] .loved-audio .rm-voice p {font-size:14px;margin:4px 0 8px}
+[data-admin] .loved-audio .rm-voice>div {display:flex;flex-wrap:wrap;gap:8px}
+[data-admin] .manage-box button {display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #97b8d7;border-radius:11px;background:#f7fbff;color:#00538a;min-height:44px;font-size:16px;padding:8px 14px;font-weight:700;cursor:pointer;width:auto}
+[data-admin] .manage-box button:is(.workspace-primary,.rec-primary,[type=submit]),[data-admin] .rm-voice button:first-child {color:white;background:var(--green);border:none}
+[data-admin] .manage-box .familiar-person-form>button {grid-column:1/-1;min-height:56px;font-size:20px}
+[data-admin] .familiar-people-list {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:0}
+[data-admin] .manage-box :is(.familiar-person-row,.mind-managed-list li,.rec-library article) {display:flex;align-items:center;gap:13px;padding:9px 13px;border:1px solid var(--line);border-radius:15px;background:white;flex-wrap:wrap}
+[data-admin] .manage-box :is(.familiar-person-thumbnail,.familiar-person-placeholder) {width:clamp(52px,4.55vw,80px);height:clamp(52px,4.55vw,80px);border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#e0f6ef;color:var(--green);font-size:24px}
+[data-admin] .manage-box :is(.familiar-person-row,li,article)>strong {flex:1 1 100px;font-size:clamp(18px,1.4vw,24px);text-align:left;color:var(--ink)}
+[data-admin] .familiar-person-row small {display:block;font-size:17px;font-weight:400}
+[data-admin] .manage-box :is(.familiar-person-row,.mind-managed-list li .mind-actions)>button:last-child {color:#ba1414;border-color:#edb1b1;background:#fffafa}
+[data-admin] .manage-box :is(input,select,textarea,audio,fieldset) {min-width:0;max-width:100%}
+[data-admin] .manage-box :is(.mind-manager-form,.familiar-person-edit,.mind-managed-list,.rec-library) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:0}
+[data-admin] .manage-box .mind-manager-form>* {grid-column:1}
+[data-admin] .rec-library article h3 {width:100%;text-align:left;margin:0}
+[data-admin] .rec-library .rec-picture {width:75px}
+[data-admin] .rec-library .rec-bar {flex-wrap:wrap;gap:8px}
+[data-admin] .manage-columns>.mind-passive {grid-column:1/-1}
+@container (max-width:1040px) {
+  .manage-columns {grid-template-columns:minmax(0,1fr)}
+  [data-admin] .activity-admin nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  [data-admin] .activity-admin nav button {white-space:normal;gap:5px;padding:6px}
+}
+@media(max-width:1099px){
+  .admin-crumb,.admin-profile span,[data-admin] .workspace-account>svg {display:none}
+  [data-admin] .workspace-header {gap:6px;padding:6px;height:auto;flex-wrap:wrap}
+  [data-admin] .workspace-account {gap:4px}
+  #admin-selection {border:0;padding:0;margin-right:auto}
+  #admin-selection .workspace-patient-picker {width:150px;gap:4px;padding:4px}
+  #admin-selection .admin-portrait {display:none}
+  #admin-selection .workspace-patient-picker {grid-template-columns:1fr}
+  #admin-selection select {font-size:16px}
+  .admin-profile b {width:32px;height:32px}
+  [data-admin] .workspace-account select {font-size:14px;padding:5px}
+}
+@media(max-width:640px){
+  [data-admin] .activity-admin-page {padding:14px}
+  [data-admin] .activity-admin {margin-top:16px}
+  [data-admin] .activity-admin nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-admin] .activity-admin nav button {font-size:14px;min-height:46px}
+  [data-admin] .activity-admin nav svg {width:20px}
+  [data-admin] .admin-bottom {padding:0}
+  [data-admin] .manage-box>.familiar-person-form {margin:12px;gap:10px}
+  [data-admin] .manage-box> :not(h3) {margin:10px}
+  [data-admin] .familiar-person-form>label input {font-size:15px;padding:4px}
+  [data-admin] .activity-admin>.admin-heading {gap:10px;margin:18px 0}
+  [data-admin] .admin-heading .plan-icon {width:46px;height:46px}
+  [data-admin] .admin-heading .plan-icon svg {width:28px;height:28px}
+  [data-admin] .admin-routines {grid-template-columns:1fr}
+  [data-admin] .manage-box .familiar-person-row>strong {flex-basis:55%}
+  [data-admin] .manage-box button {padding:8px 10px}
+}
+
+.workspace[data-admin] .workspace-sidebar .workspace-brand {color:white}
+[data-admin] .activity-admin nav button[aria-pressed=true] svg {color:var(--green)}
+[data-admin] .activity-admin nav button[aria-pressed=true] {border-bottom:5px solid #00855e}
+[data-admin] .activity-admin .familiar-person-form>label.photo-slot {height:auto;align-self:stretch;min-height:116px}
+[data-admin] .familiar-person-row :is(.familiar-person-thumbnail,.familiar-person-placeholder) {flex:none}
+[data-admin] .familiar-person-row strong small {color:var(--ink);background:none;padding:0;margin-top:2px}
+[data-admin] .manage-box .mind-manager-form label {display:block;min-width:0}
+[data-admin] .manage-box .mind-manager-form :is(input:not([type=checkbox]),textarea) {display:block;width:100%;margin-top:5px;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+[data-admin] .manage-box .mind-manager-form .workspace-primary {flex:1}
+[data-admin] .manage-box .mind-actions {display:flex;flex-wrap:wrap;gap:8px}
+[data-admin] .rec-admin .manage-columns {align-items:start}
+[data-admin] .rec-library {max-height:72vh;overflow:auto}
+[data-admin] .rec-admin form p {margin-top:0}
+[data-admin] .rec-admin form fieldset {margin-inline:0;padding:14px}
+[data-admin] .rec-admin form input {font:inherit}
+[data-admin] .rec-admin form label {display:block}
+[data-admin] .rec-admin form fieldset>div {margin-top:10px}
+
+[data-admin] .manage-box {scroll-margin-top:calc(var(--workspace-header-height) + 12px)}
+[data-admin] .activity-admin .familiar-person-form>label input {font-size:clamp(15px,1.1vw,19px)}
+[data-admin] .activity-admin .familiar-person-row button {min-height:46px;font-size:17px;padding:8px 14px;margin:0}
+[data-admin] .manage-box .familiar-person-edit input:not([type=checkbox]) {width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+[data-admin] .manage-box .familiar-person-edit input[type=checkbox] {width:auto}
+[data-admin] .manage-box .familiar-person-edit {padding:12px}
+[data-admin] .manage-box .familiar-person-edit>* {grid-column:1}
+[data-admin] .manage-box .mind-manager-form {margin:18px}
+[data-admin] .manage-box .mind-manager-form p {margin:0}
+[data-admin] .manage-box input::file-selector-button {background:var(--mint);color:var(--green);border:0;border-radius:6px;padding:7px;cursor:pointer}
+@media(max-width:400px){
+  [data-admin] .activity-admin .familiar-person-row button {font-size:15px;padding:7px 9px}
+  [data-admin] .activity-admin .familiar-person-form>label input {font-size:14px}
+}
