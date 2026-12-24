@@ -22,7 +22,7 @@ const directionsUrl = (alert) => {
   return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
 };
 
-function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) {
+function CaregiverEmergencyAlerts({ patient, self = false, onZoneSaved, language = "en-IN" }) {
   const t = (key, params) => getUIText(language, key, params);
   const alertStatusLabel = (value) => ({
     active: t("activeAlert"),
@@ -59,14 +59,14 @@ function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) 
   },[safety?.safeZone,syncZone]);
   useEffect(()=>{
     const event=safety?.event;
-    if(event?._id&&!event.caregiverShownAt)action("seen",event._id).catch(()=>{});
+    if(!self && event?._id&&!event.caregiverShownAt)action("seen",event._id).catch(()=>{});
   },[safety?.event?._id,action]);
   const [showAllAlerts, setShowAllAlerts] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const token = localStorage.getItem("mindset_ner_token");
 
   useEffect(() => {
-    if (!patient?._id) return undefined;
+    if (self || !patient?._id) return undefined;
     const load = async () => {
       const response = await fetch(`${API_URL}/api/wandering/${patient._id}/alerts`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
@@ -86,6 +86,7 @@ function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) 
   }, [patient?._id, patient?.name, token, patient?.safeZone]);
 
   useEffect(() => {
+    if (self) return;
     hasEmergencyNotificationPermission()
       .then(setNotificationsEnabled)
       .catch((error) => console.warn("Could not read notification permission:", error));
@@ -114,7 +115,7 @@ function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) 
         data = await response.json();
       }
       if (!response.ok) throw new Error(data.message || t("unableToSaveSafeZone"));
-      onZoneSaved(data.safeZone);
+      onZoneSaved?.(data.safeZone);
       window.dispatchEvent(new Event("focus"));
       setZone((current) => settingsOnly ? { ...current, enabled: data.safeZone.enabled } : data.safeZone);
       setSavedZone(data.safeZone);
@@ -170,12 +171,12 @@ function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) 
       <form className="safety-panel" onSubmit={saveZone}>
         <header>
           <span className="safety-icon"><Icon name="pin" size={32}/></span>
-          <div><h2>{t("emergencyAlerts")}</h2><p>{t("zoneIntro")}</p></div>
+          <div><h2>{t("emergencyAlerts")}</h2>{!self && <p>{t("zoneIntro")}</p>}</div>
         </header>
         {currentAlerts.length > 0 && <strong role="status">{t("alertsNeedAttentionCount", { count: currentAlerts.length })}</strong>}
         <div className="safety-controls">
-          <button type="button" className={notificationsEnabled ? "mint" : ""} onClick={enableNotifications}><Icon name="bell"/>{notificationsEnabled ? t("notificationsEnabled") : t("enableNotifications")}</button>
-          <button type="button" onClick={testNotifications}><Icon name="send"/>{t("sendTestNotification")}</button>
+          {!self && <><button type="button" className={notificationsEnabled ? "mint" : ""} onClick={enableNotifications}><Icon name="bell"/>{notificationsEnabled ? t("notificationsEnabled") : t("enableNotifications")}</button>
+          <button type="button" onClick={testNotifications}><Icon name="send"/>{t("sendTestNotification")}</button></>}
           <label>{t("monitorZone")}<input type="checkbox" role="switch" checked={zone.enabled} disabled={saving} onChange={toggleMonitoring} /></label>
         </div>
         <div className="safety-fields">
@@ -190,7 +191,7 @@ function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) 
         </div>
       </form>
       <p className="safe-zone-message" role="status" hidden={!message}>{message}</p>
-      <div className="safety-panel safety-history">
+      {!self && <div className="safety-panel safety-history">
         <header>
           <Icon name="clock" size={25}/><h2>{t("recentWandering")}</h2>
           <label><Icon name="calendar"/><select aria-label={t("anyDate")} value={days} onChange={event => { setDays(event.target.value); setShowAllAlerts(false); }}>
@@ -217,7 +218,7 @@ function CaregiverEmergencyAlerts({ patient, onZoneSaved, language = "en-IN" }) 
           </EmergencyAlertMap>
         </article>)}
         {filtered.length > 5 && <button type="button" className="mint" onClick={() => setShowAllAlerts((showing) => !showing)}>{showAllAlerts ? t("showLess") : t("showAllAlertsCount", { count: filtered.length })}</button>}
-      </div>
+      </div>}
     </section>
   );
 }

@@ -58,6 +58,7 @@ const patientSchema = new mongoose.Schema(
     disabledRecall: [String],
     mindActivities: {
       difficulty: { type: Number, enum: [1, 2, 3], default: 1 },
+      routineSteps: { type: [[Number]], default: undefined },
       recognitionEnabled: { type: Boolean, default: true },
     },
 

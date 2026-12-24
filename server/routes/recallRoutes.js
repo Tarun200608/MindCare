@@ -84,7 +84,7 @@ module.exports = (router,caregiver,patientOnly) => {
     const patient=await Patient.findById(patientId).select("mindActivities disabledRecall basket");
     if(!patient) return res.sendStatus(404);
     const disabled=patient.disabledRecall||[];
-    const items=await Item.find({patientId,...(req.user.role==="patient"?{_id:{$nin:disabled.filter(validId)}}:{})}).lean();
+    const items=await Item.find({patientId,...(req.user.role==="patient" && req.query.manage!=="1"?{_id:{$nin:disabled.filter(validId)}}:{})}).lean();
     res.json({items,disabled,basket:patient.basket,difficulty:patient.mindActivities.difficulty||1});
   });
   router.put(base+"/basket",caregiver,async(req,res)=>{
@@ -108,7 +108,7 @@ module.exports = (router,caregiver,patientOnly) => {
     if(result.upsertedCount) await require("../sockets/socketServer").emitPatientEvent(req.app.get("io"),patientId,"activity:updated",{mode:record.mode});
     res.sendStatus(201);
   });
-  router.patch(base+"/:id",caregiver,async(req,res)=>{
+  router.patch(base+"/:id",async(req,res)=>{
     const {id,patientId}=req.params;
     const enabled=req.body?.enabled;
     if(typeof enabled!=="boolean") return res.sendStatus(400);
@@ -123,13 +123,13 @@ module.exports = (router,caregiver,patientOnly) => {
     if(!asset) return res.sendStatus(404);
     res.set({"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}).type(asset.mime).send(asset.data);
   });
-  router.delete(base+"/:id",caregiver,async(req,res)=>{
+  router.delete(base+"/:id",async(req,res)=>{
     if(!validId(req.params.id)) return res.sendStatus(400);
     await Item.deleteOne(filter(req));
     await Patient.updateOne({_id:req.params.patientId},{$pull:{disabledRecall:req.params.id}});
     res.sendStatus(204);
   });
-  router.post(base+"/:id",caregiver,(req,res,next)=>{
+  router.post(base+"/:id",(req,res,next)=>{
     if(Number(req.headers["content-length"])>13*1024*1024) return res.sendStatus(413);
     upload(req,res,err=>err?res.sendStatus(400):next());
   },async(req,res)=>{
@@ -137,6 +137,7 @@ module.exports = (router,caregiver,patientOnly) => {
     const previous=await Item.findOne(filter(req)).select("+assets");
     let record;
     try {record=content(JSON.parse(req.body.details),req.files,previous);} catch {return res.sendStatus(400);}
+    if(record.kind==="basket" && req.user.role!=="caregiver") return res.sendStatus(403);
     await Item.updateOne(filter(req),{$set:record},{upsert:true,runValidators:true});
     res.sendStatus(204);
   });

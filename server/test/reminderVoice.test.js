@@ -48,8 +48,9 @@ test("caregiver audio is private, replaceable and optional", async t=>{
   assert.equal((await send("GET","/one/voice")).status,403);
   role="patient";
   assert.equal(await (await send("GET","/one/voice")).text(),wav+"2");
-  assert.equal((await send("POST","",wav)).status,403);
+  assert.equal((await send("POST","",wav)).status,201);
   patientId="other";
+  assert.equal((await send("POST","",wav)).status,403);
   assert.equal((await send("GET","/one/voice")).status,403);
   role="caregiver"; connected=true;
   await send("PUT","/one",null);

@@ -60,7 +60,7 @@ export default function DailyRoutineRecall({patientId,language,onBack}){
   },[patientId]);
 
   function begin(period){
-    const next=makeRoutine(period,level,reminders.data?.reminders);
+    const next=makeRoutine(period,level,reminders.data?.reminders,preferences.data?.settings?.routineSteps);
     session.current={sessionId:Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"),
       mode:modes[level-1],difficulty:level,routineCategory:period,topic:periods[period],
       startedAt:new Date().toISOString(),totalSteps:next.sequence.length,stepsCompleted:0,hints:0,completed:false};

@@ -1,3 +1,4 @@
+import RoutineEditor from "./RoutineEditor";
 import { pick } from "../safety/words";
 import { makeRoutine, periods, steps } from "./dailyRoutineContent";
 import RecallManager from "../recall/Manager";
@@ -21,7 +22,7 @@ function Heading({ icon, title, help }) {
   </header>;
 }
 
-export default function MindActivityManager({ patientId, language }) {
+export default function MindActivityManager({ patientId, language, self = false }) {
   const resource = useMindResource(patientPath(patientId, "settings"));
   const [kind, setKind] = useState(mindTypes[0]);
   const t = key => getUIText(language, key);
@@ -33,7 +34,7 @@ export default function MindActivityManager({ patientId, language }) {
     memoryLane: pick(language,"Manage photographs and family stories.","ఫోటోలు, కథలను నిర్వహించండి.","तस्वीरें और कहानियाँ प्रबंधित करें।"),
     kitchen: pick(language,"Manage recipes and their preparation steps.","వంటకాలు, దశలను నిర్వహించండి.","व्यंजन और उनके चरण प्रबंधित करें।"),
     objects: pick(language,"Manage familiar objects and their uses.","వస్తువులు, వాటి ఉపయోగాలను నిర్వహించండి.","वस्तुएँ और उनके उपयोग प्रबंधित करें।"),
-    routineRecall: pick(language,"Review daily steps based on reminders and activity settings.","రోజువారీ దశలను చూడండి.","दैनिक चरण देखें।")
+    routineRecall: self ? pick(language,"Edit my daily steps and activity settings.","నా రోజువారీ దశలను మార్చండి.","अपने दैनिक चरण बदलें।") : pick(language,"Review daily steps based on reminders and activity settings.","రోజువారీ దశలను చూడండి.","दैनिक चरण देखें।")
   };
   return <section className="activity-admin">
     <nav aria-label={t("historyGames")}>
@@ -45,8 +46,9 @@ export default function MindActivityManager({ patientId, language }) {
     <Heading icon={icons[kind]} title={title(kind)} help={help[kind]}/>
     <div className="admin-bottom">
       {kind === "routineRecall" ?
+        self ? <RoutineEditor patientId={patientId} language={language} settings={resource}/> :
         <RoutineOverview patientId={patientId} language={language} settings={resource}/> :
-        ["kitchen","objects"].includes(kind)?<RecallManager key={patientId+kind} patientId={patientId} kind={kind} language={language} difficulty={current?.difficulty}/>:
+        ["kitchen","objects"].includes(kind)?<RecallManager self={self} key={patientId+kind} patientId={patientId} kind={kind} language={language} difficulty={current?.difficulty}/>:
         kind === "familyFamiliarity" ?
         <FamiliarPeopleManager patientId={patientId} language={language}/> :
         <section className="manage-columns">
@@ -148,7 +150,7 @@ function ContentManager({ kind, patientId, language }) {
     if (!window.confirm(t("confirmRemove"))) return;
     audio.stop();
     setPreview(null);
-    try { await mindFetch(itemPath(patientId, item._id), { method: "DELETE" }); resource.reload(); }
+    try { await mindFetch(itemPath(patientId, item._id) + "?manage=1", { method: "DELETE" }); resource.reload(); }
     catch (error) { setNotice(error.message); }
   };
   const music = kind === "music";
@@ -206,7 +208,7 @@ function RoutineOverview({patientId, language, settings}) {
       {periods.map((period, index) => (
         <article className="manage-box" key={index}>
           <h3>{localized(period, language)}</h3>
-          <ol>{makeRoutine(index, level, reminders.data.reminders).sequence.map(id =>
+          <ol>{makeRoutine(index, level, reminders.data.reminders, settings.data.settings?.routineSteps).sequence.map(id =>
             <li key={id}>{localized(steps[id], language)}</li>
           )}</ol>
         </article>

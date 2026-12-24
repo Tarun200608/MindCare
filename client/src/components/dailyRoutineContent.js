@@ -47,7 +47,7 @@ export function cue(id,kind){
 const short=[[0,1,3],[5,6,7],[8,9,10],[11,1,12]];
 const long=[[0,1,2,3,4],[5,6,9,7],[8,9,14,10],[11,2,1,12]];
 const patterns=[/wake|నిద్ర లేవ|जाग/,/brush|తోము|दाँत/,/wash face|ముఖం|चेहरा/,/breakfast|అల్పాహారం|नाश्ता/,/water plants|మొక్క|पौध/,/lunch|మధ్యాహ్న భోజనం|दोपहर का खाना/,/drink water|నీళ్లు తాగ|पानी पी/,/rest|విశ్రాంతి|आराम/,/tea\b|టీ తాగ|चाय/,/read|చదవ|पढ़/,/family|కుటుంబ|परिवार/,/dinner|రాత్రి భోజనం|रात का खाना/,/sleep|bedtime|నిద్రపో|सोने/,/comb|దువ్వ|कंघी/,/music|సంగీతం|संगीत/];
-export function makeRoutine(period,level,reminders=[]){
+export function makeRoutine(period,level,reminders=[],routineSteps){
   const base=(level===3?long:short)[period];
   const preferred=[];
   for(const r of reminders){
@@ -58,7 +58,9 @@ export function makeRoutine(period,level,reminders=[]){
     if(id>=0)preferred.push(id);
   }
   const order=[...new Set([...preferred,...base])].slice(0,base.length);
-  const sequence=[...new Set([...long[period],...order])].filter(id=>order.includes(id));
+  const custom=routineSteps?.[period];
+  const sequence=custom?.length===base.length ? [...custom]
+    : [...new Set([...long[period],...order])].filter(id=>order.includes(id));
   const shown=[...sequence];
   if(level>1){
     for(let i=shown.length-1;i>0;i--){

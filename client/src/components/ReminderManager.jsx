@@ -47,7 +47,7 @@ function ReminderManager({ pickerSlot, onBack, language = "en-IN" }) {
   return <PatientSchedule key={patient._id} {...{patient, patients, setSelected, pickerSlot, language}} />;
 }
 
-function PatientSchedule({patient, patients, setSelected, pickerSlot, language}) {
+export function PatientSchedule({patient, patients, setSelected, pickerSlot, language}) {
   const t = (key) => getUIText(language, key);
   const { _id: patientId, name: patientName } = patient;
   const [reminders, setReminders] = useState([]);
@@ -164,8 +164,8 @@ function PatientSchedule({patient, patients, setSelected, pickerSlot, language})
             </button>
           </div>
         </header>
-        <CaregiverPicker slot={pickerSlot} patient={patient} patients={patients} language={language}
-          disabled={recording || saving} onChange={setSelected}/>
+        {patients && <CaregiverPicker slot={pickerSlot} patient={patient} patients={patients} language={language}
+          disabled={recording || saving} onChange={setSelected}/>}
 
         {message && <div className="rm-notice reminder-notice-success" role="status">{message}</div>}
         {error && <div className="rm-notice reminder-notice-error" role="alert">{error}</div>}

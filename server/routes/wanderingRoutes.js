@@ -34,8 +34,8 @@ const loadUser = (id) => User.findById(id).select("_id role patientId");
 const updateSafeZone = async (req, res) => {
   try {
     const user = await loadUser(req.user.userId);
-    if (user?.role !== "caregiver" || !(await canAccessPatient(user, req.params.patientId))) {
-      return res.status(403).json({ success: false, message: "Only a connected caregiver can configure the safe zone" });
+    if (!user || !(await canAccessPatient(user, req.params.patientId))) {
+      return res.status(403).json({ success: false, message: "Not authorized to configure this safe zone" });
     }
     const { enabled, latitude, longitude, radiusMeters } = req.body || {};
     const settingsOnly = req.method === "PATCH";

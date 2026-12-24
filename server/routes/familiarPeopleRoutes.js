@@ -67,9 +67,6 @@ router.post("/", protect, receiveFiles, authorizePatient, async (req, res) => {
     if (!name || !photo) {
       return res.status(400).json({ success: false, message: "A name and photo are required" });
     }
-    if (req.user.role !== "caregiver") {
-      return res.status(403).json({ success: false, message: "Only connected caregivers can add familiar people" });
-    }
 
     const person = await FamiliarPerson.create({
       patientId: req.body.patientId,
@@ -89,9 +86,6 @@ router.post("/", protect, receiveFiles, authorizePatient, async (req, res) => {
 
 router.put("/:personId", protect, receiveFiles, authorizedPerson, async (req, res) => {
   try {
-    if (req.user.role !== "caregiver") {
-      return res.status(403).json({ success: false, message: "Only connected caregivers can edit familiar people" });
-    }
 
     const name = req.body.name?.trim();
     const photo = req.files?.photo?.[0];
@@ -121,9 +115,6 @@ router.put("/:personId", protect, receiveFiles, authorizedPerson, async (req, re
 });
 
 router.delete("/:personId", protect, authorizedPerson, async (req, res) => {
-  if (req.user.role !== "caregiver") {
-    return res.status(403).json({ success: false, message: "Only caregivers can remove familiar people" });
-  }
   req.familiarPerson.isActive = false;
   await req.familiarPerson.save();
   const { emitPatientEvent } = require("../sockets/socketServer");

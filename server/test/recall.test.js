@@ -56,7 +56,8 @@ test("isolated MongoDB content, permissions, media, sessions and plan",{skip:!pr
     method,headers:{Authorization:"Bearer "+jwt.sign({role,userId:role==="patient"?owner:caregiver},require("../config/jwtSecret")),
     ...(body instanceof FormData?{}:{"Content-Type":"application/json"})},body:body instanceof FormData?body:JSON.stringify(body)});
   assert.equal((await send("","caregiver","GET",undefined,other)).status,403);
-  assert.equal((await send("/objects0","patient","PATCH",{enabled:false})).status,403);
+  assert.equal((await send("/objects0","patient","PATCH",{enabled:false},other)).status,403);
+  assert.equal((await send("/objects0","patient","PATCH",{enabled:false})).status,204);
   assert.equal((await send("/objects0","caregiver","PATCH",{enabled:false})).status,204);
   const form=new FormData();
   form.append("details",JSON.stringify({name:topic,kind:"objects",picture:"picture01",category:0,purpose:topic}));

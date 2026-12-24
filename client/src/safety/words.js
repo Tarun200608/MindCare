@@ -10,7 +10,7 @@ emergency|Emergency help|అత్యవసర సహాయం|आपातक�
 help|Request help|సహాయం అడగండి|मदद माँगें
 noPhone|No number available. Try Messages or ask someone nearby for help.|నంబర్ లేదు. సందేశం పంపండి లేదా దగ్గరున్న వారిని సహాయం అడగండి.|नंबर नहीं है। संदेश भेजें या पास के किसी व्यक्ति से मदद माँगें।
 safe|Stay somewhere safe and call your caregiver.|సురక్షితమైన చోట ఉండి సంరక్షకుడికి కాల్ చేయండి.|सुरक्षित जगह पर रहें और देखभालकर्ता को कॉल करें।
-noHome|A caregiver needs to set your home location first.|సంరక్షకుడు ముందుగా ఇంటి స్థానాన్ని ఎంచుకోవాలి.|देखभालकर्ता को पहले घर का स्थान सेट करना होगा।
+noHome|Set your home location in Manage my care → Home & safety.|నా సంరక్షణలో మీ ఇంటి స్థానాన్ని ఎంచుకోండి.|मेरी देखभाल में अपने घर का स्थान चुनें।
 disabled|Please go with your caregiver.|దయచేసి మీ సంరక్షకుడితో వెళ్లండి.|कृपया अपने देखभालकर्ता के साथ जाएँ।
 accuracyHint|Location accuracy ±{m} m. MindCare needs 25 m or better. Enable precise location on your phone.|స్థానం ఖచ్చితత్వం ±{m} మీ. 25 మీ. లేదా అంతకంటే మెరుగైన ఖచ్చితత్వం అవసరం. ఫోన్‌లో ఖచ్చితమైన స్థానాన్ని ఆన్ చేయండి.|स्थान की सटीकता ±{m} मीटर है। 25 मीटर या बेहतर चाहिए। फ़ोन पर सटीक स्थान चालू करें।
 walkMaps|Walking directions in Google Maps|Google Mapsలో నడక దారి|Google Maps में पैदल रास्ता

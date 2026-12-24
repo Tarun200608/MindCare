@@ -41,10 +41,20 @@ router.get("/:patientId/settings", async (req, res) => {
   if (!patient) return res.sendStatus(404);
   res.json({ settings: patient.mindActivities, basketEnabled:patient.basket?.enabled!==false });
 });
-router.put("/:patientId/settings", caregiver, async (req, res) => {
+router.put("/:patientId/settings", async (req, res) => {
   const { difficulty, recognitionEnabled } = req.body || {};
   if (![1, 2, 3].includes(difficulty) || typeof recognitionEnabled !== "boolean") return res.sendStatus(400);
-  const patient = await Patient.findByIdAndUpdate(req.params.patientId, { $set: { mindActivities: { difficulty, recognitionEnabled } } }, { returnDocument: "after", runValidators: true });
+  const updates = { "mindActivities.difficulty": difficulty, "mindActivities.recognitionEnabled": recognitionEnabled };
+  const { routineSteps } = req.body;
+  if (routineSteps !== undefined) {
+    if (!Array.isArray(routineSteps) || routineSteps.length !== 4 ||
+        !routineSteps.every(row => Array.isArray(row) && [0,3,4,5].includes(row.length) &&
+          new Set(row).size === row.length && row.every(id => Number.isInteger(id) && id >= 0 && id < 15))) {
+      return res.status(400).json({ message: "Choose unique steps for each routine." });
+    }
+    updates["mindActivities.routineSteps"] = routineSteps;
+  }
+  const patient = await Patient.findByIdAndUpdate(req.params.patientId, { $set: updates }, { returnDocument: "after", runValidators: true });
   if (!patient) return res.sendStatus(404);
   res.json({ settings: patient.mindActivities });
 });
@@ -95,12 +105,12 @@ const saveContent = async (req, res) => {
     throw error;
   }
 };
-router.post("/:patientId/content", caregiver, receiveMedia, saveContent);
-router.put("/:patientId/content/:itemId", caregiver, receiveMedia, saveContent);
+router.post("/:patientId/content", receiveMedia, saveContent);
+router.put("/:patientId/content/:itemId", receiveMedia, saveContent);
 router.delete("/:patientId/content/:itemId", async (req, res) => {
   if (!validId(req.params.itemId)) return res.sendStatus(404);
   const query = filter(req);
-  const result = req.user.role === "patient"
+  const result = req.user.role === "patient" && req.query.manage !== "1"
     ? await Content.updateOne({ ...query, kind: "memory" }, { $set: { hidden: true } })
     : await Content.deleteOne({ _id: query._id, patientId: query.patientId });
   if (!(result.deletedCount || result.matchedCount)) return res.sendStatus(404);

@@ -52,7 +52,7 @@ const authorizePatient = async (req, res, next) => {
     const requestedPatientId =
       req.params.patientId || req.params.id || req.body?.patientId;
 
-    if (!requestedPatientId) {
+    if (typeof requestedPatientId !== "string" || !requestedPatientId) {
       return res.status(400).json({
         success: false,
         message: "Patient ID is required",

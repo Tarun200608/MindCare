@@ -1,0 +1,51 @@
+.workspace[data-role=patient] .self-entry {
+  display:flex;align-items:center;justify-content:center;gap:9px;grid-column:1/-1;
+  width:fit-content;max-width:100%;min-height:46px;margin:8px auto 14px;
+  padding:9px 18px;aspect-ratio:auto;border:1px solid #93cfc0;border-radius:14px;
+  font:inherit;font-size:18px;font-weight:650;color:#00554b;background:#e0f7ef;cursor:pointer
+}
+[data-mobile=home] .activity-greeting {display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;flex-wrap:wrap}
+.workspace[data-mobile=home] .activity-greeting .self-entry {font-size:14px;gap:4px;min-height:42px;padding:6px 10px;margin:0}
+[data-mobile=home] .self-entry svg {width:18px}
+.self-care {
+  --ink:#091b2b;--line:#ced9df;--mint:#def7ee;--green:#006d50;
+  margin:0 auto;max-width:1400px;padding:18px;container-type:inline-size;
+  color:var(--ink);font-size:17px;line-height:1.45;overflow-wrap:anywhere
+}
+.workspace-content:has(.self-care)>.activity-summary {display:none}
+.self-care>header {display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.self-care>header h1 {margin:0;font-size:clamp(25px,3vw,36px)}
+.self-care>nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0}
+.self-care>nav button,.routine-editor button {
+  display:flex;align-items:center;justify-content:center;gap:8px;background:white;
+  font:inherit;font-weight:600;color:#00554b;border:1px solid #badbd2;
+  padding:10px;border-radius:12px;min-height:48px;cursor:pointer
+}
+.self-care>nav button[aria-pressed=true],.routine-editor button.workspace-primary {background:#00554b;color:white}
+.self-care>nav svg {flex:none}
+.self-care :is(.schedule-page,.rm-manager-shell) {padding:0;min-height:auto;background:none}
+.self-care .rm-layout {padding:12px 0}
+.self-care .manage-title {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.self-care .manage-title h1 {font-size:24px}
+.self-care .schedule-actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.self-care .routine-editor fieldset {min-width:0;margin:0;padding:0;border:0}
+.self-care .routine-editor label {display:flex;gap:12px;margin:10px 0;align-items:center}
+.routine-editor select {font:inherit;background:white;border:1px solid #93cfc0;min-height:44px;border-radius:10px;padding:6px;min-width:0}
+.routine-editor article select {flex:1}
+.routine-editor button:disabled {opacity:.6}
+.routine-editor button.workspace-primary {margin-top:18px}
+.self-safety .safety-panel {background:white;border:1px solid #badbd2;padding:16px;border-radius:16px}
+.self-safety .safety-fields,.self-safety .safety-controls {display:flex;gap:12px;flex-wrap:wrap}
+.self-safety :is(input:not([type=checkbox]),button) {min-height:44px;max-width:100%;font:inherit;border:1px solid #badbd2;border-radius:10px;padding:8px}
+.self-safety button[type=submit] {background:#00554b;color:white}
+@container (max-width:760px) {
+  .self-care>nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .self-care>nav button {font-size:16px;padding:8px;flex-direction:column}
+  .self-care .rm-layout,.self-care .admin-routines {grid-template-columns:minmax(0,1fr)}
+  .self-care .activity-admin nav {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px) {
+  .self-care {padding:12px}
+  .self-care .activity-admin nav button {white-space:normal}
+  .self-care .safety-fields>* {min-width:0;width:100%}
+}

@@ -143,14 +143,14 @@ router.post("/login", async (req, res) => {
       },
     );
 
-    const patient = user.patientId ? await Patient.findById(user.patientId).select("patientCode profilePhotoUpdatedAt") : null;
+    const patient = user.role === "patient" && user.patientId ? await Patient.findById(user.patientId).select("name patientCode profilePhotoUpdatedAt") : null;
     res.json({
       success: true,
       message: "Login successful",
       token,
       user: {
         id: user._id,
-        name: user.name,
+        name: patient?.name || user.name,
         email: user.email,
         role: user.role,
         patientId: user.patientId,

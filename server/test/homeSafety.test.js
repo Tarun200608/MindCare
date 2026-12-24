@@ -158,5 +158,6 @@ test("HTTP role checks reject disconnected caregivers, cross-patient reads and c
   assert.equal((await send(s.patientId+"/action","POST")).status,403);
   role="patient";
   assert.equal((await send(new Types.ObjectId())).status,403);
-  assert.equal((await send(s.patientId+"/home","PUT")).status,403);
+  assert.equal((await send(new Types.ObjectId()+"/home","PUT")).status,403);
+  assert.equal((await send(s.patientId+"/home","PUT")).status,400);
 });

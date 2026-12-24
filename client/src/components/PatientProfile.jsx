@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import {pick} from "../safety/words";
 import { API_URL } from "../api";
 import { getUIText } from "../uiTranslations";
 import PatientAvatar from "./PatientAvatar";
 import { WorkspaceIcon } from "./WorkspaceShell";
 
-function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, language = "en-IN" }) {
+function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, onCaregiverPhoneUpdated, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const genderLabel = (value) => {
     const key = String(value || "").toLowerCase();
@@ -59,7 +60,7 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
       }
 
       setPatient(data.patient);
-      onCaregiverPhoneUpdated?.(data.patient.connectedCaregiverPhone || data.patient.caregiverPhone);
+      onCaregiverPhoneUpdated?.(data.patient.caregiverPhone || data.patient.connectedCaregiverPhone);
 
       setForm({
         name: data.patient.name || "",
@@ -130,6 +131,11 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
 
   const updateProfile = async (event) => {
     event.preventDefault();
+    const phone = form.caregiverPhone.replace(/[\s().-]/g, "");
+    if (phone && !/^\+?\d{7,15}$/.test(phone)) {
+      setError(pick(language, "Enter an emergency phone number with 7 to 15 digits.", "7 నుండి 15 అంకెల ఫోన్ నంబర్ ఇవ్వండి.", "7 से 15 अंकों का फ़ोन नंबर दर्ज करें।"));
+      return;
+    }
 
     setMessage("");
     setError("");
@@ -145,6 +151,7 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
           },
           body: JSON.stringify({
             ...form,
+            caregiverPhone: phone,
             age: Number(form.age),
           }),
         },
@@ -159,7 +166,8 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
       }
 
       setPatient((current) => ({ ...current, ...data.patient }));
-      onCaregiverPhoneUpdated?.(patient.connectedCaregiverPhone || data.patient.caregiverPhone);
+      onCaregiverPhoneUpdated?.(data.patient.caregiverPhone || patient.connectedCaregiverPhone);
+      onProfileSaved?.(data.patient.name);
       setEditing(false);
       setMessage(t("profileUpdatedSuccessfully"));
     } catch (err) {
@@ -198,6 +206,7 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
         <h1>{t("profile")}</h1>
         <button type="button" onClick={onBack}>← {t("back")}</button>
       </header>
+      {!editing && manageButton}
       <p className="patient-intro">{t("viewProfile")}</p>
 
       {message && (
@@ -268,7 +277,7 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
 
           <div className="profile-caregiver-card">
             <p className="eyebrow">
-              {t("caregiverInformation")}
+              {!patient.connectedCaregiverName && language==="en-IN" ? "Emergency contact" : t("caregiverInformation")}
             </p>
 
             <h2>{patient.connectedCaregiverName || patient.caregiverName || t("notProvided")}</h2>
@@ -280,6 +289,11 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
             </p>
           </div>
 
+          {patient.connectedCaregiverName && patient.caregiverPhone &&
+            <div className="profile-caregiver-card">
+              <h2>{patient.caregiverName || t("caregiverName")}</h2>
+              <p>{patient.caregiverPhone}</p>
+            </div>}
           <div className="profile-status-card">
             <div>
               <p className="eyebrow">{t("accountStatus")}</p>
@@ -360,7 +374,7 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
             </label>
 
             <label>
-              {t("caregiverName")}
+              {pick(language,"Emergency contact name","అత్యవసర పరిచయం పేరు","आपात संपर्क का नाम")}
               <input
                 name="caregiverName"
                 value={form.caregiverName}
@@ -369,7 +383,7 @@ function PatientProfile({ onBack, onPhotoUpdated, onCaregiverPhoneUpdated, langu
             </label>
 
             <label>
-              {t("caregiverPhone")}
+              {pick(language,"Emergency contact phone","అత్యవసర ఫోన్ నంబర్","आपात संपर्क का फ़ोन")}
               <input
                 name="caregiverPhone"
                 type="tel"

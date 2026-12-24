@@ -8,10 +8,11 @@ import Recall,{Tile,RecallState} from "./Recall";
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,"0")).join("");
 const part=()=>({name:["","",""],audio:["","",""],picture:"",key:uid()});
 const languages=["English","తెలుగు","हिन्दी"];
-export default function RecallManager({patientId,language,kind,difficulty}){
+export default function RecallManager({patientId,language,kind,difficulty,self=false}){
   const base=patientPath(patientId,"recall");
-  const resource=useMindResource(base);
+  const resource=useMindResource(base+"?manage=1");
   const {data}=resource;
+  const primary=language==="te-IN"?1:language==="hi-IN"?2:0;
   const kitchen=kind==="kitchen";
   const blank=()=>({...part(),id:uid(),kind,category:0,purpose:["","",""],steps:kitchen?[part(),part()]:[]});
   const [draft,setDraft]=useState(blank);
@@ -38,7 +39,11 @@ export default function RecallManager({patientId,language,kind,difficulty}){
   function save(e){
     e.preventDefault();
     const form=new FormData();
-    form.append("details",JSON.stringify(draft));
+    const fill = values => values.map(value=>value.trim() || values[primary]);
+    const details = self ? {...draft, name:fill(draft.name),
+      purpose: kitchen ? undefined : fill(draft.purpose),
+      steps:draft.steps.map(step=>({...step,name:fill(step.name)}))} : draft;
+    form.append("details",JSON.stringify(details));
     for(const p of [draft,...draft.steps]){
       for(const key of [p.picture,...p.audio])if(files.current.has(key))form.set(key,files.current.get(key));
     }
@@ -67,7 +72,7 @@ export default function RecallManager({patientId,language,kind,difficulty}){
       {index!=null&&<legend>{t("step")} {index+1}</legend>}
       {p.picture&&!files.current.has(p.picture)&&<Tile picture={p.picture} patient={patientId} id={draft.id} language={language} label={l(p.name)}/>}
       <label>{t("photo")}<input type="file" required={!p.picture} accept="image/png,image/jpeg,image/webp" onChange={e=>upload(e)}/></label>
-      {languages.map((lang,i)=><div key={lang}>
+      {languages.map((lang,i)=>self && i!==primary ? null : <div key={lang}>
         <label>{lang} · {t(index==null?"name":"step")}<input required maxLength={180} value={p.name[i]} onChange={e=>replace("name",i,e.target.value)}/></label>
         {kind==="objects"&&<label>{lang} · {t("purpose")}<input required maxLength={180} value={p.purpose[i]} onChange={e=>replace("purpose",i,e.target.value)}/></label>}
         <label>{lang} · {t("audio")} {p.audio[i]?"✓":""}<input type="file" accept="audio/*" onChange={e=>upload(e,i)}/></label>

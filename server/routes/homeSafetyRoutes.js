@@ -35,7 +35,7 @@ router.get("/:patientId",async(req,res)=>{
 });
 
 router.put("/:patientId/home",async(req,res)=>{
-  if(req.user.role!=="caregiver") return res.sendStatus(403);
+  if(!req.body) return bad(res);
   const b=req.body || {};
   if(!valid(b) || typeof b.independent!=="boolean" ||
      !["primary","backup"].every(k=>typeof b[k]==="string" && (!b[k] || /^\+?\d{7,15}$/.test(b[k]))) ||

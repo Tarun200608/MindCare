@@ -13,7 +13,6 @@ const voiceFormat = require("../services/voiceFormat");
 
 function parseReminder(req,res,next) {
   if (!req.is("multipart/form-data")) return next();
-  if (req.user.role!=="caregiver") return res.sendStatus(403);
   receiveVoice(req,res,error=>{
     if(error) return res.status(400).json({message:"Choose an audio file up to 5 MB."});
     try {
@@ -31,7 +30,7 @@ function reminderFields(req) {
   for(const key of ["title","description","type","scheduledTime","scheduledDate","recurrence","daysOfWeek","active"])
     if(Object.hasOwn(req.body,key)) fields[key]=req.body[key];
   if(req.file) Object.assign(fields,{hasVoice:true,voice:req.file.buffer,voiceType:voiceFormat(req.file.buffer)});
-  else if(req.user.role==="caregiver" && req.body.removeVoice===true)
+  else if(req.body.removeVoice===true)
     Object.assign(fields,{hasVoice:false,voice:null,voiceType:null});
   return fields;
 }
@@ -81,6 +80,7 @@ const authorizeReminderPatient = async (req, res, next) => {
       });
     }
 
+    if (!["patient","caregiver"].includes(user.role)) return res.sendStatus(403);
     // Patient can access only their own reminders.
     if (user.role === "patient") {
       if (

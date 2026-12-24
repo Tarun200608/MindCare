@@ -26,6 +26,7 @@ import { sendWanderingNotification, sendSafetyNotice } from "./emergencyNotifica
 import { getUIText, normalizeUILanguage } from "./uiTranslations";
 
 import Recall from "./recall/Recall";
+const SelfCare = lazy(() => import("./components/SelfCare"));
 const CaregiverDashboard = lazy(() => import("./components/CaregiverDashboard"));
 const DailyRoutineRecall = lazy(() => import("./components/DailyRoutineRecall"));
 import MindPictureActivity from "./components/MindPictureActivities";
@@ -250,7 +251,7 @@ function App() {
       if (!response.ok) return;
       const { patient } = await response.json();
       if (patient && !controller.signal.aborted) {
-        setEmergencyContact({ patientId: emergencyPatientId, phone: patient.connectedCaregiverPhone || patient.caregiverPhone });
+        setEmergencyContact({ patientId: emergencyPatientId, phone: patient.caregiverPhone || patient.connectedCaregiverPhone });
       }
     }).catch(() => {});
     const refresh = () => setContactRevision(value => value + 1);
@@ -330,14 +331,19 @@ function App() {
     navigatePatient();
     setGridOpen(true);
   };
+  const managing = mindActivity === "manage" || mindActivity === "manageReminders";
+  const manageLabel = pick(language,"Manage my care","నా సంరక్షణ","मेरी देखभाल");
+  const openManager = () => navigatePatient(undefined,"manage");
+  const manageButton = <button className="self-entry" onClick={openManager}><WorkspaceIcon name="pencil"/>{manageLabel}</button>;
   const patientItems = [
-    ["activities", "brain", "cognitiveActivities", inActivitiesView],
+    ["activities", "brain", "cognitiveActivities", inActivitiesView && !managing],
     ["reminders", "bell", "reminders", showPatientReminders, setShowPatientReminders],
     ["notes", "microphone", "voiceNotes", showVoiceNotes, setShowVoiceNotes],
     ["profile", "person", "profile", showProfile, setShowProfile],
   ].map(([id, icon, label, active, open]) => ({
     id, icon, label: id === "notes" ? pick(language,"Voice Notes","వాయిస్ నోట్స్","वॉइस नोट्स") : uiT(label), active, onSelect: id === "activities" ? openGrid : () => navigatePatient(open),
   }));
+  patientItems.splice(-1,0,{id:"manage",icon:"pencil",label:manageLabel,active:managing,onSelect:openManager});
   const navigateCaregiver = (section) => {
     setMessageContactId(null);
     setElderSearch("");
@@ -361,6 +367,7 @@ function App() {
   const summary = isPatient && <div className="activity-summary">
     <div className="activity-greeting">
       <h1>{uiT("patientGreeting").replace("{name}", user.name || uiT("greetingFallbackName"))}</h1>
+      {mobilePage === "home" && manageButton}
       <p>{showProfile || showPatientReminders || showVoiceNotes || showElderMessages || showElderConnect
         ? pick(language,"Welcome back!","మళ్లీ స్వాగతం!","फिर से स्वागत है!") : pick(language,"Choose an activity you enjoy.","మీకు నచ్చిన కార్యకలాపాన్ని ఎంచుకోండి.","अपनी पसंद की गतिविधि चुनें।")}</p>
     </div>
@@ -394,11 +401,11 @@ function App() {
         shortTitle: pick(language,"Emergency Call","అత్యవసర కాల్","आपातकालीन कॉल"),
         callLabel: uiT("emergencyCallHelp"),
         confirm: words(language)("confirmCall"),
-        setupLabel: uiT("emergencyAddCaregiverPhone"),
+        setupLabel: pick(language,"Add emergency contact","అత్యవసర పరిచయం","आपात संपर्क जोड़ें"),
         onSetup: () => navigatePatient(setShowProfile),
       } : null}
     >
-      {isPatient ? <PatientGuide showShortcuts={!showElderMessages && !mobilePage} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
+      {isPatient ? <PatientGuide showShortcuts={!showElderMessages && !mobilePage && !managing} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
         phone={emergencyContact?.patientId===user.patientId?emergencyContact.phone:null}
         onMessages={()=>navigatePatient(setShowElderMessages)}><Suspense fallback={<p role="status">{uiT("loading")}</p>}>{view}</Suspense></PatientGuide> : <>
         {safetyMessage && <div className="safety-toast" role="status">{safetyMessage}
@@ -440,7 +447,9 @@ function App() {
   }
   if (showPatientReminders && isPatient) {
     return workspace(
-      <PatientReminderList onBack={() => setShowPatientReminders(false)} language={language} />
+      <><button className="self-entry" onClick={()=>navigatePatient(undefined,"manageReminders")}>
+        <WorkspaceIcon name="pencil"/>{manageLabel} · {uiT("reminders")}</button>
+      <PatientReminderList onBack={() => setShowPatientReminders(false)} language={language} /></>
     );
   }
   if (showVoiceNotes && isPatient) {
@@ -458,7 +467,11 @@ function App() {
   }
   if (showProfile && isPatient) {
     return workspace(
-      <PatientProfile onBack={() => setShowProfile(false)} language={language} onCaregiverPhoneUpdated={(phone) => { contactRequest.current?.abort(); setEmergencyContact({ patientId: emergencyPatientId, phone }); }} onPhotoUpdated={(profilePhotoUpdatedAt) => {
+      <PatientProfile manageButton={manageButton} onBack={() => setShowProfile(false)} language={language} onProfileSaved={name=>{
+        const updated = {...user,name};
+        localStorage.setItem("mindset_ner_user", JSON.stringify(updated));
+        setUser(updated);
+      }} onCaregiverPhoneUpdated={(phone) => { contactRequest.current?.abort(); setEmergencyContact({ patientId: emergencyPatientId, phone }); }} onPhotoUpdated={(profilePhotoUpdatedAt) => {
         const updatedUser = { ...user, profilePhotoUpdatedAt };
         localStorage.setItem("mindset_ner_user", JSON.stringify(updatedUser));
         setUser(updatedUser);
@@ -466,6 +479,12 @@ function App() {
     );
   }
 
+  if (isPatient && managing) {
+    return workspace(<SelfCare patientId={user.patientId} language={language}
+      initial={mindActivity==="manageReminders" ? "reminders" : "activities"}
+      onBack={()=>navigatePatient(mindActivity==="manageReminders" ? setShowPatientReminders : undefined)}
+      onProfile={()=>navigatePatient(setShowProfile)}/>);
+  }
   if (mindActivity && isPatient) {
     const activityProps = { autoVoice, language, patientId: user.patientId, onBack: openGrid };
     if (["kitchen","objects"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
@@ -479,6 +498,7 @@ function App() {
   if (mobilePage === "home") return workspace(null);
   return workspace(
     <main className="patient-workspace-home">
+      {manageButton}
       <MindActivitiesDashboard patientId={user.patientId} language={language}
         enabled={autoVoice} onVoiceChange={changeAutoVoice} voiceBusy={voiceBusy}
         onSelect={(activity) => navigatePatient(undefined, activity)} />
