@@ -24,6 +24,7 @@
 }
 
 .workspace[data-role="caregiver"] > .workspace-content h1 {
+  --cg-heading-weight: 600;
   font-size: var(--cg-title) !important;
 }
 
