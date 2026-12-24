@@ -6,6 +6,7 @@ import App from './App.jsx'
 import './PatientMobile.css'
 import './Welcome.css'
 import './PatientActivities.css'
+import './PatientLauncher.css'
 import { API_URL } from './api'
 import { watchSession } from './watchSession'
 

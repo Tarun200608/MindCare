@@ -1,3 +1,4 @@
+import PatientLauncher from "./PatientLauncher";
 import { useState, useEffect, useRef } from "react";
 import PatientAvatar from "./PatientAvatar";
 
@@ -59,7 +60,7 @@ export function WorkspaceBrand() {
   return <span className="workspace-brand"><WorkspaceIcon name="brain" size={32} /> MindCare</span>;
 }
 
-export default function WorkspaceShell({ user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
+export default function WorkspaceShell({ mobilePage, homeLabel, onHome, user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const patient = user.role === "patient";
   const swipe = useRef(null);
@@ -108,11 +109,16 @@ export default function WorkspaceShell({ user, items, summary, languageControl, 
   }, [menuOpen,patient]);
   const phone = emergency?.phone?.replace(/[\s().-]/g, "") || "";
   const canDial = /^\+?\d+$/.test(phone);
+  const profile = items.find(item => item.id === "profile");
+  const home = {id:"home", icon:"home", label:homeLabel, active:!profile?.active, onSelect:onHome};
   const emergencyIcon = emergency && <><WorkspaceIcon name="phone" size={24} /><span><strong>{summary && canDial ? emergency.shortTitle : emergency.title}</strong><small hidden={Boolean(summary && canDial)}>{canDial ? emergency.callLabel : emergency.setupLabel}</small></span></>;
   return (
-    <div className="workspace" data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
+    <div className="workspace" data-mobile={mobilePage} data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
       onTouchCancel={() => { swipe.current = null; }}>
       <header className="workspace-header" inert={patient && menuOpen}>
+        {mobilePage === "grid" ? <button className="grid-back" onClick={onHome}>
+          <span aria-hidden="true">←</span> {items.find(item => item.id === "activities").label}
+        </button> : <>
         <button ref={trigger} className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={toggleMenu}><WorkspaceIcon name="menu" /></button>
         <WorkspaceBrand />
         {summary}
@@ -121,6 +127,7 @@ export default function WorkspaceShell({ user, items, summary, languageControl, 
           <PatientAvatar className="workspace-avatar" patientId={user.patientId} name={user.name} photoUpdatedAt={user.profilePhotoUpdatedAt} />
           <span className="workspace-account-name">{user.name}</span>
         </div>
+        </>}
       </header>
       {patient && menuOpen && <div className="patient-scrim" onClick={()=>setMenuOpen(false)} />}
       <aside className={`workspace-sidebar${menuOpen ? " is-open" : ""}`}>
@@ -144,9 +151,13 @@ export default function WorkspaceShell({ user, items, summary, languageControl, 
           <button className="workspace-logout" onClick={onLogout}><WorkspaceIcon name="exit" /> {logoutLabel}</button>
         </div>
       </aside>
-      <div className="workspace-content" inert={patient && menuOpen ? true : undefined}>{summary}{children}</div>
+      <div className="workspace-content" inert={patient && menuOpen ? true : undefined}>
+        {mobilePage !== "grid" && summary}
+        {children}
+        {mobilePage === "home" && <PatientLauncher items={items} emergency={emergency} phone={canDial ? phone : null}/>}
+      </div>
       {patient && <nav inert={menuOpen} className="patient-tabs" aria-label="Main">
-        {items.map(({id,icon,label,active,onSelect})=>
+        {[home, profile].map(({id,icon,label,active,onSelect})=>
           <button type="button" key={id} aria-current={active?"page":undefined} onClick={onSelect}>
             <WorkspaceIcon name={icon} size={26}/><span>{label}</span>
           </button>)}

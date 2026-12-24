@@ -1,0 +1,68 @@
+@media (max-width:1024px) {
+  .workspace[data-role=patient] {--tabs:calc(72px + env(safe-area-inset-bottom))}
+  .workspace .patient-tabs {
+    background:#00554b;border-radius:24px 24px 0 0;border:0;
+    padding:7px 5% calc(7px + env(safe-area-inset-bottom));justify-items:center
+  }
+  .workspace .patient-tabs button {
+    width:min(100%,120px);font-size:16px;font-weight:800;color:white
+  }
+  .workspace .patient-tabs svg {color:white}
+  .workspace .patient-tabs button[aria-current] {background:#33836f}
+  .patient-tabs button:first-child svg {fill:white}
+  .workspace[data-mobile] {background:#fdf9f2;--workspace-header-height:54px}
+  .workspace[data-mobile] .workspace-header {background:#00554b;padding:4px 6%;box-shadow:none}
+  .workspace[data-mobile=home] .workspace-header .workspace-brand {font-size:clamp(21px,6.3vw,30px)}
+  [data-mobile=home] .workspace-header :is(.workspace-menu,.workspace-avatar),
+  [data-mobile=home] .activity-summary :is(p,.workspace-date) {display:none}
+  [data-mobile=home] .workspace-account select {background:#fff7e8;color:#00554b;border-radius:24px;font-weight:bold}
+  [data-mobile=home] .workspace-content>.activity-summary {
+    background:#00554b;color:white;padding:0 6% 24px;gap:9px;
+    border-radius:0 0 50% 32% / 0 0 18% 22%;box-shadow:0 5px #afe6cc
+  }
+  [data-mobile=home] .activity-greeting h1 {color:white;font-size:clamp(28px,7.5vw,38px);margin:0}
+  [data-mobile=home] .activity-code {
+    background:#e2f8ec;color:#003832;border-radius:14px;width:100%;justify-content:space-between;
+    padding:5px 10px;gap:4px;font-size:14px;font-weight:700
+  }
+  [data-mobile=home] .activity-code strong {font-size:clamp(16px,5vw,25px)}
+  [data-mobile=home] .activity-code button {color:white;background:#00554b;padding:6px 10px}
+  [data-mobile=home] .activity-code button::before {
+    content:"";width:11px;height:12px;border:2px solid;border-radius:3px;box-shadow:-4px -4px 0 -2px #00554b,-4px -4px white
+  }
+  .patient-launcher {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 5px;
+    width:min(100%,max(355px,47svh),560px);margin:14px auto 0;padding:0 7px
+  }
+  .patient-launcher button {
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    background:#dcf8e9;border:none;color:#051e22;border-radius:50%;padding:9px;
+    font-family:inherit;font-weight:800;font-size:clamp(18px,min(5.8vw,2.75svh),29px);line-height:1.04;
+    letter-spacing:-.025em;overflow-wrap:anywhere;aspect-ratio:1;min-width:0;width:100%
+  }
+  .patient-launcher button:active {filter:brightness(.9)}
+  .launch-tile span {max-width:6.1em;text-wrap:balance}
+  .launch-tile svg {width:78%;margin-bottom:3px}
+  .patient-launcher button:nth-child(even) {background:#fef2dc}
+  .patient-launcher .launch-call {
+    grid-column:1/-1;justify-self:center;width:51%;aspect-ratio:1.1;border-radius:19px;
+    border:3px solid white;box-shadow:0 2px 9px #37241d40;color:white;
+    background:linear-gradient(#ef0017,#c3000b);font-size:clamp(23px,6.7vw,34px)
+  }
+  .launch-call svg {width:44%}
+  .grid-back {display:flex;align-items:center;gap:16px;background:none;border:none;color:white;font:inherit;font-weight:800;font-size:clamp(22px,7vw,32px)}
+  [data-mobile=grid] .patient-workspace-home {padding:10px 8px;--inset:9px}
+  [data-mobile=grid] #mind-dashboard-title,[data-mobile=grid] .activity-story p {display:none}
+  [data-mobile=grid] .mind-welcome {padding:0;margin-bottom:12px}
+  [data-mobile=grid] .activity-voice-setting {
+    display:flex;flex-direction:row-reverse;justify-content:space-between;background:none;
+    border:none;width:100%;padding:8px 16px;font-size:clamp(17px,5vw,24px)
+  }
+  [data-mobile=grid] .mind-card-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px;grid-auto-rows:auto}
+  [data-mobile=grid] .mind-activity-card[data-activity] {min-width:0;min-height:0;overflow:hidden}
+  [data-mobile=grid] .activity-art {aspect-ratio:2.05}
+  [data-mobile=grid] .activity-story h3 {font-size:clamp(18px,5.55vw,28px);margin:6px 10px 9px;overflow-wrap:anywhere}
+  [data-mobile=grid] .mind-dashboard [data-activity] .workspace-primary {
+    min-height:44px;font-size:clamp(18px,5vw,26px);margin-bottom:9px;padding:5px;background:#00554b
+  }
+}

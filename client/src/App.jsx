@@ -51,6 +51,7 @@ function App() {
   const [safetyMessage,setSafetyMessage]=useState("");
   const stopAllScreens = () => {
     setMindActivity(null);
+    setGridOpen(false);
     setCaregiverSection("progress");
     setShowReminders(false);
     setShowProfile(false);
@@ -61,6 +62,14 @@ function App() {
     setShowElderMessages(false);
   };
 
+  const [gridOpen, setGridOpen] = useState(false);
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width:1024px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width:1024px)");
+    const update = () => setMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [mindActivity, setMindActivity] = useState(null);
   const [caregiverSection, setCaregiverSection] = useState("progress");
   const [showReminders, setShowReminders] = useState(false);
@@ -292,6 +301,7 @@ function App() {
     setElderSearch("");
     setMessageContactId(null);
     setMindActivity(activity);
+    setGridOpen(false);
     for (const setter of [
       setShowPatientReminders, setShowVoiceNotes,
       setShowElderConnect, setShowElderMessages, setShowProfile,
@@ -313,13 +323,19 @@ function App() {
     if(event.kind==="wander") navigatePatient();
   }),[accountId,user?.role]);
   const inActivitiesView = !(showVoiceNotes || showPatientReminders || showElderConnect || showElderMessages || showProfile);
+  const mobilePage = mobile && isPatient && inActivitiesView && !mindActivity
+    ? (gridOpen ? "grid" : "home") : undefined;
+  const openGrid = () => {
+    navigatePatient();
+    setGridOpen(true);
+  };
   const patientItems = [
     ["activities", "brain", "cognitiveActivities", inActivitiesView],
     ["reminders", "bell", "reminders", showPatientReminders, setShowPatientReminders],
     ["notes", "microphone", "voiceNotes", showVoiceNotes, setShowVoiceNotes],
     ["profile", "person", "profile", showProfile, setShowProfile],
   ].map(([id, icon, label, active, open]) => ({
-    id, icon, label: id === "notes" ? pick(language,"Voice Notes","వాయిస్ నోట్స్","वॉइस नोट्स") : uiT(label), active, onSelect: () => navigatePatient(open),
+    id, icon, label: id === "notes" ? pick(language,"Voice Notes","వాయిస్ నోట్స్","वॉइस नोट्स") : uiT(label), active, onSelect: id === "activities" ? openGrid : () => navigatePatient(open),
   }));
   const navigateCaregiver = (section) => {
     setMessageContactId(null);
@@ -361,6 +377,9 @@ function App() {
       key={user.id || user._id || user.email}
       user={user}
       summary={summary}
+      mobilePage={mobilePage}
+      homeLabel={pick(language,"Home","హోమ్","होम")}
+      onHome={() => navigatePatient()}
       items={isCaregiver ? caregiverItems : patientItems}
       languageControl={<DashboardLanguageSelector language={language} onChange={changeLanguage} />}
       onLogout={handleLogout}
@@ -378,7 +397,7 @@ function App() {
         onSetup: () => navigatePatient(setShowProfile),
       } : null}
     >
-      {isPatient ? <PatientGuide showShortcuts={!showElderMessages} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
+      {isPatient ? <PatientGuide showShortcuts={!showElderMessages && !mobilePage} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
         phone={emergencyContact?.patientId===user.patientId?emergencyContact.phone:null}
         onMessages={()=>navigatePatient(setShowElderMessages)}><Suspense fallback={<p role="status">{uiT("loading")}</p>}>{view}</Suspense></PatientGuide> : <>
         {safetyMessage && <div className="safety-toast" role="status">{safetyMessage}
@@ -427,7 +446,7 @@ function App() {
     );
   }
   if (showVoiceNotes && isPatient) {
-    return workspace(<main className="patient-day notes-page">
+    return workspace(<main className="notes-page">
       <VoiceNotes onAudioBusy={setVoiceBusy} key={user.patientId} language={language}/>
     </main>);
   }
@@ -450,7 +469,7 @@ function App() {
   }
 
   if (mindActivity && isPatient) {
-    const activityProps = { autoVoice, language, patientId: user.patientId, onBack: () => navigatePatient() };
+    const activityProps = { autoVoice, language, patientId: user.patientId, onBack: openGrid };
     if (["kitchen","objects"].includes(mindActivity)) return workspace(<Recall key={mindActivity} activity={mindActivity} {...activityProps}/>);
     if (mindActivity === "memory") return workspace(<MemoryGame {...activityProps} />);
     if (mindActivity === "routineRecall") return workspace(<DailyRoutineRecall {...activityProps} />);
@@ -459,6 +478,7 @@ function App() {
     return workspace(<MindPictureActivity key={mindActivity} activity={mindActivity} {...activityProps} />);
   }
 
+  if (mobilePage === "home") return workspace(null);
   return workspace(
     <main className="patient-workspace-home">
       <MindActivitiesDashboard patientId={user.patientId} language={language}
