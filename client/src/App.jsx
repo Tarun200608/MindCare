@@ -18,7 +18,7 @@ import DashboardLanguageSelector from "./components/DashboardLanguageSelector";
 import "./App.css";
 import CaregiverRequests from "./components/CaregiverRequests";
 import PatientGuide from "./safety/PatientGuide";
-import { words } from "./safety/words";
+import { pick, words } from "./safety/words";
 import WorkspaceShell, { WorkspaceIcon } from "./components/WorkspaceShell";
 import "./Workspace.css";
 import "./CaregiverTypography.css";
@@ -56,6 +56,7 @@ function App() {
     setShowProfile(false);
     setShowConnectPatient(false);
     setShowPatientReminders(false);
+    setShowVoiceNotes(false);
     setShowElderConnect(false);
     setShowElderMessages(false);
   };
@@ -64,6 +65,7 @@ function App() {
   const [caregiverSection, setCaregiverSection] = useState("progress");
   const [showReminders, setShowReminders] = useState(false);
   const [showConnectPatient, setShowConnectPatient] = useState(false);
+  const [showVoiceNotes, setShowVoiceNotes] = useState(false);
   const [showPatientReminders, setShowPatientReminders] = useState(false);
   const [showElderConnect, setShowElderConnect] = useState(false);
   const [elderSearch, setElderSearch] = useState("");
@@ -291,7 +293,7 @@ function App() {
     setMessageContactId(null);
     setMindActivity(activity);
     for (const setter of [
-      setShowPatientReminders,
+      setShowPatientReminders, setShowVoiceNotes,
       setShowElderConnect, setShowElderMessages, setShowProfile,
     ]) setter(setter === open);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -311,14 +313,15 @@ function App() {
     if(event.kind==="wander") navigatePatient();
   }),[accountId,user?.role]);
   const showRoutineRecall = mindActivity === "routineRecall";
-  const inActivitiesView = !(showRoutineRecall || showPatientReminders || showElderConnect || showElderMessages || showProfile);
+  const inActivitiesView = !(showVoiceNotes || showRoutineRecall || showPatientReminders || showElderConnect || showElderMessages || showProfile);
   const patientItems = [
     ["activities", "brain", "cognitiveActivities", inActivitiesView],
     ["routine", "calendar", "dailyRoutineShort", showRoutineRecall],
     ["reminders", "bell", "reminders", showPatientReminders, setShowPatientReminders],
+    ["notes", "microphone", "voiceNotes", showVoiceNotes, setShowVoiceNotes],
     ["profile", "person", "profile", showProfile, setShowProfile],
   ].map(([id, icon, label, active, open]) => ({
-    id, icon, label: uiT(label), active, onSelect: () => navigatePatient(open, id === "routine" ? "routineRecall" : null),
+    id, icon, label: id === "notes" ? pick(language,"Voice Notes","వాయిస్ నోట్స్","वॉइस नोट्स") : uiT(label), active, onSelect: () => navigatePatient(open, id === "routine" ? "routineRecall" : null),
   }));
   const navigateCaregiver = (section) => {
     setMessageContactId(null);
@@ -340,10 +343,11 @@ function App() {
     id, icon, label: uiT(label), active: caregiverSection === id, onSelect: () => navigateCaregiver(id),
   }));
 
-  const workspace = (view) => (
+  const workspace = (view, summary) => (
     <WorkspaceShell
       key={user.id || user._id || user.email}
       user={user}
+      summary={summary}
       items={isCaregiver ? caregiverItems : patientItems}
       languageControl={<DashboardLanguageSelector language={language} onChange={changeLanguage} />}
       onLogout={handleLogout}
@@ -354,6 +358,7 @@ function App() {
         homeLabel:words(language)("takeHome"),
         onHome:()=>homeAction.current?.(),
         title: uiT("emergencyCallTitle"),
+        shortTitle: pick(language,"Emergency Call","అత్యవసర కాల్","आपातकालीन कॉल"),
         callLabel: uiT("emergencyCallHelp"),
         confirm: words(language)("confirmCall"),
         setupLabel: uiT("emergencyAddCaregiverPhone"),
@@ -408,6 +413,11 @@ function App() {
       <PatientReminderList onBack={() => setShowPatientReminders(false)} language={language} />
     );
   }
+  if (showVoiceNotes && isPatient) {
+    return workspace(<main className="patient-day notes-page">
+      <VoiceNotes onAudioBusy={setVoiceBusy} key={user.patientId} language={language}/>
+    </main>);
+  }
   if (showElderConnect && isPatient) {
     return workspace(null);
   }
@@ -437,32 +447,24 @@ function App() {
   }
 
   const today = new Intl.DateTimeFormat(language, { dateStyle: "full" }).format(new Date());
+  const summary = <div className="activity-summary">
+    <div className="activity-greeting">
+      <h1>{uiT("patientGreeting").replace("{name}", user.name || uiT("greetingFallbackName"))}</h1>
+      <p>{pick(language,"Choose an activity you enjoy.","మీకు నచ్చిన కార్యకలాపాన్ని ఎంచుకోండి.","अपनी पसंद की गतिविधि चुनें।")}</p>
+    </div>
+    <div className="activity-code">
+      <div><span>{uiT("patientCode")}</span><strong>{user.patientCode || uiT("patientCodeUnavailable")}</strong></div>
+      {user.patientCode && <button type="button" className="workspace-outline" onClick={copyPatientCode}>{uiT("copyPatientCode")}</button>}
+      {patientCodeCopyStatus && <small role="status">{uiT(patientCodeCopyStatus)}</small>}
+    </div>
+    <span className="workspace-date"><WorkspaceIcon name="calendar" size={19}/>{today}</span>
+  </div>;
   return workspace(
     <main className="patient-workspace-home">
-      <header className="patient-workspace-greeting">
-        <div>
-          <h1>{uiT("patientGreeting").replace("{name}", user.name || uiT("greetingFallbackName"))}</h1>
-          <p>{uiT("welcomeBackGoodDay")}</p>
-        </div>
-        <span className="workspace-date"><WorkspaceIcon name="calendar" size={19} />{today}</span>
-      </header>
-      <div className="workspace-home-tools">
-        <section className="patient-code-card">
-          <p className="patient-code-label">{uiT("patientCodeLabel")}</p>
-          <div className="patient-code-row">
-            <span className="patient-code-value">{user.patientCode || uiT("patientCodeUnavailable")}</span>
-            {user.patientCode && <button type="button" className="workspace-outline" onClick={copyPatientCode}>{uiT("copyPatientCode")}</button>}
-          </div>
-          <p className="patient-code-help" role="status">{uiT(patientCodeCopyStatus || "patientCodeHelp")}</p>
-        </section>
-      </div>
-      <div className="patient-day">
-        <VoiceNotes onAudioBusy={setVoiceBusy} key={user.patientId} language={language}/>
-      </div>
       <MindActivitiesDashboard patientId={user.patientId} language={language}
         enabled={autoVoice} onVoiceChange={changeAutoVoice} voiceBusy={voiceBusy}
         onSelect={(activity) => navigatePatient(undefined, activity)} />
-    </main>
+    </main>, summary
   );
 }
 

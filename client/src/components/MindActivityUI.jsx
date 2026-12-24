@@ -69,11 +69,13 @@ export function ActivityCard({ id, language, audio, start, disabledReason, recom
   </article>;
 }
 
-const voiceLabel = ["Automatic voice explanations", "స్వయంచాలక వాయిస్ వివరణలు", "अपने आप बोलकर समझाएँ"];
+const voiceLabel = ["Voice explanations", "స్వయంచాలక వాయిస్ వివరణలు", "अपने आप बोलकर समझाएँ"];
 
 function DashboardActivity({ id, language, start, disabledReason, explain, leave }) {
   const title = localized(activities[id], language);
-  const description = localized(activityExplanations[id], language);
+  const description = id === "familyFamiliarity" && language === "en-IN"
+    ? "Look at your loved ones and recognize familiar faces."
+    : localized(activityExplanations[id], language);
   const touch = useRef(false);
   return <article className="mind-activity-card" data-activity={id}
     onPointerDown={event => { touch.current = event.pointerType !== "mouse"; }}
@@ -130,8 +132,7 @@ export function MindActivitiesDashboard({ language, onSelect, patientId, voiceBu
   }
   return <section className="mind-dashboard" aria-labelledby="mind-dashboard-title">
     <div className="mind-welcome">
-      <WorkspaceIcon name="brain" size={54}/>
-      <div><p>{mindText("title", language)}</p><h2 id="mind-dashboard-title">{mindText("welcome", language)}</h2><p>{mindText("intro", language)}</p></div>
+      <h2 id="mind-dashboard-title">{getUIText(language,"cognitiveActivities")}</h2>
       <label className="activity-voice-setting">
         <input type="checkbox" role="switch" checked={enabled} onChange={event => {
           cancel();

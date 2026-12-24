@@ -59,7 +59,7 @@ export function WorkspaceBrand() {
   return <span className="workspace-brand"><WorkspaceIcon name="brain" size={32} /> MindCare</span>;
 }
 
-export default function WorkspaceShell({ user, items, languageControl, onLogout, logoutLabel, emergency, children }) {
+export default function WorkspaceShell({ user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const patient = user.role === "patient";
   const swipe = useRef(null);
@@ -108,13 +108,14 @@ export default function WorkspaceShell({ user, items, languageControl, onLogout,
   }, [menuOpen,patient]);
   const phone = emergency?.phone?.replace(/[\s().-]/g, "") || "";
   const canDial = /^\+?\d+$/.test(phone);
-  const emergencyIcon = emergency && <><WorkspaceIcon name="phone" size={24} /><span><strong>{emergency.title}</strong><small>{canDial ? emergency.callLabel : emergency.setupLabel}</small></span></>;
+  const emergencyIcon = emergency && <><WorkspaceIcon name="phone" size={24} /><span><strong>{summary && canDial ? emergency.shortTitle : emergency.title}</strong><small hidden={Boolean(summary && canDial)}>{canDial ? emergency.callLabel : emergency.setupLabel}</small></span></>;
   return (
-    <div className="workspace" data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
+    <div className="workspace" data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
       onTouchCancel={() => { swipe.current = null; }}>
       <header className="workspace-header" inert={patient && menuOpen}>
         <button ref={trigger} className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={toggleMenu}><WorkspaceIcon name="menu" /></button>
         <WorkspaceBrand />
+        {summary}
         <div className="workspace-account">
           {languageControl}
           <PatientAvatar className="workspace-avatar" patientId={user.patientId} name={user.name} photoUpdatedAt={user.profilePhotoUpdatedAt} />
@@ -143,7 +144,7 @@ export default function WorkspaceShell({ user, items, languageControl, onLogout,
           <button className="workspace-logout" onClick={onLogout}><WorkspaceIcon name="exit" /> {logoutLabel}</button>
         </div>
       </aside>
-      <div className="workspace-content" inert={patient && menuOpen ? true : undefined}>{children}</div>
+      <div className="workspace-content" inert={patient && menuOpen ? true : undefined}>{summary}{children}</div>
       {patient && <nav inert={menuOpen} className="patient-tabs" aria-label="Main">
         {items.map(({id,icon,label,active,onSelect})=>
           <button type="button" key={id} aria-current={active?"page":undefined} onClick={onSelect}>
