@@ -61,13 +61,27 @@ The application does not treat reminder acknowledgement as proof that medication
 
 ## Product visuals
 
-These are real assets shipped in the repository. The repository currently does not contain a separate set of exported UI screenshots.
+These screenshots are included in [docs/images](docs/images) and show the main evaluation paths on both sides of the platform.
 
-| MindCare identity | Recall activity artwork | Memory activity artwork |
-| --- | --- | --- |
-| <img src="client/public/mindcare-home.svg" alt="MindCare home logo" width="180"> | <img src="client/public/recall/produce.png" alt="Produce sorting activity artwork" width="260"> | <img src="client/public/recall/covers.png" alt="Memory Lane activity artwork" width="260"> |
+### Patient home
 
-More shipped activity media is available under [client/public/recall](client/public/recall), including artwork and Telugu guidance audio.
+<p align="center">
+  <img src="docs/images/patient-home.jpg" alt="MindCare patient home screen" width="360">
+</p>
+
+### Patient Mind Activities
+
+<p align="center">
+  <img src="docs/images/patient-mind-activities.jpg" alt="MindCare patient Mind Activities screen" width="360">
+</p>
+
+### Caregiver dashboard
+
+<p align="center">
+  <img src="docs/images/caregiver-dashboard.png" alt="MindCare caregiver dashboard" width="900">
+</p>
+
+Additional activity artwork and Telugu guidance audio remain available under [client/public/recall](client/public/recall).
 
 ## User flow
 
