@@ -62,7 +62,7 @@ function PatientReminders({ language = "en-IN" }) {
     }
     try {
       const response = await fetch(
-        `${API_URL}/api/reminders/${patientId}`,
+        `${API_URL}/api/reminders/${patientId}?medication=1`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -248,7 +248,7 @@ function PatientReminders({ language = "en-IN" }) {
     }
 
     const text =
-      `${getReminderLabel(reminder.type)} reminder. ` +
+      (reminder.type==="medicine" ? t("medicine")+". " : `${getReminderLabel(reminder.type)} reminder. `) +
       `${reminder.title}. ` +
       `${reminder.description || ""}`;
 
@@ -257,7 +257,7 @@ function PatientReminders({ language = "en-IN" }) {
         await TextToSpeech.stop();
         await TextToSpeech.speak({
           text,
-          lang: "en-IN",
+          lang: reminder.type==="medicine" ? language : "en-IN",
           rate: 0.85,
           pitch: 1,
           volume: 1,
@@ -283,7 +283,7 @@ function PatientReminders({ language = "en-IN" }) {
 
     const speech = new SpeechSynthesisUtterance(text);
 
-    speech.lang = "en-US";
+    speech.lang = reminder.type==="medicine" ? language : "en-US";
     speech.rate = 0.85;
     speech.pitch = 1;
     speech.volume = 1;
@@ -352,7 +352,8 @@ function PatientReminders({ language = "en-IN" }) {
         const reminderKey = getReminderKey(reminder, now);
 
         // Already completed/acknowledged.
-        if (completedRemindersRef.current.has(reminderKey)) {
+        if (reminder.medicationRecords?.some(row=>row.day===localDay(now) && row.time===reminder.scheduledTime && row.status==="completed") ||
+            completedRemindersRef.current.has(reminderKey)) {
           return false;
         }
 
@@ -569,6 +570,10 @@ function PatientReminders({ language = "en-IN" }) {
             <p className="eyebrow">{t("reminder")}</p>
 
             <h2>{activeReminder.title}</h2>
+            {activeReminder.type==="medicine" && <small>{pick(language,
+              "This records the reminder only. It does not confirm medicine was taken.",
+              "ఇది రిమైండర్ రికార్డు మాత్రమే. మందు తీసుకున్నట్లు నిర్ధారణ కాదు.",
+              "यह केवल रिमाइंडर का रिकॉर्ड है। यह दवा लेने की पुष्टि नहीं है।")}</small>}
             {saveError && <p role="alert">Could not save. Please try again.</p>}
               <ReminderImage item={activeReminder} language={language}/>
 
@@ -605,6 +610,7 @@ function PatientReminders({ language = "en-IN" }) {
                 try {
                   await completeReminder(reminder,activeDay.current,reminderKey);
                   completedRemindersRef.current.add(reminderKey);
+                  window.dispatchEvent(new CustomEvent("mindcare:completion",{detail:{reminderKey}}));
                 } catch {
                   setSaveError(true);
                   return;
@@ -632,7 +638,7 @@ function PatientReminders({ language = "en-IN" }) {
 
               }}
             >
-              ✓ {t("gotIt")}
+              ✓ {activeReminder.type==="medicine" ? pick(language,"Mark reminder complete","రిమైండర్ పూర్తయింది","रिमाइंडर पूरा दर्ज करें") : t("gotIt")}
             </button>
           </div>
         </div>

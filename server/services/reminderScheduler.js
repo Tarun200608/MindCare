@@ -48,7 +48,46 @@ const getScheduledDate = (reminder, now) => {
   return null;
 };
 
+// Medication alarms use local calendar days. Resolve them in the configured
+// zone so a UTC server and an offline phone identify the same occurrence.
+function zonedDay(date, timeZone) {
+  return new Intl.DateTimeFormat("sv-SE",{timeZone}).format(date);
+}
+
+function medicationInstant(day, time, timeZone) {
+  const target = Date.parse(day+"T"+time+":00Z");
+  if (!Number.isFinite(target)) return null;
+  const format = new Intl.DateTimeFormat("sv-SE",{
+    timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  });
+  let at=target;
+  for(let i=0;i<3;i++) {
+    const parts=Object.fromEntries(format.formatToParts(at).map(({type,value})=>[type,value]));
+    const wall=Date.UTC(+parts.year,parts.month-1,+parts.day,+parts.hour,+parts.minute);
+    if(wall===target) return new Date(at);
+    at+=target-wall;
+  }
+  return null; // Nonexistent local time on a daylight saving transition.
+}
+
+function medicationDue(reminder, now) {
+  const {scheduledTime, timeZone, recurrence, scheduledDate, daysOfWeek}=reminder;
+  if(recurrence==="once") return scheduledDate ?
+    medicationInstant(new Date(scheduledDate).toISOString().slice(0,10),scheduledTime,timeZone) : null;
+  const today=zonedDay(now,timeZone);
+  const scheduled=day=>recurrence==="weekly" && !daysOfWeek.includes(new Date(day).getUTCDay())
+    ? null : medicationInstant(day,scheduledTime,timeZone);
+  const current=scheduled(today);
+  if(!current || current>now) {
+    const yesterday=new Date(Date.parse(today)-86400000).toISOString().slice(0,10);
+    const previous=scheduled(yesterday);
+    if(previous && now-previous<=3600000) return previous;
+  }
+  return current;
+}
+
 function dueOccurrence(reminder, now) {
+  if (reminder.caregiverConfigured && reminder.timeZone) return medicationDue(reminder,now);
   if (!reminder.scheduledTime) return null;
   const today = getScheduledDate(reminder, now);
   // A late-night reminder can finish its response window after midnight.
@@ -104,7 +143,7 @@ const startReminderScheduler = (io) => {
 };
 
 module.exports = {
-  dueOccurrence,
+  dueOccurrence, medicationInstant, zonedDay,
   startReminderScheduler,
   checkMissedReminders,
 };

@@ -49,7 +49,7 @@ export default function ReminderImage({item, value, onChange, language, disabled
     {error && <p role="alert">{l("Choose a supported image up to 5 MB.","5 MB లోపు సరైన చిత్రం ఎంచుకోండి.","5 MB तक का मान्य चित्र चुनें।")}</p>}
     {current?.url && <img src={current.url} alt={item?.title || l("Reminder image","రిమైండర్ చిత్రం","रिमाइंडर चित्र")}
       onError={()=>setPreview({source,failed:true})}
-      style={{display:"block",width:"100%",height:"auto",maxHeight:"min(22vh,180px)",objectFit:"contain",marginBlock:8}}/>}
+      style={{display:"block",width:"100%",height:"auto",maxHeight:item?.type==="medicine" && !onChange ? "min(32vh,300px)" : "min(22vh,180px)",objectFit:"contain",marginBlock:8}}/>}
     {current?.failed && <small>{l("Image unavailable","చిత్రం అందుబాటులో లేదు","चित्र उपलब्ध नहीं है")}</small>}
     {source && onChange && <button type="button" disabled={disabled} onClick={()=>{setError(false);onChange(null);}}>
       {l("Remove image","చిత్రం తొలగించండి","चित्र हटाएं")}

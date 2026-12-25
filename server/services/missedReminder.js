@@ -52,7 +52,8 @@ async function recordMissed(reminder, scheduledFor, now, notify = emailMissedRem
   try {
     // The unique occurrence index decides which concurrent writer sends the alert.
     log = await ReminderLog.create({
-      ...key, patientId: reminder.patientId, reminderTitle: reminder.title,
+      ...key, timeZone:reminder.timeZone, reminderType: reminder.type, caregiverConfigured: !!reminder.caregiverConfigured,
+      patientId: reminder.patientId, reminderTitle: reminder.title,
       scheduledTime: reminder.scheduledTime, status: "missed", completedAt: null,
     });
   } catch (error) {

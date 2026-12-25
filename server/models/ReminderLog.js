@@ -15,6 +15,9 @@ const reminderLogSchema = new mongoose.Schema(
     },
 
     // Preserve what was scheduled even if the reminder is edited later.
+    reminderType: String,
+    timeZone: String,
+    caregiverConfigured: Boolean,
     reminderTitle: {
       type: String,
       default: "",

@@ -1,3 +1,4 @@
+import {MedicationAssistant, RecordedVoice} from "./Medication";
 import PatientBack from "./PatientBack";
 import {cachedSchedule} from "../offlinePatient";
 import ReminderImage from "./ReminderImage";
@@ -10,6 +11,7 @@ import { getUIText } from "../uiTranslations";
 function PatientReminderList({ onBack, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const [reminders, setReminders] = useState([]);
+  const [cached,setCached] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -31,10 +33,10 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
 
       if (!navigator.onLine) {
         const saved = await cachedSchedule();
-        if (saved) { setReminders(saved); return; }
+        if (saved) { setCached(true); setReminders(saved); return; }
       }
       const response = await fetch(
-        `${API_URL}/api/reminders/${patientId}`,
+        `${API_URL}/api/reminders/${patientId}?medication=1`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -48,9 +50,11 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
         throw new Error(data.message || t("failedToLoadReminders"));
       }
 
+      setCached(false);
       setReminders(data.reminders || []);
     } catch (err) {
       const saved = await cachedSchedule().catch(()=>null);
+      setCached(true);
       if (saved) setReminders(saved);
       else setError(t("unableToLoadReminders"));
     } finally {
@@ -87,6 +91,7 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
       }
     };
 
+    window.addEventListener("online", handleFocus);
     window.addEventListener("focus", handleFocus);
     window.addEventListener(
       "mindset-ner:reminders-refreshed",
@@ -94,6 +99,7 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
     );
 
     return () => {
+      window.removeEventListener("online", handleFocus);
       window.removeEventListener("focus", handleFocus);
       window.removeEventListener(
         "mindset-ner:reminders-refreshed",
@@ -167,6 +173,7 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
       </header>
       <p className="patient-intro">{t("reminderPageDescription")}</p>
 
+      <MedicationAssistant key={patientId} items={activeReminders} language={language} cached={cached}/>
       <PersonalReminder patientId={patientId} language={language} t={t} getLabel={getLabel}/>
       {error && (
         <div className="reminder-error">
@@ -206,6 +213,7 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
                 <p>{reminder.description}</p>
               )}
 
+              {reminder.type==="medicine" && reminder.hasVoice && <RecordedVoice key={reminder.updatedAt} item={reminder} language={language}/>}
               <div className="patient-reminder-list-details">
                 <span>🕐 {reminder.scheduledTime}</span>
 

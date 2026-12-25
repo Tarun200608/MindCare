@@ -49,6 +49,7 @@ const authorizePatient = async (req, res, next) => {
       return res.status(403).json({ success: false, message: "You are not authorized to access this patient" });
     }
 
+    req.authorizedRole = user.role;
     const requestedPatientId =
       req.params.patientId || req.params.id || req.body?.patientId;
 

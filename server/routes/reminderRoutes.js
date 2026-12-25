@@ -1,5 +1,5 @@
 const { recordMissed } = require("../services/missedReminder");
-const { dueOccurrence } = require("../services/reminderScheduler");
+const { dueOccurrence, medicationInstant, zonedDay } = require("../services/reminderScheduler");
 const express = require("express");
 const Reminder = require("../models/Reminder");
 const ReminderLog = require("../models/ReminderLog");
@@ -51,6 +51,21 @@ function reminderFields(req) {
   if(voice) Object.assign(fields,{hasVoice:true,voice,voiceType:voiceFormat(voice)});
   else if(req.body.removeVoice===true)
     Object.assign(fields,{hasVoice:false,voice:null,voiceType:null});
+  // Only a verified caregiver submitting the actual medicine details can confirm a schedule.
+  fields.caregiverConfigured = req.authorizedRole === "caregiver" &&
+    fields.type === "medicine" && typeof fields.title === "string" && !!fields.title.trim() &&
+    typeof fields.description === "string" && !!fields.description.trim() &&
+    /^([01]\d|2[0-3]):[0-5]\d$/.test(fields.scheduledTime) &&
+    (fields.recurrence === "daily" ||
+      (fields.recurrence === "once" && !!fields.scheduledDate) ||
+      (fields.recurrence === "weekly" && Array.isArray(fields.daysOfWeek) &&
+        fields.daysOfWeek.length > 0 && fields.daysOfWeek.every(d => Number.isInteger(d) && d >= 0 && d <= 6)));
+  fields.timeZone = null;
+  if (fields.caregiverConfigured && typeof req.body.timeZone==="string") {
+    try {
+      fields.timeZone=new Intl.DateTimeFormat("en",{timeZone:req.body.timeZone}).resolvedOptions().timeZone;
+    } catch { fields.caregiverConfigured=false; }
+  }
   return fields;
 }
 
@@ -131,6 +146,7 @@ const authorizeReminderPatient = async (req, res, next) => {
       }
     }
 
+    req.authorizedRole = user.role;
     req.reminder = reminder;
     next();
   } catch (error) {
@@ -159,6 +175,30 @@ router.get("/:id/voice",protect,authorizeReminderPatient,async(req,res)=>{
 });
 
 // Get all reminders for a patient
+// Two calendar weeks, independent of the general 30-entry history limit.
+function attachHistory(reminders, {records}) {
+  return reminders.map(r => r.caregiverConfigured ? {
+    ...r.toObject(), medicationRecords:records.filter(log=>log.id===String(r._id))
+  } : r);
+}
+
+async function medicationHistory(patientId, now = new Date()) {
+  const start = new Date(now);
+  start.setHours(0,0,0,0);
+  start.setDate(start.getDate()-15); // Include edge dates across UTC offsets.
+  const logs = await ReminderLog.find({
+    patientId, reminderType:"medicine", caregiverConfigured:true,
+    scheduledFor:{$gte:start, $lte:now}
+  }).select("reminderId reminderTitle scheduledTime scheduledFor status timeZone").sort({scheduledFor:-1}).lean();
+  const day = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"),
+    String(date.getDate()).padStart(2,"0")].join("-");
+  const zone=logs[0]?.timeZone;
+  return {today:zone?zonedDay(now,zone):day(now), records:logs.map(log=>({
+    id:String(log.reminderId), title:log.reminderTitle, time:log.scheduledTime,
+    day:log.timeZone?zonedDay(log.scheduledFor,log.timeZone):day(log.scheduledFor), status:log.status
+  }))};
+}
+
 router.get("/:patientId", protect, authorizePatient, async (req, res) => {
   try {
     const reminders = await Reminder.find({
@@ -172,7 +212,9 @@ router.get("/:patientId", protect, authorizePatient, async (req, res) => {
     res.json({
       success: true,
       count: reminders.length,
-      reminders,
+      reminders: req.query.medication === "1" && reminders.some(r=>r.caregiverConfigured)
+        ? attachHistory(reminders, await medicationHistory(req.params.patientId))
+        : reminders,
     });
   } catch (error) {
     res.status(500).json({
@@ -269,6 +311,14 @@ router.post(
         if (reminder.recurrence==="once" && Math.abs(scheduledFor-day)>36*3600000)
           return res.status(400).json({message:"Invalid reminder occurrence"});
       }
+      if (reminder.caregiverConfigured && reminder.timeZone) {
+        const date=req.body?.occurrence || zonedDay(completedAt,reminder.timeZone);
+        scheduledFor=medicationInstant(date,scheduledTime,reminder.timeZone);
+        if (!scheduledFor || (reminder.recurrence==="once" &&
+            date!==reminder.scheduledDate.toISOString().slice(0,10))) {
+          return res.status(400).json({message:"Invalid medication occurrence"});
+        }
+      }
       const log = await ReminderLog.findOneAndUpdate(
         {
           reminderId: reminder._id,
@@ -278,6 +328,9 @@ router.post(
         {
           reminderId: reminder._id,
           patientId: reminder.patientId,
+          timeZone: reminder.timeZone,
+          reminderType: reminder.type,
+          caregiverConfigured: !!reminder.caregiverConfigured,
           reminderTitle: reminder.title,
           scheduledTime,
           scheduledFor,
@@ -477,6 +530,8 @@ router.get(
 
       res.json({
         success: true,
+        ...(req.query.medication === "1" && req.authorizedRole === "caregiver" &&
+          {medication:await medicationHistory(patientId, now)}),
         ...(history && { history: { completed: history[0], missed: history[1] } }),
         adherence: {
           total,

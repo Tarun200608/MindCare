@@ -63,6 +63,8 @@ const reminderSchema = new mongoose.Schema(
     hasVoice: { type: Boolean, default: false },
     voice: { type: Buffer, select: false },
     voiceType: { type: String, select: false },
+    timeZone: String,
+    caregiverConfigured: { type: Boolean, default: false },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

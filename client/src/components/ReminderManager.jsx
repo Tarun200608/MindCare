@@ -1,3 +1,4 @@
+import {MedicationTrend} from "./Medication";
 import ReminderImage from "./ReminderImage";
 import {pick} from "../safety/words";
 import ReminderVoice from "./ReminderVoice";
@@ -16,6 +17,7 @@ import { socket } from "../socket";
 import { getUIText } from "../uiTranslations";
 
 const initialForm = {
+  daysOfWeek: [],
   type: "medicine", title: "", description: "", scheduledDate: "", scheduledTime: "", recurrence: "once",
 };
 
@@ -57,6 +59,8 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
   const [error, setError] = useState("");
   const [editingReminder, setEditingReminder] = useState(null);
   const [form, setForm] = useState(initialForm);
+  const medication = Boolean(patients) && form.type === "medicine";
+  const l = (...labels) => pick(language,...labels);
   const [filter, setFilter] = useState("");
   const [image,setImage]=useState(undefined);
   const [voice,setVoice]=useState(undefined);
@@ -102,11 +106,19 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
   const submitReminder = async (event) => {
     event.preventDefault(); setMessage(""); setError("");
     if(recording || saving)return;
+    if (medication && (!form.title.trim() || !form.description.trim() ||
+      (form.recurrence==="once" && !form.scheduledDate) ||
+      (form.recurrence==="weekly" && !form.daysOfWeek.length))) {
+      setError(l("Enter the medicine name, prescribed instructions and schedule.",
+        "మందు పేరు, సూచించిన మోతాదు, షెడ్యూల్ నమోదు చేయండి.",
+        "दवा का नाम, निर्धारित निर्देश और समय भरें।"));
+      return;
+    }
     if (!form.title || !/^\d{2}:\d{2}$/.test(form.scheduledTime)) { setError(t("titleAndCompleteTimeRequired")); return; }
     try {
       setSaving(true);
       const isEditing = Boolean(editingReminder);
-      const details=JSON.stringify({patientId,...form,scheduledDate:form.scheduledDate||null,removeImage:image===null,removeVoice:voice===null});
+      const details=JSON.stringify({patientId,...form,timeZone:editingReminder?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone,daysOfWeek:form.recurrence==="weekly"?form.daysOfWeek:[],scheduledDate:medication && form.recurrence!=="once"?null:form.scheduledDate||null,removeImage:image===null,removeVoice:voice===null});
       const headers={Authorization:"Bearer "+token};
       let body=details;
       if(voice || image){
@@ -141,7 +153,7 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
     formRef.current?.elements.namedItem("title")?.focus({preventScroll:true});
     setImage(undefined);setVoice(undefined);setRecording(false);
     setEditingReminder(reminder);
-    setForm({ type: reminder.type, title: reminder.title, description: reminder.description || "", scheduledDate: reminder.scheduledDate ? new Date(reminder.scheduledDate).toISOString().split("T")[0] : "", scheduledTime: reminder.scheduledTime || "", recurrence: reminder.recurrence || "once" });
+    setForm({ daysOfWeek: reminder.daysOfWeek || [], type: reminder.type, title: reminder.title, description: reminder.description || "", scheduledDate: reminder.scheduledDate ? new Date(reminder.scheduledDate).toISOString().split("T")[0] : "", scheduledTime: reminder.scheduledTime || "", recurrence: reminder.recurrence || "once" });
     setMessage(""); setError("");
   };
   const cancelEditing = () => { setImage(undefined);setVoice(undefined);setRecording(false); setEditingReminder(null); setForm(initialForm); };
@@ -180,13 +192,22 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
             </div>
             <form ref={formRef} onSubmit={submitReminder}>
               <label>{t("reminderType")}<select name="type" value={form.type} onChange={handleChange}>{Object.entries(types).map(([type,key]) => <option key={type} value={type}>{getIcon(type)}  {t(key)}</option>)}</select></label>
-              <label>{t("title")}<input name="title" value={form.title} onChange={handleChange} placeholder={t("exampleMorningMedicine")} /></label>
-              <label><span>{t("description")} <small>({t("optional")})</small></span><textarea name="description" value={form.description} onChange={handleChange} placeholder={t("addSimpleInstructions")} /></label>
-              <div className="rm-form-row">
-                <label><span className="rm-field-label">{t("date")} <span className="rm-optional">{t("optional")}</span></span><input type="date" name="scheduledDate" value={form.scheduledDate} onChange={handleChange} /></label>
+              <label>{medication ? l("Medicine name","మందు పేరు","दवा का नाम") : t("title")}<input required={medication} name="title" value={form.title} onChange={handleChange} placeholder={medication ? "" : t("exampleMorningMedicine")} /></label>
+              <label><span>{medication ? l("Prescribed dosage instructions","సూచించిన మోతాదు వివరాలు","निर्धारित खुराक के निर्देश") : <>{t("description")} <small>({t("optional")})</small></>}</span><textarea required={medication} name="description" value={form.description} onChange={handleChange} placeholder={t("addSimpleInstructions")} /></label>
+              <div className="rm-form-row" style={medication && form.recurrence!=="once" ? {gridTemplateColumns:"1fr"} : undefined}>
+              {(!medication || form.recurrence==="once") && <label><span className="rm-field-label">{t("date")} {!medication && <span className="rm-optional">({t("optional")})</span>}</span><input required={medication} type="date" name="scheduledDate" value={form.scheduledDate} onChange={handleChange} /></label>}
                 <label><span className="rm-field-label">{t("time")}</span><span className="rm-time-picker"><select aria-label={t("hour")} value={form.scheduledTime.split(":")[0] || ""} onChange={(event) => setTimePart("hour", event.target.value)}><option value="" disabled>{t("hourPlaceholder")}</option>{Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, "0")}>{String(hour).padStart(2, "0")}</option>)}</select><span aria-hidden="true">:</span><select aria-label={t("minute")} value={form.scheduledTime.split(":")[1] || ""} onChange={(event) => setTimePart("minute", event.target.value)}><option value="" disabled>{t("minutePlaceholder")}</option>{Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, "0")}>{String(minute).padStart(2, "0")}</option>)}</select></span></label>
               </div>
               <label>{t("repeat")}<span className="rm-repeat"><Icon name="replay" size={21}/><select name="recurrence" value={form.recurrence} onChange={handleChange}><option value="once">{t("once")}</option><option value="daily">{t("everyDay")}</option><option value="weekly">{t("everyWeek")}</option></select></span></label>
+              {form.recurrence==="weekly" && <fieldset className="med-days">
+                <legend>{l("Repeat on","వారంలో రోజులు","दिन चुनें")}</legend>
+                {Array.from({length:7},(_,day)=><label key={day}>
+                  <input type="checkbox" checked={form.daysOfWeek.includes(day)}
+                    onChange={e=>setForm({...form,daysOfWeek:e.target.checked
+                      ? [...form.daysOfWeek,day] : form.daysOfWeek.filter(d=>d!==day)})}/>
+                  {new Date(2026,0,4+day).toLocaleDateString(language,{weekday:"short"})}
+                </label>)}
+              </fieldset>}
               <ReminderImage key={"image-"+(editingReminder?._id||"new")} item={editingReminder} value={image} onChange={setImage} language={language} disabled={saving}/>
               <ReminderVoice key={editingReminder?._id||"new"} existing={editingReminder} value={voice} onChange={setVoice} onBusy={setRecording} language={language} disabled={saving}/>
               <button className="rm-submit-button" type="submit" disabled={!patientId || loading || recording || saving}><Icon name={editingReminder ? "check" : "plus"}/>{editingReminder ? t("saveChanges") : t("createReminder")}</button>
@@ -214,10 +235,15 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
                 <h3>{item.title}</h3>
                 <strong>{t(types[item.type] || "reminder")}</strong>
                 {item.description && <p>{item.description}</p>}
+                {patients && item.type==="medicine" && !item.caregiverConfigured &&
+                  <small>{l("Review and save to include in medication assistance.",
+                    "మందుల సహాయంలో చేర్చడానికి సమీక్షించి సేవ్ చేయండి.",
+                    "दवा सहायता में शामिल करने के लिए जाँचकर सहेजें।")}</small>}
                 <ReminderImage item={item} language={language}/>
                 {item.hasVoice && <p><Icon name="microphone" size={17}/> {pick(language,"Voice attached","ఆడియో జోడించబడింది","आवाज़ जोड़ी गई")}</p>}
                 <div className="rm-meta"><span><Icon name="clock" size={20}/>{displayTime(item.scheduledTime, language)}</span>
-                  <span><Icon name="replay" size={20}/>{recurrenceLabel(item.recurrence)}</span>
+                  <span><Icon name="replay" size={20}/>{recurrenceLabel(item.recurrence)}
+                    {item.recurrence==="weekly" && item.daysOfWeek?.map(d=>" "+new Date(2026,0,4+d).toLocaleDateString(language,{weekday:"short"}))}</span>
                 </div>
                 {item.scheduledDate && <time>{new Date(item.scheduledDate).toLocaleDateString(language,{dateStyle:"medium", timeZone:"UTC"})}</time>}
               </div>
@@ -228,13 +254,13 @@ export function PatientSchedule({patient, patients, setSelected, pickerSlot, lan
             </article>)}
           </section>
         </div>
-        <ReminderHistory patientId={patientId} language={language} token={token} />
+        <ReminderHistory caregiver={Boolean(patients)} patientId={patientId} language={language} token={token} />
       </main>
     </div>
   );
 }
 
-function ReminderHistory({ patientId, language, token }) {
+function ReminderHistory({ caregiver, patientId, language, token }) {
   const t = key => getUIText(language, key);
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -248,13 +274,13 @@ function ReminderHistory({ patientId, language, token }) {
       const request = new AbortController();
       controller = request;
       try {
-        const response = await fetch(API_URL + "/api/reminders/" + patientId + "/adherence?history=all", {
+        const response = await fetch(API_URL + "/api/reminders/" + patientId + "/adherence?history=all" + (caregiver ? "&medication=1" : ""), {
           headers: { Authorization: "Bearer " + token }, signal: request.signal,
         });
         if (!response.ok) throw new Error();
-        const { history, adherence } = await response.json();
+        const { history, adherence, medication } = await response.json();
         if (!request.signal.aborted) {
-          setData({ totals: history || adherence, logs: adherence.logs, recentOnly: !history });
+          setData({ medication, totals: history || adherence, logs: adherence.logs, recentOnly: !history });
           setFailed(false);
         }
       } catch {
@@ -276,11 +302,12 @@ function ReminderHistory({ patientId, language, token }) {
       socket.off("connect", refresh);
       socket.off("reminder:updated", update);
     };
-  }, [patientId, token]);
+  }, [patientId, token, caregiver]);
 
   return <section className="rm-history" aria-labelledby="history-title">
     <h2 id="history-title" tabIndex={-1}>{t("reminderHistory")}</h2>
     {failed && <p role="alert">{pick(language, "Couldn’t refresh history.", "చరిత్రను నవీకరించలేకపోయాము.", "इतिहास अपडेट नहीं हुआ।")}</p>}
+    {data?.medication && !failed && <MedicationTrend data={data.medication} language={language}/>}
     {!data && !failed && <p role="status">{t("loadingReminders")}</p>}
     {data && <>
       <p>{data.recentOnly ? pick(language, "Latest 30 records", "తాజా 30 రికార్డులు", "नवीनतम 30 रिकॉर्ड")

@@ -1,0 +1,13 @@
+.med-panel {background:#f1faf6;border:1px solid #bfdfd6;border-radius:18px;padding:16px;margin:16px 0;color:#103833;overflow-wrap:anywhere}
+.med-panel :is(h2,h3,p) {margin:0 0 10px}
+.med-panel p:empty {display:none}
+.med-panel [role=status] {margin:14px 0 0;line-height:1.55;font-size:1.1rem}
+.med-buttons,.med-week,.med-days {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.med-buttons button,.med-voice button {background:#00594e;border:1px solid #006459;color:white;min-height:48px;border-radius:12px;padding:9px 14px;font:inherit;font-weight:650;cursor:pointer}
+.med-buttons button:not(:first-child) {color:#00594e;background:white}
+.med-week {justify-content:space-between;padding:10px 0;border-top:1px solid #bfdfd6}
+.med-week progress {accent-color:#006459;width:100px}
+.med-panel .med-advice {border-left:4px solid #ad640e;background:#fff7e8;padding:12px;margin-top:10px}
+.med-days {border:1px solid #bfdfd6;border-radius:12px;grid-column:1/-1}
+fieldset.med-days label {display:flex;align-items:center;gap:4px;flex-direction:row}
+fieldset.med-days label input[type=checkbox] {width:20px;height:20px;min-height:20px;accent-color:#00594e}
