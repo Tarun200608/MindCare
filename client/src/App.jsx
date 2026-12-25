@@ -361,7 +361,7 @@ function App() {
         onSetup: () => navigatePatient(setShowProfile),
       } : null}
     >
-      {isPatient ? <PatientGuide showShortcuts={!showElderMessages && !mobilePage && !managing} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
+      {isPatient ? <PatientGuide showShortcuts={!showElderMessages && mobilePage !== "home" && !managing} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
         phone={profile.phone}
         onMessages={()=>navigatePatient(setShowElderMessages)}><Suspense fallback={<p role="status">{uiT("loading")}</p>}>{view}</Suspense></PatientGuide> : <>
         {safetyMessage && <div className="safety-toast" role="status">{safetyMessage}

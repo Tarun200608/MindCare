@@ -188,9 +188,9 @@
 
 @media (max-width:1024px) {
   .workspace-content:has(.notes-page) > .activity-summary {display:none}
-  [data-role=patient] .workspace-content:has(.notes-page) .guide .mobile-safety {
-    position:static; flex-direction:row; justify-content:flex-end;
-    max-width:640px; margin:12px auto 0; width:calc(100% - 28px);
+  /* Let the last card scroll clear of both floating safety buttons. */
+  .workspace[data-mobile=grid] .patient-workspace-home,
+  .workspace[data-activities] main.notes-page {
+    padding-bottom:calc(2 * clamp(48px,8vw,64px) + 20px);
   }
-  .workspace[data-activities] main.notes-page {padding-bottom:12px}
 }
