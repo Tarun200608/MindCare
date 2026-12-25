@@ -24,7 +24,7 @@ const validId = (value) => typeof value === "string" && isObjectIdOrHexString(va
 const view = (entry) => ({
   _id: entry._id, kind: entry.kind, title: entry.title, description: entry.description,
   dateLabel: entry.dateLabel, favorite: entry.favorite, hasPhoto: Boolean(entry.photo?.mimeType), hasAudio: Boolean(entry.audio?.mimeType),
-  hidden: entry.hidden,
+  hidden: entry.hidden, updatedAt: entry.updatedAt,
 });
 const filter = (req) => ({ _id: req.params.itemId, patientId: req.params.patientId, hidden: false });
 const receiveMedia = (req, res, next) => upload(req, res, (error) => {
@@ -34,8 +34,22 @@ const receiveMedia = (req, res, next) => upload(req, res, (error) => {
 });
 
 router.use("/:patientId", protect, (req, res, next) => validId(req.params.patientId) ? next() : res.sendStatus(400), authorizePatient);
-require("./recallRoutes")(router, caregiver, patientOnly);
 
+// Content changes are separate from patient results. Never broadcast private media.
+router.use("/:patientId", (req,res,next)=>{
+  const patientId = req.params.patientId;
+  if (req.method!=="GET" && /^\/(settings|content|recall)(\/|$)/.test(req.path)
+      && !["/recall/sessions","/recall/speech"].includes(req.path)) {
+    res.once("finish",()=>{
+      if (res.statusCode>=200 && res.statusCode<300) {
+        const {emitPatientEvent}=require("../sockets/socketServer");
+        emitPatientEvent(req.app.get("io"),patientId,"activities:changed",{});
+      }
+    });
+  }
+  next();
+});
+require("./recallRoutes")(router, caregiver, patientOnly);
 router.get("/:patientId/settings", async (req, res) => {
   const patient = await Patient.findById(req.params.patientId).select("mindActivities basket.enabled");
   if (!patient) return res.sendStatus(404);
@@ -120,7 +134,14 @@ router.post("/:patientId/engagement", patientOnly, async (req, res) => {
   const { mode, durationSeconds } = req.body || {};
   if (!["rememberTogether", "music", "memoryLane"].includes(mode) || !Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 86400)
     return res.sendStatus(400);
-  await Engagement.create({ patientId: req.params.patientId, mode, durationSeconds });
+  const { sessionId } = req.body;
+  const patientId = req.params.patientId;
+  if (sessionId !== undefined) {
+    if (typeof sessionId !== "string" || !/^[\w-]{12,50}$/.test(sessionId)) return res.sendStatus(400);
+    const result = await Engagement.updateOne({ patientId, sessionId },
+      { $setOnInsert: { patientId, sessionId, mode, durationSeconds } }, { upsert: true, runValidators: true });
+    if (!result.upsertedCount) return res.sendStatus(201);
+  } else await Engagement.create({ patientId, mode, durationSeconds });
   const { emitPatientEvent } = require("../sockets/socketServer");
   await emitPatientEvent(req.app.get("io"), req.params.patientId, "activity:updated", { mode });
   res.sendStatus(201);

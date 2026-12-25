@@ -1,3 +1,5 @@
+import {offlineActivity,saveActivityResult,flushActivities,missing} from "../activityOffline";
+import {patientScope} from "../offlineStore";
 import { recordings as teluguPrompts } from "../recall/telugu";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
@@ -14,8 +16,21 @@ let flushing;
 export const patientPath = (patientId, action) => `/api/mind-activities/${patientId}/${action}`;
 export async function mindFetch(path, options = {}) {
   const token = localStorage.getItem("mindset_ner_token");
+  const patient = patientScope()?.split(":")[1];
+  if (patient && path===patientPath(patient,"recall/sessions") && options.method==="POST") {
+    await saveActivityResult(patient,"recall",JSON.parse(options.body));
+    return new Response(null,{status:201});
+  }
+  const readable = patient && (!options.method || options.method==="GET") && !path.includes("manage=");
+  if (!navigator.onLine && patient) {
+    if (readable) return offlineActivity(path);
+    throw Error(missing);
+  }
   const response = await fetch(`${API_URL}${path}`, {
     ...options, headers: { ...options.headers, Authorization: `Bearer ${token}` },
+  }).catch(error=>{
+    if (readable && !options.signal?.aborted) return offlineActivity(path);
+    throw error;
   });
   if (!response.ok) {
     const data = await response.json().catch(() => null);
@@ -29,6 +44,12 @@ export function updateMindSettings(patientId, settings) {
 }
 export function recordEngagement(patientId, mode, started) {
   const durationSeconds = Math.min(86400, Math.round((Date.now() - started) / 1000));
+  if (durationSeconds > 0 && patientScope()) {
+    saveActivityResult(patientId,"engagement",{mode,durationSeconds}).catch(()=>{
+      window.dispatchEvent(new CustomEvent("patient-sync",{detail:"pending"}));
+    });
+    return;
+  }
   if (durationSeconds > 0) mindFetch(patientPath(patientId, "engagement"), { ...json("POST", { mode, durationSeconds }), keepalive: true }).catch(() => {});
 }
 function queued(key = queueKey) {
@@ -38,6 +59,13 @@ function queued(key = queueKey) {
   } catch { return []; }
 }
 export async function saveMindSession(session) {
+  if (patientScope()) {
+    try { return await saveActivityResult(session.patientId,"game",session); }
+    catch {
+      localStorage.setItem(queueKey,JSON.stringify([...queued(),{...session,playedOffline:true,synced:false}]));
+      return false;
+    }
+  }
   try {
     await mindFetch("/api/games/sessions", json("POST", session));
     return true;
@@ -47,7 +75,9 @@ export async function saveMindSession(session) {
   }
 }
 export function syncMindSessions(patientId) {
-  if (!patientId || flushing) return;
+  if (!patientId || !navigator.onLine) return;
+  flushActivities(patientId).catch(()=>window.dispatchEvent(new CustomEvent("patient-sync",{detail:"pending"})));
+  if (flushing) return;
   flushing = (async () => {
     for (const key of [queueKey, "mindset_ner_offline_attention_games"]) {
       const synced = new Set();
@@ -75,6 +105,15 @@ export function useMindResource(path) {
     }).catch((failure) => { if (!controller.signal.aborted) setError(failure.message); });
     return () => controller.abort();
   }, [path, version]);
+  useEffect(()=>{
+    // A first download may finish after the patient opened an empty screen.
+    if (!path || (!error && data)) return;
+    const retry = event => {
+      if (event.detail===path) refresh(value=>value+1);
+    };
+    window.addEventListener("activity-cache-updated",retry);
+    return ()=>window.removeEventListener("activity-cache-updated",retry);
+  },[path,error,data]);
   return { data, error, reload: () => refresh((value) => value + 1) };
 }
 
@@ -184,7 +223,7 @@ export function useMindAudio(language, recallPatient) {
   const speakWithDevice = useCallback(async (text, voiceLanguage, id) => {
     const fallback = async () => {
       if (sequence.current !== id) return;
-      if (!recallPatient) return reportError(id);
+      if (!recallPatient || !navigator.onLine) return reportError(id);
       const controller = new AbortController();
       cancellation.current = () => controller.abort();
       try {
@@ -214,7 +253,15 @@ export function useMindAudio(language, recallPatient) {
         if (recallPatient && !(await TextToSpeech.isLanguageSupported({ lang: voiceLanguage })).supported) return fallback();
         if (sequence.current !== id) return;
         setPlaying(true);
-        await TextToSpeech.speak({ text, lang: voiceLanguage, rate: 0.85, pitch: 1, volume: 1 });
+        const options = { text, lang: voiceLanguage, rate: 0.85, pitch: 1, volume: 1 };
+        if (!navigator.onLine) {
+          const {voices} = await TextToSpeech.getSupportedVoices();
+          const local = voices.findIndex(v=>v.localService && v.lang.split(/[-_]/)[0]===voiceLanguage.split("-")[0]);
+          if (local < 0) return fallback();
+          options.voice = local;
+          if (sequence.current!==id) return;
+        }
+        await TextToSpeech.speak(options);
         finish(id);
       } catch { return fallback(); }
       return;
@@ -223,11 +270,11 @@ export function useMindAudio(language, recallPatient) {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = voiceLanguage;
     utterance.rate = 0.85;
-    const voices = window.speechSynthesis.getVoices();
+    const voices = window.speechSynthesis.getVoices().filter(v=>navigator.onLine || v.localService);
     const code = voiceLanguage.toLowerCase().split("-")[0];
     const voice = voices.find((entry) => entry.lang.toLowerCase().replace("_", "-") === voiceLanguage.toLowerCase())
       || voices.find((entry) => entry.lang.toLowerCase().replace("_", "-").split("-")[0] === code);
-    if (!voice && (recallPatient || (voices.length && code !== "en"))) return fallback();
+    if (!voice && (!navigator.onLine || recallPatient || (voices.length && code !== "en"))) return fallback();
     if (voice) utterance.voice = voice;
     utterance.onstart = () => { if (sequence.current === id) setPlaying(true); };
     utterance.onend = () => finish(id);

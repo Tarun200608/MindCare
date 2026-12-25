@@ -1,3 +1,4 @@
+import {missingText} from "../activityOffline";
 import { useEffect, useRef, useState } from "react";
 import { getUIText } from "../uiTranslations";
 import { WorkspaceIcon } from "./WorkspaceShell";
@@ -24,7 +25,7 @@ export function MusicPlayer({ item, patientId, language, audio, onPlay = () => {
     else playElement(player.current, item.title);
   };
   return <div className="mind-player">
-    {asset?.failed && <p role="status">{mindText("audioUnavailable", language)}</p>}
+    {asset?.failed && <p role="status">{navigator.onLine ? mindText("audioUnavailable", language) : missingText(language)}</p>}
     {asset?.url && <audio ref={player} src={asset.url} preload="metadata"
       onPlay={() => { setPlaying(true); onPlay(); }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
       onTimeUpdate={(event) => setProgress(event.currentTarget.currentTime)}
@@ -108,7 +109,7 @@ export function MemoryNarration({ ready = true, item, patientId, language, audio
   }, [ready, text, item.hasAudio, asset?.url, asset?.failed, speak, stop]);
   const canPlay = Boolean(text || asset?.url);
   return <>
-    {asset?.failed && <p className="mind-notice" role="status">{mindText("audioUnavailable", language)}</p>}
+    {asset?.failed && <p className="mind-notice" role="status">{navigator.onLine ? mindText("audioUnavailable", language) : missingText(language)}</p>}
     {canPlay && <SpeakButton label={mindText("listen", language)} onClick={() => speak(text, undefined, asset?.url)} />}
   </>;
 }

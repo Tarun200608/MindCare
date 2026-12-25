@@ -1,3 +1,4 @@
+import {missing,missingText} from "../activityOffline";
 import {useState,useEffect,useRef} from "react";
 import {activities,localized} from "../components/mindActivityContent";
 import {mindFetch,patientPath,useMindAudio,useMindAsset,useMindResource} from "../components/mindActivityServices";
@@ -14,13 +15,13 @@ export function Tile({picture,label,patient,id,language}){
   const cols=["warm","cool"].includes(sheet)?5:4;
   const rows=sheet==="objects"?6:4;
   return <span className="rec-picture">
-    {failed||asset?.failed?<span>{label} · {word("error",language)}</span>:
+    {failed||asset?.failed?<span>{label} · {navigator.onLine ? word("error",language) : missingText(language)}</span>:
     index!=null?<img src={"/recall/"+sheet+".png"} onError={()=>setFailed(true)} alt={label} style={{width:cols*100+"%",height:rows*100+"%",left:-(index%cols)*100+"%",top:-Math.floor(index/cols)*100+"%"}}/>:
     asset?.url?<img src={asset.url} alt={label} onError={()=>setFailed(true)}/>:word("loading",language)}
   </span>;
 }
 export function RecallState({resource,language}){
-  return <div role="status">{word(resource.error?"error":"loading",language)}
+  return <div role="status">{resource.error===missing ? missingText(language) : word(resource.error?"error":"loading",language)}
     {resource.error&&<button onClick={resource.reload}>{word("retry",language)}</button>}</div>;
 }
 export default function Recall(props){

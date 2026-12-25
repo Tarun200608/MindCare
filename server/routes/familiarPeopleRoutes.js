@@ -54,7 +54,7 @@ const authorizedPerson = async (req, res, next) => {
 
 router.get("/:patientId", protect, authorizePatient, async (req, res) => {
   const people = await FamiliarPerson.find({ patientId: req.params.patientId, isActive: true })
-    .select("name relationship nameAudio.mimeType photo.filename photo.mimeType photo.uploadedAt createdAt")
+    .select("name relationship nameAudio.mimeType photo.filename photo.mimeType photo.uploadedAt createdAt updatedAt")
     .sort({ name: 1 });
   res.json({ success: true, people });
 });

@@ -9,14 +9,27 @@ const { protect, authorizePatient } = require("../middleware/authMiddleware");
 const router = express.Router();
 
 // Save a completed game session
-// Save a completed game session
 router.post(
   "/sessions",
   protect,
   authorizePatient,
   async (req, res) => {  try {
     if (req.user.role !== "patient") return res.status(403).json({ success: false, message: "Only patients can record cognitive sessions" });
-    const session = await GameSession.create(req.body);
+    const { offlineId, ...fields } = req.body;
+    let session;
+    if (offlineId === undefined) {
+      session = await GameSession.create(fields);
+    } else {
+      if (typeof offlineId !== "string" || !/^[a-f0-9]{24}$/.test(offlineId)) return res.sendStatus(400);
+      try {
+        session = await GameSession.create({ ...fields, _id: offlineId });
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+        const existing = await GameSession.findOne({ _id: offlineId, patientId: fields.patientId });
+        if (!existing) return res.sendStatus(409);
+        return res.status(200).json({ success: true, session: existing });
+      }
+    }
 
     const { emitPatientEvent } = require("../sockets/socketServer");
     emitPatientEvent(req.app.get("io"), session.patientId, "activity:updated", {

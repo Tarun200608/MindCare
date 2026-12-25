@@ -1,3 +1,4 @@
+import {refreshActivities} from "./activityOffline";
 import OfflineStatus from "./components/OfflineStatus";
 import { android, watchPush, logoutPush } from "./androidPush";
 import VoiceNotes from "./components/VoiceNotes";
@@ -233,10 +234,28 @@ function App() {
   const emergencyPatientId = user?.role === "patient" ? user.patientId : null;
   useEffect(() => {
     if (!emergencyPatientId) return;
-    const sync = () => syncMindSessions(emergencyPatientId);
-    if (navigator.onLine) sync();
-    window.addEventListener("online", sync);
-    return () => window.removeEventListener("online", sync);
+    const refresh = () => {
+      if (!navigator.onLine) return;
+      syncMindSessions(emergencyPatientId);
+      if (!document.hidden) refreshActivities(emergencyPatientId);
+    };
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    window.addEventListener("online",refresh);
+    window.addEventListener("focus",refresh);
+    document.addEventListener("visibilitychange",refresh);
+    socket.on("familiarity:updated",refresh);
+    socket.on("activities:changed",refresh);
+    socket.on("reminder:updated",refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online",refresh);
+      window.removeEventListener("focus",refresh);
+      document.removeEventListener("visibilitychange",refresh);
+      socket.off("familiarity:updated",refresh);
+      socket.off("activities:changed",refresh);
+      socket.off("reminder:updated",refresh);
+    };
   }, [emergencyPatientId]);
   const contactRequest = useRef(null);
   const [contactRevision, setContactRevision] = useState(0);

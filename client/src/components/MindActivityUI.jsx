@@ -1,3 +1,4 @@
+import {missing,missingText} from "../activityOffline";
 import { mindTypes as patientActivities } from "../utils/mindSessions";
 import { routineText } from "./dailyRoutineContent";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import "./MindActivities.css";
 export function Picture({ name, photoPath, label, language }) {
   const asset = useMindAsset(photoPath);
   if (photoPath) {
+    if (asset?.failed && !navigator.onLine) return <span role="status">{missingText(language)}</span>;
     if (asset?.failed) return <span className="mind-picture-placeholder" role="img" aria-label={mindText("photoUnavailable", language)}><WorkspaceIcon name="person" size={46} /></span>;
     if (!asset?.url) return <span className="mind-picture-placeholder" role="status">{getUIText(language, "loading")}</span>;
     return <img className="mind-picture" src={asset.url} alt={label || ""} />;
@@ -189,6 +191,6 @@ export function Completion({ language, replay, onBack, saved }) {
 
 export function ResourceState({ resource, language }) {
   return <div className="mind-notice" role="status">
-    {resource.error ? <><p>{getUIText(language, "unableToLoad")}</p><button className="workspace-outline" type="button" onClick={resource.reload}>{getUIText(language, "retry")}</button></> : getUIText(language, "loading")}
+    {resource.error ? <><p>{resource.error===missing ? missingText(language) : getUIText(language, "unableToLoad")}</p><button className="workspace-outline" type="button" onClick={resource.reload}>{getUIText(language, "retry")}</button></> : getUIText(language, "loading")}
   </div>;
 }
