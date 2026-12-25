@@ -1,3 +1,4 @@
+import {attachment} from "./offlinePatient";
 import { API_URL } from "./api";
 
 export async function fetchVoice(id, signal) {
@@ -10,7 +11,7 @@ export async function fetchVoice(id, signal) {
 }
 
 // One player per five-minute window. Reuse its audio between announcements.
-export function voicePlayer(id) {
+export function voicePlayer(item) {
   const controller = new AbortController();
   let audio, url;
   function stop(){
@@ -21,7 +22,7 @@ export function voicePlayer(id) {
   async function play(){
     const signal=controller.signal;
     if(!audio){
-      const blob=await fetchVoice(id,AbortSignal.any([signal,AbortSignal.timeout(8000)]));
+      const blob=await attachment(item,"voice",AbortSignal.any([signal,AbortSignal.timeout(8000)]));
       if(signal.aborted)return;
       url=URL.createObjectURL(blob);
       audio=new Audio(url);

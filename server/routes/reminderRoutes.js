@@ -245,11 +245,30 @@ router.post(
         });
       }
 
-      const scheduledFor = getScheduledFor(reminder, now);
-      console.log("COMPLETE DEBUG");
-      console.log("Reminder:", reminder.title);
-      console.log("Scheduled time:", reminder.scheduledTime);
-      console.log("Generated scheduledFor:", scheduledFor.toISOString());
+      let scheduledFor = getScheduledFor(reminder, now);
+      let completedAt = now;
+      let scheduledTime = reminder.scheduledTime;
+      // Replay the original local calendar day, even after midnight or a restart.
+      if (req.body?.occurrence !== undefined) {
+        const { occurrence } = req.body;
+        scheduledTime = req.body.scheduledTime ?? scheduledTime;
+        if (typeof scheduledTime !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduledTime))
+          return res.status(400).json({message:"Invalid scheduled time"});
+        completedAt = new Date(req.body.completedAt);
+        const day = new Date(occurrence+"T00:00:00");
+        if (typeof occurrence !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(occurrence) ||
+            !Number.isFinite(day.getTime()) || day.getDate()!==Number(occurrence.slice(-2)) ||
+            !Number.isFinite(completedAt.getTime()) ||
+            completedAt.getTime() > now.getTime()+300000 ||
+            completedAt.getTime() < reminder.createdAt?.getTime()-300000 ||
+            Math.abs(Date.parse(occurrence+"T"+scheduledTime+"Z")-completedAt.getTime()) > 15*3600000 ||
+            (reminder.recurrence==="weekly" && reminder.daysOfWeek?.length && !reminder.daysOfWeek.includes(day.getDay()))) {
+          return res.status(400).json({message:"Invalid completion date"});
+        }
+        scheduledFor = getScheduledFor({scheduledTime,scheduledDate:reminder.scheduledDate,recurrence:reminder.recurrence},day);
+        if (reminder.recurrence==="once" && Math.abs(scheduledFor-day)>36*3600000)
+          return res.status(400).json({message:"Invalid reminder occurrence"});
+      }
       const log = await ReminderLog.findOneAndUpdate(
         {
           reminderId: reminder._id,
@@ -260,10 +279,10 @@ router.post(
           reminderId: reminder._id,
           patientId: reminder.patientId,
           reminderTitle: reminder.title,
-          scheduledTime: reminder.scheduledTime,
+          scheduledTime,
           scheduledFor,
           status: "completed",
-          completedAt: new Date(),
+          completedAt,
         },
         {
           returnDocument: "after",

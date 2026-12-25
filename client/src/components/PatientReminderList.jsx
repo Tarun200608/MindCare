@@ -1,3 +1,4 @@
+import {cachedSchedule} from "../offlinePatient";
 import ReminderImage from "./ReminderImage";
 import PersonalReminder from "./PersonalReminder";
 import { useEffect, useState } from "react";
@@ -27,6 +28,10 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
     try {
       setError("");
 
+      if (!navigator.onLine) {
+        const saved = await cachedSchedule();
+        if (saved) { setReminders(saved); return; }
+      }
       const response = await fetch(
         `${API_URL}/api/reminders/${patientId}`,
         {
@@ -44,8 +49,9 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
 
       setReminders(data.reminders || []);
     } catch (err) {
-      console.error(err);
-      setError(t("unableToLoadReminders"));
+      const saved = await cachedSchedule().catch(()=>null);
+      if (saved) setReminders(saved);
+      else setError(t("unableToLoadReminders"));
     } finally {
       setLoading(false);
     }

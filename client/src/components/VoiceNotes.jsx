@@ -1,20 +1,10 @@
 import {useEffect,useRef,useState} from "react";
-import {API_URL} from "../api";
+import {noteApi as api,refreshNotes} from "../offlinePatient";
 import {pick} from "../safety/words";
 import {getUIText} from "../uiTranslations";
 import {WorkspaceIcon as Icon} from "./WorkspaceShell";
 import "./VoiceNotes.css";
 
-async function api(path="",method="GET",body){
-  const headers={Authorization:"Bearer "+localStorage.getItem("mindset_ner_token")};
-  if(method==="PATCH") headers["Content-Type"]="application/json";
-  const result=await fetch(API_URL+"/api/voice-notes"+path,{
-    method,body,headers,cache:"no-store",signal:AbortSignal.timeout(30000)
-  });
-  if(!result.ok)throw Error();
-  if(result.status===204)return;
-  return path.endsWith("/audio")?result.blob():result.json();
-}
 const duration=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 
 export default function VoiceNotes({language,onAudioBusy}){
@@ -67,6 +57,8 @@ export default function VoiceNotes({language,onAudioBusy}){
   useEffect(()=>{
     alive.current=true;
     load();
+    refreshNotes().catch(()=>{});
+    window.addEventListener("notes-refreshed",load);
     const interrupt=()=>{
       silence();
       preview.current?.pause();
@@ -76,6 +68,7 @@ export default function VoiceNotes({language,onAudioBusy}){
     };
     window.addEventListener("mindset-ner:release-microphone",interrupt);
     return ()=>{
+      window.removeEventListener("notes-refreshed",load);
       alive.current=false;
       version.current++;
       window.removeEventListener("mindset-ner:release-microphone",interrupt);
@@ -148,6 +141,7 @@ export default function VoiceNotes({language,onAudioBusy}){
     try{
       if(edit){
         const updated=await api("/"+edit._id,"PATCH",JSON.stringify({title:name}));
+        version.current++;setPending(false);
         setNotes(list=>list.map(n=>n._id===edit._id?updated:n));
       }else{
         const data=new FormData();
@@ -155,6 +149,7 @@ export default function VoiceNotes({language,onAudioBusy}){
         data.append("seconds",draft.seconds);
         data.append("audio",draft.blob,"note");
         const saved=await api("","POST",data);
+        version.current++;setPending(false);
         setNotes(list=>[saved,...list.filter(n=>n._id!==saved._id)]);
       }
       setEdit(null);setDraft(null);
@@ -166,6 +161,7 @@ export default function VoiceNotes({language,onAudioBusy}){
     silence();setPhase("saving");setError("");
     try{
       await api("/"+id,"DELETE");
+      version.current++;setPending(false);
       setNotes(list=>list.filter(n=>n._id!==id));
     }catch{setError(failed);}
     finally{setPhase("");}

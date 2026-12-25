@@ -1,12 +1,12 @@
 import {useEffect, useState} from "react";
-import {API_URL} from "../api";
+import {attachment} from "../offlinePatient";
 import {pick} from "../safety/words";
 
 export default function ReminderImage({item, value, onChange, language, disabled}) {
   const [preview,setPreview] = useState(null);
   const [error,setError] = useState(false);
   const source = value === undefined && item?.hasImage
-    ? API_URL + "/api/reminders/" + item._id + "/image?v=" + encodeURIComponent(item.updatedAt || "")
+    ? item._id + ":" + (item.updatedAt || "")
     : value;
   const l = (...words) => pick(language,...words);
   useEffect(() => {
@@ -16,12 +16,7 @@ export default function ReminderImage({item, value, onChange, language, disabled
     async function load() {
       let blob = source;
       if (typeof source === "string") {
-        const response = await fetch(source,{
-          signal:controller.signal,
-          headers:{Authorization:"Bearer "+localStorage.getItem("mindset_ner_token")}
-        });
-        if (!response.ok) throw Error();
-        blob = await response.blob();
+        blob = await attachment(item,"image",controller.signal);
       }
       if (controller.signal.aborted) return;
       url = URL.createObjectURL(blob);

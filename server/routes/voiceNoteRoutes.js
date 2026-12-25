@@ -7,7 +7,7 @@ const VoiceNote = require("../models/VoiceNote");
 const voiceFormat = require("../services/voiceFormat");
 const router = express.Router();
 const upload = multer({storage:multer.memoryStorage(),limits:{
-  files:1,fields:2,fileSize:5*1024*1024,fieldSize:1024
+  files:1,fields:3,fileSize:5*1024*1024,fieldSize:1024
 }}).single("audio");
 
 router.use(protect,async (req,res,next)=>{
@@ -34,7 +34,18 @@ router.post("/",upload,async(req,res)=>{
   const mime=req.file && voiceFormat(req.file.buffer);
   if(!mime || typeof title!=="string" || title.length>100 || !Number.isInteger(duration) ||
      duration<1 || duration>120) return res.sendStatus(400);
-  const note=await VoiceNote.create({...req.owner,title,seconds:duration,mime,audio:req.file.buffer});
+  const {clientId}=req.body;
+  if(clientId!==undefined && (typeof clientId!=="string" || !/^[0-9a-f]{24}$/.test(clientId)))
+    return res.sendStatus(400);
+  let note;
+  try {
+    note=await VoiceNote.create({...req.owner,...(clientId?{_id:clientId}:{}),title,seconds:duration,mime,audio:req.file.buffer});
+  } catch(error) {
+    if(!clientId || error.code!==11000) throw error;
+    // A retry after a lost response must never overwrite another recording.
+    note=await VoiceNote.findOne({...req.owner,_id:clientId}).select("+audio");
+    if(!note || !note.audio.equals(req.file.buffer)) return res.sendStatus(409);
+  }
   res.status(201).json({_id:note._id,title:note.title,seconds:duration,createdAt:note.createdAt});
 });
 router.get("/:id/audio",async(req,res)=>{

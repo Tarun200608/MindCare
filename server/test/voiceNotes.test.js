@@ -26,8 +26,9 @@ test("voice notes stay with the signed-in patient across every operation",async 
     if(method==="PATCH"){headers["Content-Type"]="application/json";body=JSON.stringify({title:"Changed"});}
     return fetch("http://127.0.0.1:"+server.address().port+"/notes"+path,{method,headers,body});
   }
-  function upload(bytes){
+  function upload(bytes,clientId){
     const body=new FormData();
+    if(clientId) body.append("clientId",clientId);
     body.append("title","Note");
     body.append("seconds","10");
     body.append("audio",new Blob([bytes]),"note");
@@ -40,7 +41,11 @@ test("voice notes stay with the signed-in patient across every operation",async 
   assert.equal(saved.patientId,"patientA");
   assert.equal(await (await send("/"+id+"/audio")).text(),"RIFF1234WAVEtest");
   assert.equal((await send("/"+id,"PATCH")).status,200);
+  Note.create.mock.mockImplementation(async()=>{throw Object.assign(Error(),{code:11000});});
+  assert.equal((await upload("RIFF1234WAVEtest",id)).status,201);
+  assert.equal((await upload("RIFF1234WAVEother",id)).status,409);
   patientId="patientB";
+  assert.equal((await upload("RIFF1234WAVEtest",id)).status,409);
   assert.deepEqual((await (await send()).json()).notes,[]);
   assert.equal((await send("/"+id+"/audio")).status,404);
   assert.equal((await send("/"+id,"PATCH")).status,404);

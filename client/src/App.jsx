@@ -1,3 +1,4 @@
+import OfflineStatus from "./components/OfflineStatus";
 import { android, watchPush, logoutPush } from "./androidPush";
 import VoiceNotes from "./components/VoiceNotes";
 import { lazy, Suspense, useState, useRef, useEffect } from "react";
@@ -419,7 +420,8 @@ function App() {
         setMessageContactId(contactId);
       }} language={language} />}
       {isPatient && <>
-        <PatientReminders language={language} />
+        <OfflineStatus key={"status"+user.patientId} language={language} />
+        <PatientReminders key={user.patientId} language={language} />
         <CaregiverRequests onAccepted={refreshContact} language={language} />
       </>}
     </WorkspaceShell>

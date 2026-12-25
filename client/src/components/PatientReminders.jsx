@@ -1,3 +1,6 @@
+import {android,nativePush} from "../androidPush";
+import {cachedSchedule,cacheSchedule,completeReminder,doneKeys} from "../offlinePatient";
+import {patientScope} from "../offlineStore";
 import ReminderImage from "./ReminderImage";
 import {pick} from "../safety/words";
 import { voicePlayer } from "../reminderVoice";
@@ -32,15 +35,12 @@ function PatientReminders({ language = "en-IN" }) {
   // second utterance from being queued during that small gap.
   const isSpeakingRef = useRef(false);
 
-  // Persist completed/dismissed occurrences across page reloads.
-  const completedRemindersRef = useRef(
-    new Set(
-      JSON.parse(
-        localStorage.getItem("mindset_ner_completed_reminders") || "[]",
-      ),
-    ),
-  );
-
+  const scope = patientScope();
+  const completedRemindersRef = useRef(new Set());
+  const savingCompletion = useRef(false);
+  const requestVersion = useRef(0);
+  const [saveError,setSaveError] = useState(false);
+  const activeDay = useRef("");
   const user = JSON.parse(localStorage.getItem("mindset_ner_user") || "null");
 
   const patientId = user?.patientId;
@@ -51,6 +51,15 @@ function PatientReminders({ language = "en-IN" }) {
       return;
     }
 
+    const version = ++requestVersion.current;
+    if (scope) {
+      const keys = await doneKeys(scope).catch(()=>[]);
+      keys.forEach(key=>completedRemindersRef.current.add(key));
+      const cached = await cachedSchedule(scope).catch(()=>null);
+      if (version !== requestVersion.current || scope!==patientScope()) return;
+      if (cached) setReminders(current=>current.length ? current : cached);
+      if (!navigator.onLine) return;
+    }
     try {
       const response = await fetch(
         `${API_URL}/api/reminders/${patientId}`,
@@ -67,8 +76,10 @@ function PatientReminders({ language = "en-IN" }) {
 
       const data = await response.json();
 
+      if (version !== requestVersion.current || scope!==patientScope()) return;
       const currentReminders = data.reminders || [];
       setReminders(currentReminders);
+      if (scope) cacheSchedule(scope,currentReminders).catch(()=>console.warn("Reminder storage unavailable"));
       window.dispatchEvent(new Event("mindset-ner:reminders-refreshed"));
       await syncReminderNotifications(currentReminders, language, user?.id || user?._id);
     } catch (error) {
@@ -88,11 +99,13 @@ function PatientReminders({ language = "en-IN" }) {
     };
 
     window.addEventListener("mindset-ner:personal-reminder", loadReminders);
+    window.addEventListener("online", handleFocus);
     window.addEventListener("storage", handleStorageChange);
     window.addEventListener("focus", handleFocus);
 
     return () => {
       window.removeEventListener("mindset-ner:personal-reminder", loadReminders);
+      window.removeEventListener("online", handleFocus);
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("focus", handleFocus);
     };
@@ -146,13 +159,11 @@ function PatientReminders({ language = "en-IN" }) {
     return t("reminder");
   };
 
-  const getReminderKey = (reminder, date = new Date()) => {
-    const dateKey = `${date.getFullYear()}-${String(
+  const localDay = date => `${date.getFullYear()}-${String(
       date.getMonth() + 1,
     ).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-    return `${reminder._id}-${dateKey}-${reminder.scheduledTime}`;
-  };
+  const getReminderKey = (reminder,date) => `${reminder._id}-${localDay(date)}-${reminder.scheduledTime}`;
 
   const isCorrectDateForReminder = (reminder, now) => {
     if (reminder.recurrence === "daily") {
@@ -223,7 +234,7 @@ function PatientReminders({ language = "en-IN" }) {
 
     isSpeakingRef.current = true;
     if(reminder.hasVoice){
-      const current=player.current ??= voicePlayer(reminder._id);
+      const current=player.current ??= voicePlayer(reminder);
       try{
         await current.play();
         if(player.current===current)isSpeakingRef.current=false;
@@ -298,6 +309,7 @@ function PatientReminders({ language = "en-IN" }) {
 
   useEffect(() => {
     const checkReminders = () => {
+      if (android && document.hidden) return;
       // Never open another reminder while one is active.
       if (activeReminderRef.current) {
         return;
@@ -361,6 +373,8 @@ function PatientReminders({ language = "en-IN" }) {
       shownReminderRef.current = reminderKey;
 
       window.dispatchEvent(new Event("mindset-ner:release-microphone"));
+      activeDay.current = localDay(now);
+      setSaveError(false);
       activeReminderRef.current = dueReminder;
 
       setActiveReminder(dueReminder);
@@ -421,9 +435,11 @@ function PatientReminders({ language = "en-IN" }) {
 
     checkReminders();
 
+    document.addEventListener("visibilitychange",checkReminders);
     const checkInterval = setInterval(checkReminders, 10000);
 
     return () => {
+      document.removeEventListener("visibilitychange",checkReminders);
       clearInterval(checkInterval);
     };
   }, [reminders]);
@@ -498,7 +514,7 @@ function PatientReminders({ language = "en-IN" }) {
 
     // Keep announcing every 12 seconds.
     speechTimerRef.current = setInterval(() => {
-      if (!activeReminderRef.current) {
+      if (!activeReminderRef.current || (android && document.hidden)) {
         return;
       }
 
@@ -553,6 +569,7 @@ function PatientReminders({ language = "en-IN" }) {
             <p className="eyebrow">{t("reminder")}</p>
 
             <h2>{activeReminder.title}</h2>
+            {saveError && <p role="alert">Could not save. Please try again.</p>}
               <ReminderImage item={activeReminder} language={language}/>
 
             <p className="patient-reminder-type">
@@ -582,18 +599,21 @@ function PatientReminders({ language = "en-IN" }) {
                   return;
                 }
 
-                const now = new Date();
-
-                const reminderKey = getReminderKey(reminder, now);
-
-                // Persist completion so a page
-                // reload cannot show this occurrence again.
-                completedRemindersRef.current.add(reminderKey);
-
-                localStorage.setItem(
-                  "mindset_ner_completed_reminders",
-                  JSON.stringify([...completedRemindersRef.current]),
-                );
+                if (savingCompletion.current) return;
+                savingCompletion.current = true;
+                const reminderKey = shownReminderRef.current;
+                try {
+                  await completeReminder(reminder,activeDay.current,reminderKey);
+                  completedRemindersRef.current.add(reminderKey);
+                } catch {
+                  setSaveError(true);
+                  return;
+                } finally {
+                  savingCompletion.current = false;
+                }
+                if (android) nativePush.acknowledge({
+                  owner:user.id||user._id,id:reminder._id,day:activeDay.current,time:reminder.scheduledTime
+                }).catch(()=>{});
 
                 // Stop the 5-minute timer.
                 if (reminderTimerRef.current) {
@@ -610,36 +630,6 @@ function PatientReminders({ language = "en-IN" }) {
 
                 setActiveReminder(null);
 
-                // Mark completed in backend.
-                try {
-                  const response = await fetch(
-                    `${API_URL}/api/reminders/${reminder._id}/complete`,
-                    {
-                      method: "POST",
-                      headers: {
-                        Authorization: `Bearer ${token}`,
-                      },
-                    },
-                  );
-
-                  const data = await response.json();
-
-                  if (!response.ok) {
-                    throw new Error(
-                      data.message || "Failed to complete reminder",
-                    );
-                  }
-
-                  console.log("Reminder completed:", data);
-
-                  await loadReminders();
-                } catch (error) {
-                  console.error("Failed to mark reminder as completed:", error);
-
-                  // The patient already acknowledged
-                  // the reminder, so it remains dismissed
-                  // locally even if the network fails.
-                }
               }}
             >
               ✓ {t("gotIt")}
