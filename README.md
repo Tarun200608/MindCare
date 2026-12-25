@@ -13,6 +13,16 @@ MindCare is a patient-and-caregiver platform for supporting memory, routine, wel
 
 > MindCare is designed to keep the patient experience simple and reassuring while giving caregivers clear, actionable context.
 
+## Try MindCare
+
+| Live website | Android APK |
+| --- | --- |
+| **[Open the MindCare web app](https://mind-care-lake-rho.vercel.app/)** | **[Download the latest APK from GitHub Releases](https://github.com/Tarun200608/MindCare/releases/latest)** |
+
+**Backend service:** [mindcare-s6fm.onrender.com](https://mindcare-s6fm.onrender.com/)
+
+> Evaluators can start with the live website. The APK button opens the official release page so the latest Android build can be downloaded without using an untrusted file host.
+
 ## Why MindCare?
 
 Memory loss and cognitive decline affect the whole care network. Patients may need familiar activities, predictable routines, reminders and a simple way to call for help. Caregivers need consent-based visibility into activity, wellbeing, reminders and safety without turning care into surveillance.
