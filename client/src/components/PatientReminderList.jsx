@@ -1,3 +1,4 @@
+import PatientBack from "./PatientBack";
 import {cachedSchedule} from "../offlinePatient";
 import ReminderImage from "./ReminderImage";
 import PersonalReminder from "./PersonalReminder";
@@ -146,9 +147,9 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
   if (loading) {
     return (
       <div className="dashboard-page patient-reminder-page">
-        <button className="back-button" onClick={onBack}>
+        <PatientBack className="back-button" onClick={onBack}>
           ← {t("back")}
-        </button>
+        </PatientBack>
 
         <div className="dashboard-loading">
           {t("loadingReminders")}
@@ -162,7 +163,7 @@ function PatientReminderList({ onBack, language = "en-IN" }) {
       <header className="patient-section-bar">
         <h1>{t("myReminders")}</h1>
         <span className="patient-count">{activeReminders.length} {activeReminderLabel}</span>
-        <button type="button" onClick={onBack}>← {t("back")}</button>
+        <PatientBack type="button" onClick={onBack}>← {t("back")}</PatientBack>
       </header>
       <p className="patient-intro">{t("reminderPageDescription")}</p>
 

@@ -110,7 +110,7 @@ export default function PatientGuide({showShortcuts=true,id,language,onMessages,
   function emergency(){
     const number=phoneNumber(phone)||primary||backup;
     if(!number)return call();
-    if(window.confirm(w("confirmCall")+" "+number))window.location.href="tel:"+number;
+    window.location.href="tel:"+number;
   }
   return <>
     <PatientSafetyMonitor patientId={id} language={language}

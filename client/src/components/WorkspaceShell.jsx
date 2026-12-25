@@ -1,3 +1,4 @@
+import { PatientBackSlot, HeaderBack } from "./PatientBack";
 import PatientLauncher from "./PatientLauncher";
 import { useState, useEffect, useRef } from "react";
 import PatientAvatar from "./PatientAvatar";
@@ -61,9 +62,10 @@ export function WorkspaceBrand() {
   return <span className="workspace-brand"><WorkspaceIcon name="brain" size={32} /> MindCare</span>;
 }
 
-export default function WorkspaceShell({ pickerRef, mobilePage, homeLabel, onHome, user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
+export default function WorkspaceShell({ pickerRef, backLabel, mobilePage, homeLabel, onHome, user, items, summary, languageControl, onLogout, logoutLabel, emergency, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const admin = user.role === "caregiver" && items.find(item => item.active);
+  const [backNode, setBackNode] = useState(null);
   const patient = user.role === "patient";
   const swipe = useRef(null);
   function toggleMenu() {
@@ -118,10 +120,10 @@ export default function WorkspaceShell({ pickerRef, mobilePage, homeLabel, onHom
     <div className="workspace" data-admin={admin?.id} data-mobile={mobilePage} data-activities={summary ? "home" : undefined} data-role={user.role} onTouchStart={startSwipe} onTouchEnd={finishSwipe}
       onTouchCancel={() => { swipe.current = null; }}>
       <header className="workspace-header" inert={patient && menuOpen}>
-        {mobilePage === "grid" ? <button className="grid-back" onClick={onHome}>
-          <span aria-hidden="true">←</span> {items.find(item => item.id === "activities").label}
-        </button> : <>
-        <button ref={trigger} className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={toggleMenu}><WorkspaceIcon name="menu" /></button>
+        {backLabel ? <div className="patient-back-slot" ref={setBackNode}>
+          <HeaderBack label={backLabel} onClick={onHome}/>
+        </div> :
+        <button ref={trigger} className="workspace-menu" aria-label="Navigation" aria-expanded={menuOpen} aria-controls="workspace-nav" onClick={toggleMenu}><WorkspaceIcon name="menu" /></button>}
         {admin ? <>
           <div className="admin-crumb">
             <button aria-label={items[0].label} onClick={items[0].onSelect}><WorkspaceIcon name="home"/></button>
@@ -139,7 +141,6 @@ export default function WorkspaceShell({ pickerRef, mobilePage, homeLabel, onHom
           <PatientAvatar className="workspace-avatar" patientId={user.patientId} name={user.name} photoUpdatedAt={user.profilePhotoUpdatedAt} />
           <span className="workspace-account-name">{user.name}</span></>}
         </div>
-        </>}
       </header>
       {patient && menuOpen && <div className="patient-scrim" onClick={()=>setMenuOpen(false)} />}
       <aside className={`workspace-sidebar${menuOpen ? " is-open" : ""}`}>
@@ -159,14 +160,16 @@ export default function WorkspaceShell({ pickerRef, mobilePage, homeLabel, onHom
             <WorkspaceIcon name="home" size={30}/>{emergency.homeLabel}
           </button>}
           {emergency && (canDial ?
-            <a className="workspace-emergency" href={`tel:${phone}`} onClick={event => { if (!window.confirm(`${emergency.confirm} ${phone}`)) event.preventDefault(); }}>{emergencyIcon}</a> :
+            <a className="workspace-emergency" href={`tel:${phone}`}>{emergencyIcon}</a> :
             <button type="button" className="workspace-emergency" onClick={() => { setMenuOpen(false); emergency.onSetup(); }}>{emergencyIcon}</button>)}
           <button className="workspace-logout" onClick={onLogout}><WorkspaceIcon name="exit" /> {logoutLabel}</button>
         </div>
       </aside>
       <div className="workspace-content" inert={patient && menuOpen ? true : undefined}>
         {mobilePage !== "grid" && summary}
-        {children}
+        <PatientBackSlot.Provider value={backLabel && backNode ? {node: backNode, label: backLabel} : null}>
+          {children}
+        </PatientBackSlot.Provider>
         {mobilePage === "home" && <PatientLauncher items={items} emergency={emergency} phone={canDial ? phone : null}/>}
       </div>
       {patient && <nav inert={menuOpen} className="patient-tabs" aria-label="Main">

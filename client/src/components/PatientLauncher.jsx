@@ -49,7 +49,7 @@ export default function PatientLauncher({items, emergency, phone}) {
     {shortcut("reminders")}
     <button className="launch-call" onClick={() => {
       if (!phone) return emergency.onSetup();
-      if (window.confirm(`${emergency.confirm} ${phone}`)) window.location.href = `tel:${phone}`;
+      window.location.href = `tel:${phone}`;
     }}>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
         <path d="M2 6Q2 4 5 2Q6 1 7 2L10 6Q11 7 8 10Q10 14 14 16Q17 13 18 14L22 17Q23 18 22 19Q20 23 17 22Q5 18 2 6Z"/>

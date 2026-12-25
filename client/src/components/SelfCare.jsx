@@ -1,3 +1,4 @@
+import PatientBack from "./PatientBack";
 import {useState} from "react";
 import {pick} from "../safety/words";
 import {HomeSettings} from "../safety/CaregiverJourney";
@@ -23,7 +24,7 @@ export default function SelfCare({patientId, language, onBack, onProfile, initia
     ["profile","person",t("profile")]
   ];
   return <main className="self-care" data-admin="self">
-    <header><button className="workspace-outline" onClick={onBack}>← {t("back")}</button>
+    <header><PatientBack className="workspace-outline" onClick={onBack}>← {t("back")}</PatientBack>
       <h1>{l("Manage my care","నా సంరక్షణ","मेरी देखभाल")}</h1>
     </header>
     <nav aria-label={t("profile")}>{tabs.map(([key,icon,label])=>

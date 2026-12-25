@@ -1,3 +1,4 @@
+import PatientBack from "./PatientBack";
 import { useEffect, useRef, useState } from "react";
 import {pick} from "../safety/words";
 import { API_URL } from "../api";
@@ -157,12 +158,12 @@ function PatientProfile({ profile, manageButton, onBack, language = "en-IN" }) {
             : t("patientProfileNotFound")}
         </p>
 
-        <button
+        <PatientBack
           className="reminder-back-button"
           onClick={onBack}
         >
           ← {t("back")}
-        </button>
+        </PatientBack>
       </div>
     );
   }
@@ -171,7 +172,7 @@ function PatientProfile({ profile, manageButton, onBack, language = "en-IN" }) {
     <div className="dashboard-container">
       <header className="patient-section-bar">
         <h1>{t("profile")}</h1>
-        <button type="button" onClick={onBack}>← {t("back")}</button>
+        <PatientBack type="button" onClick={onBack}>← {t("back")}</PatientBack>
       </header>
       {offline && <p role="status">{connect}</p>}
       {!editing && !offline && manageButton}

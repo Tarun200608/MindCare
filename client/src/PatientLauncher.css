@@ -10,12 +10,8 @@
   .workspace .patient-tabs svg {color:white}
   .workspace .patient-tabs button[aria-current] {background:#33836f}
   .patient-tabs button:first-child svg {fill:white}
-  .workspace[data-mobile] {background:#fdf9f2;--workspace-header-height:54px}
-  .workspace[data-mobile] .workspace-header {background:#00554b;padding:4px 6%;box-shadow:none}
-  .workspace[data-mobile=home] .workspace-header .workspace-brand {font-size:clamp(21px,6.3vw,30px)}
-  [data-mobile=home] .workspace-header :is(.workspace-menu,.workspace-avatar),
+  .workspace[data-mobile] {background:#fdf9f2}
   [data-mobile=home] .activity-summary :is(p,.workspace-date) {display:none}
-  [data-mobile=home] .workspace-account select {background:#fff7e8;color:#00554b;border-radius:24px;font-weight:bold}
   [data-mobile=home] .workspace-content>.activity-summary {
     background:#00554b;color:white;padding:0 6% 24px;gap:9px;
     border-radius:0 0 50% 32% / 0 0 18% 22%;box-shadow:0 5px #afe6cc
@@ -50,7 +46,6 @@
     background:linear-gradient(#ef0017,#c3000b);font-size:clamp(23px,6.7vw,34px)
   }
   .launch-call svg {width:44%}
-  .grid-back {display:flex;align-items:center;gap:16px;background:none;border:none;color:white;font:inherit;font-weight:800;font-size:clamp(22px,7vw,32px)}
   [data-mobile=grid] .patient-workspace-home {padding:10px 8px;--inset:9px}
   [data-mobile=grid] #mind-dashboard-title,[data-mobile=grid] .activity-story p {display:none}
   [data-mobile=grid] .mind-welcome {padding:0;margin-bottom:12px}
@@ -65,4 +60,32 @@
   [data-mobile=grid] .mind-dashboard [data-activity] .workspace-primary {
     min-height:44px;font-size:clamp(18px,5vw,26px);margin-bottom:9px;padding:5px;background:#00554b
   }
+}
+
+@media (max-width:1024px) {
+  .workspace[data-role=patient] {
+    --workspace-header-height:calc(64px + env(safe-area-inset-top,0px));
+    padding-top:var(--workspace-header-height);
+    grid-template-rows:1fr;
+  }
+  .workspace[data-role=patient] > .workspace-header {
+    position:fixed;
+    inset:0 0 auto;
+    padding:calc(8px + env(safe-area-inset-top,0px)) clamp(6px,2vw,20px) 8px;
+    gap:clamp(4px,1.5vw,12px);
+    background:linear-gradient(105deg,#00614b,#004838);
+  }
+  .patient-back-slot {flex:none}
+  .patient-back-slot > button:not(:last-child) {display:none}
+  .patient-back-slot .patient-header-back,
+  .workspace[data-role=patient] .workspace-header .workspace-menu {
+    display:grid;place-items:center;width:44px;height:44px;
+    padding:0;border:0;background:transparent;color:white;flex:none;
+  }
+  .workspace[data-role=patient] .workspace-header .workspace-brand {font-size:clamp(16px,5vw,24px)}
+  .workspace[data-role=patient] .workspace-account select {
+    background-color:white;color:#082f2c;max-width:29vw;min-width:0;padding-inline:6px;
+  }
+  [data-mobile=grid] #mind-dashboard-title {display:block;font-size:22px;margin:0}
+  [data-mobile=grid] .mind-welcome {flex-wrap:wrap}
 }

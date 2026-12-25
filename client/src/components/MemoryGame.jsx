@@ -1,3 +1,4 @@
+import PatientBack from "./PatientBack";
 import { useEffect, useState } from "react";
 import { API_URL } from "../api";
 import { NER_MEMORY_CARDS } from "../culturalContent/nerContent";
@@ -108,7 +109,7 @@ function MemoryGame({ onBack, language = "en-IN", regionalMode = false }) {
   };
 
   return <div className="game-page memory-game-page">
-    <button className="back-button" onClick={onBack}>← {t("back")}</button>
+    <PatientBack className="back-button" onClick={onBack}>← {t("back")}</PatientBack>
     <div className="game-header memory-game-header">
       <p className="eyebrow">{t("memoryGameEyebrow")}</p>
       <h1>{t("memoryGameTitle")}</h1>

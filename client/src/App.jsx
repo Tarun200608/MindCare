@@ -342,6 +342,7 @@ function App() {
       summary={summary}
       pickerRef={setPickerSlot}
       mobilePage={mobilePage}
+      backLabel={mobile && isPatient && mobilePage !== "home" ? uiT("back") : null}
       homeLabel={pick(language,"Home","హోమ్","होम")}
       onHome={() => navigatePatient()}
       items={isCaregiver ? caregiverItems : patientItems}
@@ -356,7 +357,6 @@ function App() {
         title: uiT("emergencyCallTitle"),
         shortTitle: pick(language,"Emergency Call","అత్యవసర కాల్","आपातकालीन कॉल"),
         callLabel: uiT("emergencyCallHelp"),
-        confirm: words(language)("confirmCall"),
         setupLabel: pick(language,"Add emergency contact","అత్యవసర పరిచయం","आपात संपर्क जोड़ें"),
         onSetup: () => navigatePatient(setShowProfile),
       } : null}

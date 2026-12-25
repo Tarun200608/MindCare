@@ -1,3 +1,4 @@
+import PatientBack from "./PatientBack";
 import {missing,missingText} from "../activityOffline";
 import { mindTypes as patientActivities } from "../utils/mindSessions";
 import { routineText } from "./dailyRoutineContent";
@@ -33,7 +34,7 @@ export function ActivityLayout({ activity, language, onBack, audio, children }) 
   const [paused, setPaused] = useState(false);
   return <main className="mind-page">
     <header className="mind-toolbar">
-      <button className="workspace-outline" type="button" onClick={onBack}>← {getUIText(language, "back")}</button>
+      <PatientBack className="workspace-outline" type="button" onClick={onBack}>← {getUIText(language, "back")}</PatientBack>
       <h1>{title}</h1>
       <div className="mind-actions">
         {!paused && <SpeakButton label={getUIText(language, "routinePlayInstructions")} onClick={() => audio.speak(localized(instructions[activity], language))} />}

@@ -1,3 +1,4 @@
+import PatientBack from "./PatientBack";
 import {useEffect,useRef,useState} from "react";
 import {WorkspaceIcon as Icon} from "./WorkspaceShell";
 import {getUIText} from "../uiTranslations";
@@ -100,7 +101,7 @@ export default function DailyRoutineRecall({patientId,language,onBack}){
   const picture=(id,label)=><Tile picture={"routine:"+id} label={label} language={language}/>;
   return <main className="routine-sequence" data-picker={!game || undefined} lang={language}>
     <header>
-      <button disabled={saving} onClick={back}>← {getUIText(language,"back")}</button>
+      <PatientBack disabled={saving} onClick={back}>← {getUIText(language,"back")}</PatientBack>
       <h1 tabIndex={-1} ref={heading}>{l(activities.routineRecall)}</h1>
       <button onClick={repeat}><Icon name="speaker" size={28}/>{t("routinePlayInstructions")}</button>
     </header>

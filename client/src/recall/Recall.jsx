@@ -1,3 +1,4 @@
+import PatientBack from "../components/PatientBack";
 import {missing,missingText} from "../activityOffline";
 import {useState,useEffect,useRef} from "react";
 import {activities,localized} from "../components/mindActivityContent";
@@ -151,7 +152,7 @@ function Game({autoVoice=true,language,patientId,activity,data,onBack,preview,se
   return <section className="rec" lang={language}>
     <div className="rec-bar">
       <strong>{localized(activities[activity],language)}</strong>
-      <button disabled={saving} onClick={()=>failure?(()=>{session.current=null;onBack();})():save(false)}>← {t("exit")}</button>
+      <PatientBack disabled={saving} onClick={()=>failure?(()=>{session.current=null;onBack();})():save(false)}>← {t("exit")}</PatientBack>
       <button aria-pressed={voice} onClick={()=>toggle(!voice)}>{voice?"🔊":"🔇"} {t("voice")}</button>
       <button onClick={listen}>🔊 {t("repeat")}</button>
     </div>
@@ -161,7 +162,7 @@ function Game({autoVoice=true,language,patientId,activity,data,onBack,preview,se
     {failure?<p role="alert">{t("saveError")} <button disabled={saving} onClick={()=>save(failure.completed,failure)}>{t("retry")}</button></p>:
     !pool.length?null:done?<><div className="rec-main">{tile(recipe||{picture:"covers:14",name:[]})}</div>
       <div className="rec-bar"><button className="rec-primary" onClick={()=>begin(mode)}>↻ {t("play")}</button>
-      <button onClick={onBack}>← {t("back")}</button></div></>:
+      <PatientBack inlineOnly onClick={onBack}>← {t("back")}</PatientBack></div></>:
     picking?<div className="rec-grid">{pool.map(x=><article key={x.id}>
       <button onClick={()=>choose(x)}>{tile(x)}{l(x.name)}</button>
       <div className="rec-bar"><RecipeSpeaker item={x} patientId={patientId} language={language} audio={audio}/>
