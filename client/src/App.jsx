@@ -1,4 +1,3 @@
-import {stopOfflineSms} from "./safety/SmsSafety";
 import {refreshActivities} from "./activityOffline";
 import OfflineStatus from "./components/OfflineStatus";
 import { android, watchPush, logoutPush } from "./androidPush";
@@ -209,7 +208,6 @@ function App() {
       socket.off("reminder:updated",refresh);
     };
   }, [emergencyPatientId]);
-  useEffect(()=>{ if(!emergencyPatientId) stopOfflineSms(); },[emergencyPatientId]);
   const profile = usePatientProfile(emergencyPatientId,showProfile);
   useEffect(()=>{
     const patient = profile.patient;
@@ -224,7 +222,6 @@ function App() {
   },[profile.patient,user]);
 
   const handleLogout = () => {
-    stopOfflineSms();
     logoutPush();
     setSafetyMessage("");
     setPatientCodeCopyStatus("");

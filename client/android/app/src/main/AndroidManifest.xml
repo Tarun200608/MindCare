@@ -13,10 +13,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
-    <uses-permission android:name="android.permission.SEND_SMS"/>
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
-    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
     <application
         android:allowBackup="false"
@@ -67,8 +63,6 @@
         <activity android:name=".IncomingCall" android:exported="false" android:excludeFromRecents="true"
             android:taskAffinity="com.mindsetner.app.ringing" android:theme="@android:style/Theme.Material.NoActionBar"
             android:showWhenLocked="true" android:turnScreenOn="true"/>
-        <service android:name=".WanderingSmsService" android:foregroundServiceType="location" android:exported="false"/>
-        <receiver android:name=".WanderingSmsResult" android:exported="false"/>
         <service android:name=".AlarmVoice" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     </application>
 
