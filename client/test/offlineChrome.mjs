@@ -50,20 +50,24 @@ try {
   await call("Network.enable");
   await call("Page.navigate",{url:"http://127.0.0.1:"+http.address().port});
   await new Promise(r=>setTimeout(r,500));
+  let intercepting=false;
   const reload=async()=>{
-  // Fulfill only the bundled shell on reload while the network stays offline.
-  await call("Fetch.enable",{patterns:[{resourceType:"Document"}]});
-  ws.addEventListener("message",event=>{
-    const message=JSON.parse(event.data);
-    if(message.method==="Fetch.requestPaused") {
-      void call("Fetch.fulfillRequest",{requestId:message.params.requestId,responseCode:200,
-        responseHeaders:[{name:"Content-Type",value:"text/html"}],
-        body:Buffer.from("<!doctype html><title>Offline reload</title>").toString("base64")});
+    // Fulfill only the bundled shell on reload while the network stays offline.
+    if(!intercepting){
+      intercepting=true;
+      await call("Fetch.enable",{patterns:[{resourceType:"Document"}]});
+      ws.addEventListener("message",event=>{
+        const message=JSON.parse(event.data);
+        if(message.method==="Fetch.requestPaused") {
+          void call("Fetch.fulfillRequest",{requestId:message.params.requestId,responseCode:200,
+            responseHeaders:[{name:"Content-Type",value:"text/html"}],
+            body:Buffer.from("<!doctype html><title>Offline reload</title>").toString("base64")});
+        }
+      });
     }
-  });
-  await call("Page.reload");
-  await new Promise(r=>setTimeout(r,500));
-  assert.equal(await run("return document.title"),"Offline reload");
+    await call("Page.reload");
+    await new Promise(r=>setTimeout(r,500));
+    assert.equal(await run("return document.title"),"Offline reload");
   };
   await test({run,offline,reload});
   ws.close();

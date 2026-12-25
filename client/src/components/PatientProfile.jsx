@@ -5,15 +5,15 @@ import { getUIText } from "../uiTranslations";
 import PatientAvatar from "./PatientAvatar";
 import { WorkspaceIcon } from "./WorkspaceShell";
 
-function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, onCaregiverPhoneUpdated, language = "en-IN" }) {
+function PatientProfile({ profile, manageButton, onBack, language = "en-IN" }) {
   const t = (key) => getUIText(language, key);
   const genderLabel = (value) => {
     const key = String(value || "").toLowerCase();
     return ["female", "male", "other"].includes(key) ? t(key) : value;
   };
 
-  const [patient, setPatient] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const {patient,loading,offline} = profile;
+  const connect = pick(language,"Connect to the internet to edit your profile.","ప్రొఫైల్ మార్చడానికి ఇంటర్నెట్‌కు కనెక్ట్ అవ్వండి.","प्रोफ़ाइल बदलने के लिए इंटरनेट से जुड़ें।");
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -37,61 +37,26 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
   const patientId = storedUser?.patientId;
   const token = localStorage.getItem("mindset_ner_token");
 
-  const loadPatient = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_URL}/api/patients/${patientId}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || t("failedToLoadProfile"),
-        );
-      }
-
-      setPatient(data.patient);
-      onCaregiverPhoneUpdated?.(data.patient.caregiverPhone || data.patient.connectedCaregiverPhone);
-
-      setForm({
-        name: data.patient.name || "",
-        age: data.patient.age || "",
-        gender: data.patient.gender || "female",
-        language: ["English", "Telugu", "Hindi"].includes(data.patient.language) ? data.patient.language : "English",
-        caregiverName: data.patient.caregiverName || "",
-        caregiverPhone: data.patient.caregiverPhone || "",
-      });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+  const editProfile = () => {
+    setForm({
+      name: patient.name || "",
+      age: patient.age || "",
+      gender: patient.gender || "female",
+      language: ["English","Telugu","Hindi"].includes(patient.language) ? patient.language : "English",
+      caregiverName: patient.caregiverName || "",
+      caregiverPhone: patient.caregiverPhone || "",
+    });
+    setMessage("");
+    setError("");
+    setEditing(true);
   };
-
-  useEffect(() => {
-    if (patientId && token) {
-      loadPatient();
-    } else {
-      setError(t("patientAccountInformationMissing"));
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => () => photoUpload.current?.abort(), []);
 
   const updatePhoto = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || photoUpload.current) return;
+    if (!file || photoUpload.current || offline) return;
     setMessage("");
     setError("");
     if (file.size > 5 * 1024 * 1024) {
@@ -111,8 +76,7 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || t("failedToUpdateProfile"));
       if (controller.signal.aborted) return;
-      setPatient((current) => ({ ...current, profilePhotoUpdatedAt: data.profilePhotoUpdatedAt }));
-      onPhotoUpdated?.(data.profilePhotoUpdatedAt);
+      await profile.save({profilePhotoUpdatedAt:data.profilePhotoUpdatedAt},file);
       setMessage(t("profilePhotoUpdated"));
     } catch (error) {
       if (!controller.signal.aborted) setError(error.message || t("failedToUpdateProfile"));
@@ -131,6 +95,7 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
 
   const updateProfile = async (event) => {
     event.preventDefault();
+    if (offline) return;
     const phone = form.caregiverPhone.replace(/[\s().-]/g, "");
     if (phone && !/^\+?\d{7,15}$/.test(phone)) {
       setError(pick(language, "Enter an emergency phone number with 7 to 15 digits.", "7 నుండి 15 అంకెల ఫోన్ నంబర్ ఇవ్వండి.", "7 से 15 अंकों का फ़ोन नंबर दर्ज करें।"));
@@ -165,9 +130,7 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
         );
       }
 
-      setPatient((current) => ({ ...current, ...data.patient }));
-      onCaregiverPhoneUpdated?.(data.patient.caregiverPhone || patient.connectedCaregiverPhone);
-      onProfileSaved?.(data.patient.name);
+      await profile.save(data.patient);
       setEditing(false);
       setMessage(t("profileUpdatedSuccessfully"));
     } catch (err) {
@@ -187,7 +150,11 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
     return (
       <div className="dashboard-container">
         <p className="error-message">
-          {error || t("patientProfileNotFound")}
+          {offline ? pick(language,
+            "Connect once to download your profile and emergency number.",
+            "మీ ప్రొఫైల్ మరియు అత్యవసర నంబర్ కోసం ఒకసారి ఇంటర్నెట్‌కు కనెక్ట్ అవ్వండి.",
+            "अपनी प्रोफ़ाइल और आपातकालीन नंबर डाउनलोड करने के लिए एक बार इंटरनेट से जुड़ें।")
+            : t("patientProfileNotFound")}
         </p>
 
         <button
@@ -206,7 +173,8 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
         <h1>{t("profile")}</h1>
         <button type="button" onClick={onBack}>← {t("back")}</button>
       </header>
-      {!editing && manageButton}
+      {offline && <p role="status">{connect}</p>}
+      {!editing && !offline && manageButton}
       <p className="patient-intro">{t("viewProfile")}</p>
 
       {message && (
@@ -237,7 +205,7 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
               </p>
               <div className="patient-profile-photo-tools">
                 <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={updatePhoto} />
-                <button type="button" className="workspace-outline" disabled={uploadingPhoto} onClick={() => photoInput.current?.click()}>
+                <button type="button" className="workspace-outline" disabled={offline || uploadingPhoto} onClick={() => photoInput.current?.click()}>
                   <WorkspaceIcon name="camera" size={19} />{t(uploadingPhoto ? "saving" : patient.profilePhotoUpdatedAt ? "changeProfilePhoto" : "uploadProfilePhoto")}
                 </button>
                 <small>{t("profilePhotoFileHint")}</small>
@@ -307,11 +275,8 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
 
             <button
               className="start-button"
-              onClick={() => {
-                setMessage("");
-                setError("");
-                setEditing(true);
-              }}
+              disabled={offline}
+              onClick={editProfile}
             >
               {t("editProfile")}
             </button>
@@ -394,7 +359,7 @@ function PatientProfile({ onProfileSaved, manageButton, onBack, onPhotoUpdated, 
 
             <div className="profile-actions">
               <button
-                type="submit"
+                type="submit" disabled={offline}
                 className="start-button"
               >
                 {t("saveChanges")}

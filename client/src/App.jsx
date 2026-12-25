@@ -3,7 +3,7 @@ import OfflineStatus from "./components/OfflineStatus";
 import { android, watchPush, logoutPush } from "./androidPush";
 import VoiceNotes from "./components/VoiceNotes";
 import { lazy, Suspense, useState, useRef, useEffect } from "react";
-import { API_URL } from "./api";
+import {usePatientProfile} from "./usePatientProfile";
 import socket from "./socket";
 import CaregiverConnectPatient from "./components/CaregiverConnectPatient";
 import PatientReminderList from "./components/PatientReminderList";
@@ -85,7 +85,6 @@ function App() {
   const [showElderMessages, setShowElderMessages] = useState(false);
   const [messageContactId, setMessageContactId] = useState(null);
   const [showProfile, setShowProfile] = useState(false);
-  const [emergencyContact, setEmergencyContact] = useState(null);
 
   const [sessionExpired, setSessionExpired] = useState(false);
   const [user, setUser] = useState(() => {
@@ -178,54 +177,6 @@ function App() {
       socket.off("wandering:alertUpdated", handleWanderingAlert);
     };
   }, [user?.role, language]);
-  useEffect(() => {
-    const controller = new AbortController();
-    const loadPatientCode = async () => {
-      if (user?.role !== "patient" || !user.patientId || (user.patientCode && user.profilePhotoUpdatedAt !== undefined)) {
-        return;
-      }
-
-      try {
-        const token = localStorage.getItem("mindset_ner_token");
-
-        if (!token) return;
-
-        const response = await fetch(
-          `${API_URL}/api/patients/${user.patientId}`,
-          {
-            signal: controller.signal,
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        const data = await response.json();
-        if (controller.signal.aborted || token !== localStorage.getItem("mindset_ner_token")) return;
-
-        if (!response.ok || !data.patient?.patientCode) {
-          console.error("Patient code could not be loaded:", data);
-          return;
-        }
-
-        const updatedUser = {
-          ...user,
-          patientCode: data.patient.patientCode,
-          profilePhotoUpdatedAt: data.patient.profilePhotoUpdatedAt || null,
-        };
-
-        localStorage.setItem("mindset_ner_user", JSON.stringify(updatedUser));
-
-        setUser(updatedUser);
-      } catch (error) {
-        if (!controller.signal.aborted) console.error("Failed to load patient code:", error);
-      }
-    };
-
-    loadPatientCode();
-    return () => controller.abort();
-  }, [user]);
-
   const handleLogin = (loggedInUser) => {
     setSessionExpired(false);
     setUser(loggedInUser);
@@ -257,37 +208,22 @@ function App() {
       socket.off("reminder:updated",refresh);
     };
   }, [emergencyPatientId]);
-  const contactRequest = useRef(null);
-  const [contactRevision, setContactRevision] = useState(0);
-  const refreshContact = () => setContactRevision(value => value + 1);
-  useEffect(() => {
-    if (!emergencyPatientId) return;
-    const controller = new AbortController();
-    contactRequest.current = controller;
-    const token = localStorage.getItem("mindset_ner_token");
-    fetch(`${API_URL}/api/patients/${emergencyPatientId}`, {
-      headers: { Authorization: `Bearer ${token}` }, signal: controller.signal, cache: "no-store",
-    }).then(async response => {
-      if (!response.ok) return;
-      const { patient } = await response.json();
-      if (patient && !controller.signal.aborted) {
-        setEmergencyContact({ patientId: emergencyPatientId, phone: patient.caregiverPhone || patient.connectedCaregiverPhone });
-      }
-    }).catch(() => {});
-    const refresh = () => setContactRevision(value => value + 1);
-    window.addEventListener("focus", refresh);
-    window.addEventListener("online", refresh);
-    return () => {
-      controller.abort();
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("online", refresh);
-    };
-  }, [emergencyPatientId, contactRevision]);
+  const profile = usePatientProfile(emergencyPatientId,showProfile);
+  useEffect(()=>{
+    const patient = profile.patient;
+    if (!patient || !user) return;
+    const patientCode = patient.patientCode || user.patientCode;
+    const profilePhotoUpdatedAt = patient.profilePhotoUpdatedAt || null;
+    const name = patient.name || user.name;
+    if (name===user.name && patientCode===user.patientCode && profilePhotoUpdatedAt===user.profilePhotoUpdatedAt) return;
+    const updated = {...user,name,patientCode,profilePhotoUpdatedAt};
+    localStorage.setItem("mindset_ner_user",JSON.stringify(updated));
+    setUser(updated);
+  },[profile.patient,user]);
 
   const handleLogout = () => {
     logoutPush();
     setSafetyMessage("");
-    setEmergencyContact(null);
     setPatientCodeCopyStatus("");
     socket.disconnect();
     socket.auth = {};
@@ -413,8 +349,8 @@ function App() {
       onLogout={handleLogout}
       logoutLabel={uiT("logout")}
       emergency={isPatient ? {
-        onMenuOpen: refreshContact,
-        phone: emergencyContact?.patientId === emergencyPatientId ? emergencyContact?.phone : null,
+        onMenuOpen: profile.refresh,
+        phone: profile.phone,
         homeLabel:words(language)("takeHome"),
         onHome:()=>homeAction.current?.(),
         title: uiT("emergencyCallTitle"),
@@ -426,7 +362,7 @@ function App() {
       } : null}
     >
       {isPatient ? <PatientGuide showShortcuts={!showElderMessages && !mobilePage && !managing} key={user.patientId} id={user.patientId} homeAction={homeAction} language={language}
-        phone={emergencyContact?.patientId===user.patientId?emergencyContact.phone:null}
+        phone={profile.phone}
         onMessages={()=>navigatePatient(setShowElderMessages)}><Suspense fallback={<p role="status">{uiT("loading")}</p>}>{view}</Suspense></PatientGuide> : <>
         {safetyMessage && <div className="safety-toast" role="status">{safetyMessage}
           <button onClick={()=>navigateCaregiver("safety")}>{uiT("patientSafety")}</button>
@@ -441,7 +377,7 @@ function App() {
       {isPatient && <>
         <OfflineStatus key={"status"+user.patientId} language={language} />
         <PatientReminders key={user.patientId} language={language} />
-        <CaregiverRequests onAccepted={refreshContact} language={language} />
+        <CaregiverRequests onAccepted={profile.refresh} language={language} />
       </>}
     </WorkspaceShell>
   );
@@ -488,15 +424,8 @@ function App() {
   }
   if (showProfile && isPatient) {
     return workspace(
-      <PatientProfile manageButton={manageButton} onBack={() => setShowProfile(false)} language={language} onProfileSaved={name=>{
-        const updated = {...user,name};
-        localStorage.setItem("mindset_ner_user", JSON.stringify(updated));
-        setUser(updated);
-      }} onCaregiverPhoneUpdated={(phone) => { contactRequest.current?.abort(); setEmergencyContact({ patientId: emergencyPatientId, phone }); }} onPhotoUpdated={(profilePhotoUpdatedAt) => {
-        const updatedUser = { ...user, profilePhotoUpdatedAt };
-        localStorage.setItem("mindset_ner_user", JSON.stringify(updatedUser));
-        setUser(updatedUser);
-      }} />,
+      <PatientProfile key={user.patientId} profile={profile} manageButton={manageButton}
+        onBack={() => setShowProfile(false)} language={language} />,
     );
   }
 
