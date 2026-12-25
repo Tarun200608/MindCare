@@ -1,3 +1,4 @@
+import {smsLabel} from "./SmsSafety";
 import {useEffect,useState} from "react";
 import {words,pick} from "./words";
 import {useSafety,request} from "./useSafety";
@@ -123,6 +124,11 @@ export default function CaregiverJourney({patient,language,compact=false,onSafet
     </>;
   if(compact)return <section className="journey-card urgent">{content}</section>;
   return <section className="journey-tools">
+    {state.lastOfflineExit && <div className="journey-facts">
+      <strong>Last offline safe-zone exit</strong>
+      <span>{fmt(state.lastOfflineExit.capturedAt,language)} · {coord(state.lastOfflineExit)}</span>
+      <span>SMS · {smsLabel(state.lastOfflineExit.status)}</span>
+    </div>}
     <details className="journey-settings" onToggle={e=>setMap(e.currentTarget.open)}>
       <summary>{w("journey")} · {w(gps)}</summary>
       {map && content}

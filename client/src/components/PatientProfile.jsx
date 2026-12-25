@@ -1,3 +1,4 @@
+import {SmsSettings} from "../safety/SmsSafety";
 import { useEffect, useRef, useState } from "react";
 import {pick} from "../safety/words";
 import { API_URL } from "../api";
@@ -174,6 +175,7 @@ function PatientProfile({ profile, manageButton, onBack, language = "en-IN" }) {
         <button type="button" onClick={onBack}>← {t("back")}</button>
       </header>
       {offline && <p role="status">{connect}</p>}
+      {!editing && <SmsSettings language={language}/>}
       {!editing && !offline && manageButton}
       <p className="patient-intro">{t("viewProfile")}</p>
 

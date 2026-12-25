@@ -1,3 +1,4 @@
+import {SmsProvider} from "./SmsSafety";
 import {useEffect,useState,useRef} from "react";
 import {WorkspaceIcon as Icon} from "../components/WorkspaceShell";
 import {Capacitor} from "@capacitor/core";
@@ -150,6 +151,6 @@ export default function PatientGuide({showShortcuts=true,id,language,onMessages,
         <button onClick={()=>{audio.stop();callBox.current.close();}}>{t("close")}</button>
       </dialog>
     </div>
-    {children}
+    <SmsProvider id={id} state={state}>{children}</SmsProvider>
   </>;
 }
